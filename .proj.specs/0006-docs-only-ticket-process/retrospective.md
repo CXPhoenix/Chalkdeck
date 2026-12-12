@@ -40,14 +40,14 @@
 
 ## 交給 owner 的決定
 
-1. **K1：追認 PR #16 的合併方式嗎？** merge commit 已經做了，無法無痕撤回；改寫 `main` 的歷史會讓票檔記錄的 SHA 失效。要追認，還是要另外處理那四個 commit？
+1. **K1：已決定。** owner 追認 PR #16 的 merge commit（「Accept」），四個含家目錄路徑的 commit 留在歷史，不改寫。
 2. **K11：已決定。** owner 選擇設定 deployment policy；`github-pages` environment 現在只允許 `release-*`、`template-v*` 兩種 tag 部署（`review/chain-analysis.md`「K11 的處置」）。殘留的「推 tag 不發 Release」需要 push 權限；`workflow_dispatch` trigger 本身與緊急下架例外仍歸 epic 0007。
 3. **Python 3.14 下失敗的兩個深層巢狀測試**（`test_i1_deep_nesting`、`test_deeply_nested_baseline_is_a_baseline_line`）：開一張 template-work 票把它們改成與版本無關，還是記成 OQ？
 4. **本機路徑清理**：要不要開一張純文件票，把 T-0009 票檔與 epic 0008 `review/prompt.md` 裡的本機路徑改成占位符（只改目前的 tree，不改寫歷史）？
 5. **SEC-04、SEC-05、SEC-07、SEC-09、SEC-10、SEC-15 的規則強化**（遮蔽條款、轉述核准的出處、審查後 commit、key 的機器檢查等）：要不要併成一個之後的 epic？
 6. **epic 0002 未完成的 T-0004、T-0005**：繼續、延後，還是結案取消？
 
-第 2 項已回答；其餘五項你現在就能回答，所以沒有寫進 `OPEN-QUESTIONS.md`。retrospective 也沒有新增 ADR：上面的改法都還沒經過你決定。
+第 1、2 項已回答；其餘四項你現在就能回答，所以沒有寫進 `OPEN-QUESTIONS.md`。retrospective 也沒有新增 ADR：上面的改法都還沒經過你決定。
 
 ## 下一步
 

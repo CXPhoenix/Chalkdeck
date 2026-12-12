@@ -9,7 +9,7 @@
 - **K1（已發生，流程層）**：SEC-02 註明合併方式由 owner 在 stage 9 決定；owner 只說「Merge PR #16」，是 supervisor session 選了 merge commit。四個含家目錄路徑的中間 commit 因此永久留在公開歷史。
 - **K11（既有，Charter rule 1）**：`deploy-pages.yml` 的 `workflow_dispatch` 可以不經 Release 部署，而 `github-pages` environment 沒有任何 deployment branch policy 或保護規則（parent 以 `gh api` 實測），所以任何分支都能用 `--ref` 部署它自己的 allowlist。這不是 epic 0006 造成的：epic 0006 第 1 輪的 4-22 已提出，並依 Ruling R1 移到 epic 0007；但 epic 0007 還沒開，`OPEN-QUESTIONS.md` 也沒有追蹤它。
 
-`review.md` 規定越過信任邊界的 chain 要在 epic 結案前開票。K11 已由 owner 決定處理（見「K11 的處置」）；K1 是否追認，列在 `retrospective.md` 的「交給 owner 的決定」。其餘九組都停在 owner 合併 PR 這道人工關卡前，或只在未驗證的前提下成立。
+`review.md` 規定越過信任邊界的 chain 要在 epic 結案前開票。兩組都已由 owner 決定：K1 追認（2026-12-12，owner：「Accept」），K11 見「K11 的處置」。其餘九組都停在 owner 合併 PR 這道人工關卡前，或只在未驗證的前提下成立。
 
 ## 輸入
 
@@ -79,7 +79,7 @@ epic 0005 另派兩位 `harness-challenger` 逐環節查證。這次沒有：兩
 
 | 組 | 已有的追蹤 | 缺口 |
 |---|---|---|
-| K1 | 無 | 交 owner：是否追認合併方式 |
+| K1 | owner 追認合併方式（「Accept」） | 無；四個 commit 留在歷史，不改寫 |
 | K2 | SEC-04（之後的 epic，可選） | 遮蔽條款；票檔與 epic 0008 已 push 的 `review/prompt.md` 仍含本機路徑，違反 `runtime.md:135-136` |
 | K4 | OQ-10 | — |
 | K5、K6、K9 | SEC-06、SEC-07、SEC-10、SEC-15；round-2 4-19、4-33 | 無新的 |
