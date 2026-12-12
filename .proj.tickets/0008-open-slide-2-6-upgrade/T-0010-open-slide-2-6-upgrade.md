@@ -2671,3 +2671,75 @@ devDependencies:
 
 Done in 1.3s using pnpm v11.14.0
 ````
+
+### 2026-12-13 — Rows 35–36 on the final HEAD
+
+Run on `c14e385`, with `git status --porcelain` empty, after every other record was committed. Under
+the stage-6 ruling (`traceability.md`, "Ruling during T-0010"), the later commit that adds this
+Comment changes only this ticket file and so counts as `c14e385`.
+
+| # | Matrix | Measured | Result |
+|---|---|---|---|
+| 35 | M34 | 13 paths in `git diff --name-only <B0> HEAD`, all allowed (checker source and output below) | pass |
+| 36 | M8 | `verify-project.py` PASS, exit 0; `scripts/` unit tests: 346 run, OK, exit 0 | pass |
+
+With this, every row of the approved test plan has a latest result equal to its Expected: rows 1–9
+and 12–20 from the first run, rows 10–11 and 21–34 from the driver's run 3, rows 35–36 here.
+
+**Allowed-path checker (`m34.py`)**
+
+````python
+# Row 35 (M34): every path in `git diff --name-only <B0> HEAD` is an allowed path (traceability "Allowed paths").
+# Run from the repository root.
+import subprocess
+B0 = "a43482af0b264121b645748d6fb948f7b171605a"
+FILES = {"package.json", "pnpm-lock.yaml", "open-slide.config.ts", "AGENTS.md", "docs/README.md",
+         "docs/adr/0010-open-slide-upgrade-switches.md"}
+PREFIXES = tuple(f".agents/skills/{n}/" for n in
+                 ("apply-comments", "create-slide", "create-theme", "current-slide", "slide-authoring")) + (
+    ".proj.tickets/0008-open-slide-2-6-upgrade/", ".proj.specs/0008-open-slide-2-6-upgrade/")
+print("HEAD", subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip())
+paths = subprocess.check_output(["git", "diff", "--name-only", B0, "HEAD"], text=True).split("\n")
+paths = [p for p in paths if p]
+bad = [p for p in paths if not (p in FILES or p.startswith(PREFIXES))]
+for p in paths:
+    print(("allowed     " if p not in bad else "NOT ALLOWED ") + p)
+print(f"{len(paths)} paths; not allowed: {len(bad)} -> {'PASS' if not bad else 'FAIL'}")
+````
+
+**Output**
+
+````
+$ git status --porcelain
+(end of status)
+$ python3 -I m34.py
+HEAD c14e385f3bdc9942cb1f6434ac75a366ace8feb5
+allowed     .agents/skills/create-theme/SKILL.md
+allowed     .proj.specs/0008-open-slide-2-6-upgrade/grill.md
+allowed     .proj.specs/0008-open-slide-2-6-upgrade/review/prompt.md
+allowed     .proj.specs/0008-open-slide-2-6-upgrade/review/round-1.md
+allowed     .proj.specs/0008-open-slide-2-6-upgrade/review/round-2.md
+allowed     .proj.specs/0008-open-slide-2-6-upgrade/spec.en.md
+allowed     .proj.specs/0008-open-slide-2-6-upgrade/spec.zh-TW.md
+allowed     .proj.specs/0008-open-slide-2-6-upgrade/traceability.md
+allowed     .proj.tickets/0008-open-slide-2-6-upgrade/T-0010-open-slide-2-6-upgrade.md
+allowed     .proj.tickets/0008-open-slide-2-6-upgrade/T-0011-open-slide-upgrade-docs.md
+allowed     open-slide.config.ts
+allowed     package.json
+allowed     pnpm-lock.yaml
+13 paths; not allowed: 0 -> PASS
+exit 0
+$ python3 scripts/verify-project.py
+PASS: shared instructions, 45 skills across Claude/Codex trees, invocation policies, helper assets, native role configs, the glossary convention and license references
+Static/offline checks only; confirm discovery in fresh Claude Code and Codex sessions.
+exit 0
+$ python3 -m unittest discover -s scripts -p 'test_*.py'
+----------------------------------------------------------------------
+Ran 346 tests in 9.851s
+
+OK
+exit 
+(the 'exit' line above is empty because the shell is zsh, which has no PIPESTATUS; re-run without a pipe:)
+$ python3 -m unittest discover -s scripts -p 'test_*.py' > /dev/null 2>&1; echo exit $?
+exit 0
+````
