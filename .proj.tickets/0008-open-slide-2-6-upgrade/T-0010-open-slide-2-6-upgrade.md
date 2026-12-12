@@ -1056,3 +1056,1618 @@ bodies and startup output; rows 12–20 stand.
 - Rows 1–9 ran as one Python script equivalent to the approved commands (row 6 printed `%H %s`
   instead of `%H`; row 9 counted the copyright line in Python instead of `grep -F`); outcomes do not
   depend on the difference.
+
+### 2026-12-13 — Re-run with the recorded driver (rows 10–11, 21–34)
+
+One driver (`driver.py`, source below) re-ran rows 10–11 and 21–34 on HEAD `ea61cf2`, which
+changes only spec and ticket files after `0792117`. It starts and stops every server itself, reads
+each port from the startup output, sets 1440×900 and English through the language switcher in a
+fresh, empty profile per origin (dev `:5173`, scaffold copy `:5180`, preview `:4173`), runs every
+scratch-copy command with that copy as its working directory (the driver's form of `cd <tmp> &&`),
+runs the cwd guard before the filter, and stops at the first check that differs from Expected.
+
+**Run history.**
+
+1. Run 1 stopped in row 10 on a driver defect, not a check result: the HTTP body was split on
+   `\r\n\r\n` after `text=True` had turned CRLF into LF, so the body did not parse. The response was
+   `200`, `{"enabled":false,"packageManager":"","providers":[]}`. The exception was not the driver's
+   stop type, so the dev server it had started was left running; the parent stopped those two
+   processes (it had started them) and fixed both the split and the cleanup.
+2. Run 2 passed rows 10, 11 and 21–23 and stopped in row 24 on the strengthened step check. The
+   failure was in the check, not in open-slide: samples taken 0.25 s after a press caught page
+   transitions, where the page indicator still showed the old page while the DOM held both pages'
+   steps (press 12: `6 / 110`, pending 5, revealed 6 = page 6's six revealed plus page 7's five
+   pending). Stepped pages themselves showed each press revealing one step (page 6: pending 6→0,
+   revealed 0→6). The parent stopped and asked the repository owner: "要照這個方式修正第 24 列的判定，
+   然後重跑 driver 嗎？", proposing to record a state only after two consecutive equal samples, to
+   count a reveal only when the page is unchanged and revealed rises while pending falls, and to
+   require at least one reveal and pending 0 on every stepped page before the next page; M23's
+   Expected unchanged; the driver re-runs from row 21. The owner answered: "修正後重跑". Run 2's row 24
+   lines are kept below.
+3. Run 3, with that fix, passed every check: 186 PASS, 0 FAIL, in 310 s.
+
+**Measured results of run 3** (these replace the earlier results of the same rows; rows 1–9 and
+12–20 stand as recorded):
+
+| # | Matrix | Measured (run 3) | Result |
+|---|---|---|---|
+| 10 | M10 | dev server started with `OPEN_SLIDE_MANAGED_CORE` and `OSD_BASE` unset in the caller; port 5173 from startup output; `200`, `{"enabled":false,"packageManager":"","providers":[]}` | pass |
+| 11 | M18 | dev server started with `OSD_BASE=/x/` in the caller only; `GET /` → `200`, full 1668-byte body recorded; `GET /x/` also recorded (200), not judged | pass |
+| 21 | M36 | home links exactly the three decks; renders; console errors 0 (next-themes seen 1, excluded 1) | pass |
+| 22 | M21 | every page walked in order with slide content shown and 0 error elements: ctf-competition-practice 110, fhsh-isiphs-demo 8, getting-started 13 (131 page checks + 3 order checks + 3 judges) | pass |
+| 23 | M22 | gallery card listed with 6 swatches outside the preview (colours recorded); viewer 01/03→03/03, each page with demo content; no console error | pass |
+| 24 | M23 | fullscreen entered; 142 presses; 29 reveals (same page, revealed up, pending down); no stepped page left with pending steps; final `110 / 110`, Last slide, pending 0; Escape left fullscreen; no console error | pass |
+| 25 | M30 | stored print-frame counts 110 / 8 / 13 equal to row 22; command menu showed `Export as PDF` selected before Enter; no console error | pass |
+| 26 | M12 | panel holds the disabled notice; its only button is `Close agent panel`; 0 inputs; no provider names. After closing: close button 0×0 and not visible; neither `Connect an agent` nor `Close agent panel` in the accessibility tree | pass |
+| 27 | M24 | scaffold copy installed (`--frozen-lockfile`, output recorded); `pnpm new:deck m24-check`; dev server on `:5180`; page 1/5 shows its slide; no console error | pass |
+| 28 | M32 | `const broken = ;` inserted after the last import → one `[data-osd-slide-error]` ("This slide doesn't compile…"); file restored, SHA-256 identical before and after; reload: page 1/5 shows its slide, no console error | pass |
+| 29 | M27 | public copy installed; guard ok; filter under `bash -eo pipefail` kept 1 (`kept=1`); `OSD_BASE=/ pnpm build` exit 0; `ls -d slides/*/` → only `slides/ctf-competition-practice/`; public title found in `dist/`; each private title: exit 1, no file | pass |
+| 30 | M25 | preview `/`, `/s/ctf-competition-practice` (slide shown) and its embed render with no console error; embed `01 / 110` → `2 / 110` on the right-arrow key | pass |
+| 31 | M26 | both private embeds read 10.0 s after load: `Slide not found: <id>`; neither private title | pass |
+| 32 | M31 | `/themes` and `/themes/fhsh-isiphs-universal` render with no console error and no private title; the theme page shows `slides/fhsh-isiphs-demo/index.tsx` (S3) | pass |
+| 33 | M29 | `git diff <B0> HEAD -- slides/` and `git status --porcelain -- slides/`: `(no output)` | pass |
+| 34 | M37 | `git worktree list` holds no `t0010-` copy (the scratch copies are named `t0010-scaffold-copy` and `t0010-public-copy`; other sessions' worktrees are listed as `<other-tmp>/<name>`) | pass |
+
+Next-themes exclusion across run 3: seen once in 13 observation windows and not at all in 5; never
+twice, so no window relied on more than the one allowed exclusion.
+
+Rows 35 (M34) and 36 (M8) run next, on the commit that adds this record; see the following Comment.
+
+**Evidence added for earlier findings:** W1's `pnpm add` output and the base copy's install output
+(row 19) are below.
+
+**Driver source (`driver.py`, as run in run 3)**
+
+````python
+# T-0010 recorded driver: re-runs rows 10–11 and 21–34 of the approved test plan (stage-6 remediation).
+# Usage: python3 -I driver.py <repo> <tmp>
+#   <repo>  the working checkout of tickets/T-0010/open-slide-2-6-upgrade, committed and clean
+#   <tmp>   an empty directory outside the repository, for scratch copies and browser profiles
+# Environment: AB = agent-browser CLI, NODE22_BIN = bin directory of Node 22.x (with pnpm 11).
+# Definitions (scratch copy, console error as narrowed in revision 5, renders, walk a deck, switch gate,
+# public build) are traceability.md's. Any row whose result differs from Expected stops the driver.
+import hashlib, json, os, re, signal, subprocess, sys, threading, time
+from urllib.parse import urlsplit
+
+REPO, TMP = os.path.realpath(sys.argv[1]), os.path.realpath(sys.argv[2])
+AB, NODE22 = os.environ["AB"], os.environ["NODE22_BIN"]
+HOME = os.path.expanduser("~")
+B0 = "a43482af0b264121b645748d6fb948f7b171605a"
+NT_PREFIX = "Encountered a script tag while rendering React component"
+TITLES = {"public": "資安競賽實務 — ISIP.hs 種子師資研習",
+          "fhsh-isiphs-demo": "FHSH AiSP × ISIP.hs — 範例 deck",
+          "getting-started": "Getting started with open-slide"}
+DECKS = ["ctf-competition-practice", "fhsh-isiphs-demo", "getting-started"]
+SERVERS = []
+
+
+def clean(s):
+    s = s.replace(TMP, "<tmp>").replace(REPO, "<repo>")
+    s = re.sub(r"<tmp>"']*/([^/\s\"']+)", r"<other-tmp>/\1", s)
+    return s.replace(HOME, "~")
+
+
+def out(*a):
+    print(clean(" ".join(str(x) for x in a)), flush=True)
+
+
+class Stop(Exception):
+    pass
+
+
+def expect(row, ok, what):
+    out(f"[row {row}] {'PASS' if ok else 'FAIL'}: {what}")
+    if not ok:
+        raise Stop(f"row {row}: {what}")
+
+
+def base_env(**extra):
+    env = {k: v for k, v in os.environ.items() if k not in ("OPEN_SLIDE_MANAGED_CORE", "OSD_BASE")}
+    env["PATH"] = NODE22 + os.pathsep + env["PATH"]
+    env.update(extra)
+    return env
+
+
+def sh(cmd, cwd, env=None, check=True, show=True, label=None):
+    """One invocation in `cwd` (the driver's form of `cd <dir> && cmd`)."""
+    r = subprocess.run(cmd, cwd=cwd, env=env or base_env(), capture_output=True, text=True)
+    if show:
+        out(f"$ (cd {cwd}) {label or ' '.join(cmd)}  -> exit {r.returncode}")
+        txt = (r.stdout + r.stderr).rstrip("\n")
+        out(txt if txt else "(no output)")
+    if check and r.returncode:
+        raise Stop(f"command failed: {' '.join(cmd)}")
+    return r
+
+
+def guard(tmpdir):
+    top = sh(["git", "rev-parse", "--show-toplevel"], tmpdir, show=False).stdout.strip()
+    ok = os.path.realpath(top) == os.path.realpath(tmpdir)
+    out(f"cwd guard: git rev-parse --show-toplevel = {top} -> {'ok' if ok else 'MISMATCH'}")
+    if not ok:
+        raise Stop("cwd guard failed")
+
+
+class Server:
+    def __init__(self, cmd, cwd, env, name):
+        self.name, self.lines = name, []
+        out(f"--- start {name}: (cd {cwd}) {' '.join(cmd)}; caller env OPEN_SLIDE_MANAGED_CORE="
+            f"{env.get('OPEN_SLIDE_MANAGED_CORE', '<unset>')} OSD_BASE={env.get('OSD_BASE', '<unset>')}")
+        self.p = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                  text=True, start_new_session=True)
+        threading.Thread(target=self._drain, daemon=True).start()
+        SERVERS.append(self)
+        self.port = None
+        for _ in range(600):
+            m = re.search(r"Local\s+http://localhost:(\d+)/", re.sub(r"\x1b\[[0-9;]*m", "", "\n".join(self.lines)))
+            if m:
+                self.port = int(m.group(1))
+                break
+            time.sleep(0.1)
+        time.sleep(0.5)
+        out("startup output:\n" + re.sub(r"\x1b\[[0-9;]*m", "", "\n".join(self.lines)).rstrip())
+        if not self.port:
+            raise Stop(f"{name}: no port in startup output")
+        out(f"port read from startup output: {self.port}")
+
+    def _drain(self):
+        for line in self.p.stdout:
+            self.lines.append(line.rstrip("\n"))
+
+    def stop(self):
+        if self.p.poll() is None:
+            os.killpg(self.p.pid, signal.SIGINT)
+            try:
+                self.p.wait(10)
+            except subprocess.TimeoutExpired:
+                os.killpg(self.p.pid, signal.SIGKILL); self.p.wait()
+        SERVERS.remove(self)
+        out(f"--- stopped {self.name} (exit {self.p.returncode})")
+
+
+def curl(port, path, method="GET", body=None):
+    cmd = ["curl", "-sS", "-i"]
+    if method != "GET":
+        cmd += ["-X", method]
+    if body is not None:
+        cmd += ["-H", "Content-Type: application/json", "-d", body]
+    cmd.append(f"http://localhost:{port}{path}")
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    out(f"$ {' '.join(cmd)}  -> exit {r.returncode}")
+    out(r.stdout.rstrip("\n") + (("\n" + r.stderr) if r.stderr else ""))
+    status = int(r.stdout.split()[1]) if r.stdout.startswith("HTTP/") else None
+    # text=True turns CRLF into LF, so the header/body separator is a blank line
+    return status, r.stdout.split("\n\n", 1)[1] if "\n\n" in r.stdout else ""
+
+
+class Browser:
+    """One agent-browser session with a fresh profile for one origin."""
+
+    def __init__(self, name, origin):
+        self.env = dict(os.environ, AGENT_BROWSER_SESSION=name)
+        self.origin = origin
+        prof = os.path.join(TMP, f"profile-{name}")
+        os.makedirs(prof)
+        out(f"--- browser session {name}: fresh profile <tmp>/profile-{name} (empty), origin {origin}")
+        self.ab("--profile", prof, "open", origin + "/")
+        self.ab("set", "viewport", "1440", "900")
+        self.ab("wait", "--load", "networkidle")
+        self.ab("find", "role", "button", "click", "--name", "Change language"); time.sleep(0.5)
+        self.ab("find", "role", "menuitemradio", "click", "--name", "English"); time.sleep(0.5)
+        out(f"viewport={self.ev('window.innerWidth + \"x\" + window.innerHeight')} "
+            f"html lang={self.ev('document.documentElement.lang')}")
+
+    def ab(self, *a):
+        return subprocess.run([AB, *a], env=self.env, capture_output=True, text=True).stdout.strip()
+
+    def ev(self, js):
+        v = self.ab("eval", js)
+        try:
+            return json.loads(v)
+        except Exception:
+            return v
+
+    def j(self, *a):
+        return json.loads(self.ab(*a, "--json"))["data"]
+
+    def nav(self, path, settle=1.5):
+        self.ab("console", "--clear"); self.ab("errors", "--clear"); self.ab("network", "requests", "--clear")
+        self.ab("open", self.origin + path)
+        self.ab("wait", "--load", "networkidle")
+        time.sleep(settle)
+        self.ev("document.activeElement && document.activeElement.blur(), 1")
+
+    def judge(self, row, label):
+        """Renders (error elements) + console error since the last nav(), as narrowed in revision 5."""
+        msgs = [m for m in self.j("console")["messages"] if m.get("type") == "error"]
+        nt = [m for m in msgs if m.get("text", "").startswith(NT_PREFIX)]
+        counted = [m for m in msgs if not m.get("text", "").startswith(NT_PREFIX)] + nt[1:]
+        errs = self.j("errors")["errors"]
+        bad, excl = [], 0
+        for q in self.j("network", "requests")["requests"]:
+            st, u = q.get("status"), urlsplit(q["url"])
+            if st is not None and st < 400:
+                continue
+            if st == 404 and u.path == "/__agent/sessions" and not u.query:
+                excl += 1
+                continue
+            bad.append((q["method"], q["url"], st))
+        elems = self.ev("document.querySelectorAll('[data-osd-slide-error], [role=\"alert\"]').length")
+        out(f"[{label}] url={self.ab('get', 'url')} error-elements={elems} console-errors={len(counted)} "
+            f"(next-themes seen {len(nt)}, excluded {min(len(nt), 1)}) page-errors={len(errs)} "
+            f"failed-requests={len(bad)} excluded-/__agent/sessions-404={excl}")
+        for m in counted:
+            out("  console error:", m.get("text", "")[:400])
+        for e in errs:
+            out("  page error:", json.dumps(e, ensure_ascii=False)[:400])
+        for b in bad:
+            out("  failed request:", b)
+        expect(row, elems == 0 and not counted and not errs and not bad, f"{label}: renders, no console error")
+
+    def close(self):
+        self.ab("close")
+
+
+SLIDE_JS = ("(()=>{const m=document.querySelector('main');if(!m)return {main:false};const r=m.getBoundingClientRect();"
+            "return {main:true,w:Math.round(r.width),h:Math.round(r.height),text:m.innerText.replace(/\\s+/g,' ').trim().slice(0,60),"
+            "media:m.querySelectorAll('img,svg,canvas,video').length}})()")
+NOTES_JS = ("(()=>{const b=[...document.querySelectorAll('button')].map(x=>x.innerText.trim())"
+            ".find(s=>/^Notes\\s+page \\d+\\/\\d+$/.test(s));return b||'none'})()")
+
+
+def notes_page(b):
+    m = re.search(r"(\d+)/(\d+)", str(b.ev(NOTES_JS)))
+    return (int(m.group(1)), int(m.group(2))) if m else (None, None)
+
+
+def walk(b, row, deck):
+    """Walk a deck: editor view, page 1, ArrowRight until the last page; each page must show slide content."""
+    b.nav(f"/s/{deck}")
+    cur, total = notes_page(b)
+    seen = []
+    for _ in range(500):
+        s = b.ev(SLIDE_JS)
+        e = b.ev("document.querySelectorAll('[data-osd-slide-error], [role=\"alert\"]').length")
+        shows = s.get("main") and s["w"] > 0 and s["h"] > 0 and (len(s["text"]) > 0 or s["media"] > 0)
+        out(f"  {deck} page {cur}/{total}: error-elements={e} slide={s.get('w')}x{s.get('h')} media={s.get('media')} text={s.get('text')!r}")
+        expect(row, e == 0 and shows, f"{deck} page {cur} shows its slide with no error element")
+        seen.append(cur)
+        if cur == total:
+            break
+        b.ab("press", "ArrowRight"); time.sleep(0.5)
+        nxt, total = notes_page(b)
+        if nxt == cur:
+            break
+        cur = nxt
+    expect(row, seen == list(range(1, total + 1)), f"{deck}: pages displayed in order 1..{total} ({len(seen)} pages)")
+    b.judge(row, f"walk {deck}")
+    return len(seen)
+
+
+def main():
+    t0 = time.time()
+    out(f"T-0010 driver; repo HEAD {sh(['git', 'rev-parse', 'HEAD'], REPO, show=False).stdout.strip()}")
+    sh(["git", "status", "--porcelain"], REPO)
+    sh(["node", "-v"], REPO); sh(["pnpm", "-v"], REPO); out(f"agent-browser {subprocess.run([AB, '--version'], capture_output=True, text=True).stdout.strip()}")
+    ok_procs = subprocess.run(["pgrep", "-fl", "open-slide"], capture_output=True, text=True).stdout.strip()
+    out(f"pgrep -fl open-slide: {ok_procs or '(none)'}")
+    if ok_procs:
+        raise Stop("an open-slide process is already running")
+
+    # Rows 10–11: working checkout, HTTP.
+    s = Server(["pnpm", "dev"], REPO, base_env(), "dev (working checkout)")
+    st, body = curl(s.port, "/__agent/status")
+    j = json.loads(body)
+    expect(10, st == 200 and j.get("enabled") is False and j.get("providers") == [], "M10 /__agent/status")
+    s.stop()
+    s = Server(["pnpm", "dev"], REPO, base_env(OSD_BASE="/x/"), "dev with OSD_BASE=/x/ (working checkout)")
+    st, _ = curl(s.port, "/")
+    expect(11, st == 200, "M18 GET / answers 200 with OSD_BASE=/x/ in the calling shell")
+    curl(s.port, "/x/")
+    out("(GET /x/ recorded for reference; M18 judges / only)")
+    s.stop()
+
+    # Rows 21–26: working checkout, browser, behind the switch gate (rows 10, 14–18 passed in this ticket).
+    s = Server(["pnpm", "dev"], REPO, base_env(), "dev (working checkout, browser rows)")
+    b = Browser("t0010-dev", f"http://localhost:{s.port}")
+    b.nav("/")
+    links = b.ev("JSON.stringify([...new Set([...document.querySelectorAll('a[href]')].map(a=>a.getAttribute('href')).filter(h=>/^\\/s\\/[^/]+$/.test(h)))].sort())")
+    out("deck links:", links)
+    expect(21, json.loads(links) == sorted(f"/s/{d}" for d in DECKS), "M36 home lists the three decks")
+    b.judge(21, "home")
+    pages = {d: walk(b, 22, d) for d in DECKS}
+    out("page counts:", pages)
+
+    b.nav("/themes")
+    sw = b.ev("(()=>{const li=[...document.querySelectorAll('li')].find(l=>l.querySelector('[aria-label=\"Open theme FHSH AiSP × ISIP.hs Universal\"]'));"
+              "if(!li)return {listed:false};const prev=li.querySelector('[style*=\"--osd-bg\"]');"
+              "const s=[...li.querySelectorAll('span[style*=background]')].filter(x=>!(prev&&prev.contains(x)));"
+              "return {listed:true,swatches:s.length,colors:s.map(x=>x.style.background)}})()")
+    out("gallery card:", sw)
+    expect(23, sw.get("listed") and sw.get("swatches", 0) >= 1, "M22 gallery lists the theme with >=1 palette swatch")
+    b.judge(23, "themes gallery")
+    b.nav("/themes/fhsh-isiphs-universal")
+    VIEW = ("(()=>{const m=document.body.innerText.match(/\\b(\\d{2})\\/(\\d{2})\\b/);const pv=document.querySelector('[aria-label=\"Theme preview\"]');"
+            "const r=pv?pv.getBoundingClientRect():{width:0,height:0};return {pos:m?m[0]:null,w:Math.round(r.width),h:Math.round(r.height),"
+            "text:pv?pv.innerText.replace(/\\s+/g,' ').trim().slice(0,60):'',err:document.querySelectorAll('[data-osd-slide-error], [role=\"alert\"]').length}})()")
+    vseen = []
+    for _ in range(50):
+        v = b.ev(VIEW); out("  viewer:", v)
+        expect(23, v["err"] == 0 and v["w"] > 0 and v["text"], f"viewer page {v['pos']} shows its demo page")
+        vseen.append(v["pos"])
+        if v["pos"] and v["pos"].split("/")[0] == v["pos"].split("/")[1]:
+            break
+        b.ab("press", "ArrowRight"); time.sleep(0.8)
+    n = int(vseen[-1].split("/")[1])
+    expect(23, vseen == [f"{i:02d}/{n:02d}" for i in range(1, n + 1)], f"viewer walked 01..{n:02d}")
+    b.judge(23, "theme viewer")
+
+    # Row 24: present mode, recording every press's step state.
+    b.nav("/s/ctf-competition-practice")
+    STATE = ("(()=>{const t=document.body.innerText;const m=t.match(/(\\d+) \\/ (\\d+)/);return {fs:!!document.fullscreenElement,"
+             "page:m?m[0]:null,revealed:document.querySelectorAll('[data-osd-step=\"revealed\"]').length,"
+             "pending:document.querySelectorAll('[data-osd-step=\"pending\"]').length,last:/Last slide/.test(t)}})()")
+    b.ab("find", "role", "button", "click", "--name", "Present", "--exact"); time.sleep(2)
+    def stable():
+        # sample until two consecutive samples agree, so a page transition is not recorded mid-way
+        a = b.ev(STATE)
+        for _ in range(30):
+            time.sleep(0.3)
+            c = b.ev(STATE)
+            if c == a:
+                return c
+            a = c
+        return a
+
+    prev = stable()
+    out("  entered:", prev)
+    expect(24, prev["fs"], "present mode entered (fullscreen)")
+    same, presses, reveals, unfinished, last_of_page = 0, 0, 0, [], {}
+    while presses < 2000 and same < 3:
+        b.ab("press", "ArrowRight"); presses += 1
+        cur = stable()
+        if cur == prev:
+            same += 1
+            continue
+        same = 0
+        if cur["page"] == prev["page"]:
+            kind = "reveal" if cur["revealed"] > prev["revealed"] and cur["pending"] < prev["pending"] else "other"
+            reveals += kind == "reveal"
+        else:
+            kind = "page"
+            if prev["pending"] > 0:
+                unfinished.append(prev)
+        out(f"  press {presses}: {kind} -> {cur}")
+        prev = cur
+    out(f"  presses={presses}; reveals={reveals}; pages left with pending steps={unfinished}; final={prev}")
+    expect(24, reveals > 0, "steps were revealed one press at a time (same page, revealed up, pending down)")
+    expect(24, not unfinished, "every stepped page reached pending 0 before the next page")
+    expect(24, prev["last"] and prev["pending"] == 0 and prev["page"].replace(" ", "") == "110/110",
+           "last slide reached; no [data-osd-step=pending] on it")
+    b.ab("press", "Escape"); time.sleep(1.5)
+    after = b.ev(STATE); out("  after Escape:", after)
+    expect(24, not after["fs"], "Escape leaves present mode")
+    b.judge(24, "present mode")
+
+    # Row 25: Export as PDF from the command menu (opened with Meta+k, filtered, run with Enter).
+    HOOK = ("window.__frames=null;window.print=function(){window.__frames=document.querySelectorAll("
+            "'#os-print-root .os-print-frame').length;window.dispatchEvent(new Event('afterprint'));};'hooked'")
+    for d in DECKS:
+        b.nav(f"/s/{d}")
+        out(f"  {d}: {b.ev(HOOK)}")
+        b.ab("press", "Meta+k"); time.sleep(0.8)
+        b.ab("keyboard", "type", "Export as PDF"); time.sleep(0.5)
+        menu = [l.strip() for l in b.ab("snapshot", "-i", "-c").splitlines() if "option" in l or "combobox" in l]
+        out("  command menu:", menu[:3])
+        b.ab("press", "Enter")
+        val = None
+        for _ in range(240):
+            time.sleep(0.5)
+            val = b.ev("window.__frames")
+            if val is not None:
+                break
+        out(f"  {d}: stored print-frame count={val}; walked page count={pages[d]}")
+        expect(25, val == pages[d], f"M30 {d} frames equal pages")
+        b.judge(25, f"export pdf {d}")
+
+    # Row 26: agent panel on getting-started page 1.
+    b.nav("/s/getting-started")
+    out("  page:", notes_page(b))
+    expect(26, notes_page(b)[0] == 1, "on page 1")
+    b.ab("find", "role", "button", "click", "--name", "Open the agent panel"); time.sleep(1.5)
+    PANEL = ("(()=>{const c=[...document.querySelectorAll('button')].find(x=>x.getAttribute('aria-label')==='Close agent panel');"
+             "let p=c;while(p&&!(p.innerText||'').includes('Connect an agent'))p=p.parentElement;if(!p)return {found:false};"
+             "const t=p.innerText;return {found:true,text:t,notice:t.includes('The agent panel is disabled in open-slide.config.ts.'),"
+             "buttons:[...p.querySelectorAll('button')].map(x=>(x.getAttribute('aria-label')||x.innerText).trim()),"
+             "inputs:p.querySelectorAll('input,textarea,[contenteditable=\"\"],[contenteditable=true],[role=textbox]').length,"
+             "providers:['Claude Code','Codex'].filter(n=>t.includes(n))}})()")
+    pnl = b.ev(PANEL); out("  panel:", pnl)
+    expect(26, pnl.get("found") and pnl["notice"] and not any(x.lower() == "connect" for x in pnl["buttons"])
+           and pnl["inputs"] == 0 and not pnl["providers"], "M12 notice present; no Connect, provider card or input")
+    b.ab("find", "role", "button", "click", "--name", "Close agent panel"); time.sleep(1.5)
+    VIS = ("(()=>{const c=[...document.querySelectorAll('button')].find(x=>x.getAttribute('aria-label')==='Close agent panel');"
+           "if(!c)return {inDom:false};const r=c.getBoundingClientRect();const cs=getComputedStyle(c);"
+           "return {inDom:true,w:r.width,h:r.height,visible:r.width>0&&r.height>0&&cs.visibility!=='hidden'&&c.offsetParent!==null}})()")
+    vis = b.ev(VIS)
+    tree = b.ab("snapshot", "-c")
+    out("  after close:", vis, "| 'Connect an agent' in accessibility tree:", "Connect an agent" in tree,
+        "| 'Close agent panel' in accessibility tree:", "Close agent panel" in tree)
+    expect(26, not vis.get("visible") and "Connect an agent" not in tree and "Close agent panel" not in tree,
+           "panel closed afterwards (close button not visible; panel absent from the accessibility tree)")
+    b.judge(26, "agent panel")
+    b.close(); s.stop()
+    sh(["git", "status", "--porcelain"], REPO)
+
+    # Rows 27–28: scaffold copy on another port.
+    sc = os.path.join(TMP, "t0010-scaffold-copy")
+    sh(["git", "worktree", "add", "--detach", sc, "HEAD"], REPO)
+    sh(["pnpm", "install", "--frozen-lockfile"], sc)
+    sh(["pnpm", "new:deck", "m24-check"], sc)
+    s = Server(["pnpm", "dev", "--port", "5180"], sc, base_env(), "dev (scaffold copy)")
+    b = Browser("t0010-scaffold", f"http://localhost:{s.port}")
+    b.nav("/s/m24-check")
+    pg, sl = notes_page(b), b.ev(SLIDE_JS); out("  m24-check:", pg, sl)
+    expect(27, pg[0] == 1 and sl.get("main") and (sl["text"] or sl["media"]), "M24 page 1 shows its slide")
+    b.judge(27, "m24-check page 1")
+    f = os.path.join(sc, "slides/m24-check/index.tsx")
+    orig = open(f, "rb").read(); h0 = hashlib.sha256(orig).hexdigest()
+    lines = orig.decode().split("\n")
+    last_import = max(i for i, l in enumerate(lines) if l.startswith("import "))
+    lines.insert(last_import + 1, "const broken = ;")
+    open(f, "w").write("\n".join(lines))
+    out(f"  inserted 'const broken = ;' as line {last_import + 2} (after the last import, line {last_import + 1}); sha256 before {h0}")
+    n = 0
+    for _ in range(40):
+        n = b.ev("document.querySelectorAll('[data-osd-slide-error]').length")
+        if n:
+            break
+        time.sleep(0.5)
+    out("  error panel:", n, b.ev("(document.querySelector('[data-osd-slide-error]')||{innerText:''}).innerText.replace(/\\s+/g,' ').slice(0,160)"))
+    expect(28, n >= 1, "M32 [data-osd-slide-error] appears")
+    open(f, "wb").write(orig)
+    h1 = hashlib.sha256(open(f, "rb").read()).hexdigest()
+    out(f"  restored; sha256 after {h1}; identical={h0 == h1}")
+    expect(28, h0 == h1, "file restored byte-identical")
+    time.sleep(1.5)
+    b.nav("/s/m24-check")
+    pg, sl = notes_page(b), b.ev(SLIDE_JS); out("  after reload:", pg, sl)
+    expect(28, pg[0] == 1 and sl.get("main") and (sl["text"] or sl["media"]), "page renders after the fix and reload")
+    b.judge(28, "m24-check after fix")
+    b.close(); s.stop()
+    sh(["git", "status", "--porcelain"], sc)
+    sh(["git", "worktree", "remove", "--force", sc], REPO)
+
+    # Rows 29–32: public copy.
+    pc = os.path.join(TMP, "t0010-public-copy")
+    sh(["git", "worktree", "add", "--detach", pc, "HEAD"], REPO)
+    sh(["pnpm", "install", "--frozen-lockfile"], pc)
+    wf = sh(["git", "show", f"{B0}:.github/workflows/deploy-pages.yml"], REPO, show=False).stdout
+    body = wf.split("- name: Filter to allowlisted decks", 1)[1].split("run: |\n", 1)[1]
+    script = []
+    for l in body.split("\n"):
+        if l.startswith("          ") or l == "":
+            script.append(l[10:])
+        else:
+            break
+    fpath = os.path.join(TMP, "filter.sh")
+    open(fpath, "w").write("\n".join(script).rstrip() + "\n")
+    out("filter script (run: of 'Filter to allowlisted decks' at B0):\n" + open(fpath).read())
+    gho = os.path.join(TMP, "github_output.txt"); open(gho, "w").close()
+    guard(pc)
+    sh(["bash", "-eo", "pipefail", fpath], pc, env=base_env(GITHUB_OUTPUT=gho))
+    out("GITHUB_OUTPUT:", open(gho).read().strip())
+    sh(["pnpm", "build"], pc, env=base_env(OSD_BASE="/"), label="OSD_BASE=/ pnpm build")
+    sh(["cp", "dist/index.html", "dist/404.html"], pc)
+    ls = sh(["sh", "-c", "ls -d slides/*/"], pc).stdout.split()
+    expect(29, ls == ["slides/ctf-competition-practice/"], "M27 only the public deck after the filter")
+    pub = sh(["grep", "-rF", "-l", TITLES["public"], "dist/"], pc, check=False)
+    expect(29, pub.returncode == 0 and pub.stdout.strip(), "M27 positive control: public title found in dist/")
+    for d in ("fhsh-isiphs-demo", "getting-started"):
+        r = sh(["grep", "-rF", "-l", TITLES[d], "dist/"], pc, check=False)
+        expect(29, r.returncode == 1 and not r.stdout.strip(), f"M27 private title of {d} absent from dist/")
+    s = Server(["pnpm", "preview"], pc, base_env(), "preview (public copy)")
+    b = Browser("t0010-public", f"http://localhost:{s.port}")
+    for path in ("/", "/s/ctf-competition-practice"):
+        b.nav(path)
+        out(f"  {path}:", b.ev("[...document.querySelectorAll('h1,h2,h3')].map(h=>h.innerText.replace(/\\s+/g,' ')).slice(0,3).join(' | ')"))
+        if path != "/":
+            sl = b.ev(SLIDE_JS); out("  slide:", sl)
+        b.judge(30, f"public {path}")
+    b.nav("/s/ctf-competition-practice/embed")
+    POS = "(document.body.innerText.match(/(\\d+) \\/ (\\d+)/)||[null])[0]"
+    p1 = b.ev(POS); b.ab("press", "ArrowRight"); time.sleep(1); p2 = b.ev(POS)
+    out(f"  embed position before={p1} after ArrowRight={p2}")
+    expect(30, p1 and p2 and p1 != p2, "M25 embed advances on the right-arrow key")
+    b.judge(30, "public embed")
+    for d in ("fhsh-isiphs-demo", "getting-started"):
+        b.nav(f"/s/{d}/embed", settle=0)
+        t_load = time.monotonic(); time.sleep(10)
+        txt = b.ev("document.body.innerText")
+        out(f"  /s/{d}/embed after {time.monotonic() - t_load:.1f} s: {txt!r}")
+        expect(31, TITLES["fhsh-isiphs-demo"] not in txt and TITLES["getting-started"] not in txt,
+               f"M26 {d} embed holds neither private title")
+    for path in ("/themes", "/themes/fhsh-isiphs-universal"):
+        b.nav(path)
+        txt = b.ev("document.body.innerText")
+        out(f"  {path}: contains private titles: {[k for k in ('fhsh-isiphs-demo', 'getting-started') if TITLES[k] in txt]}; "
+            f"shows slides/fhsh-isiphs-demo/index.tsx: {'slides/fhsh-isiphs-demo/index.tsx' in txt}")
+        expect(32, TITLES["fhsh-isiphs-demo"] not in txt and TITLES["getting-started"] not in txt, f"M31 {path} holds no private title")
+        b.judge(32, f"public {path}")
+    b.close(); s.stop()
+    sh(["git", "worktree", "remove", "--force", pc], REPO)
+
+    # Rows 33–34.
+    r = sh(["git", "diff", B0, "HEAD", "--", "slides/"], REPO)
+    r2 = sh(["git", "status", "--porcelain", "--", "slides/"], REPO)
+    expect(33, not r.stdout and not r2.stdout, "M29 slides/ unchanged and clean")
+    wl = sh(["git", "worktree", "list"], REPO).stdout
+    expect(34, "t0010-" not in wl, "M37 no t0010 scratch copy in git worktree list")
+    out(f"driver finished in {time.time() - t0:.0f} s; all rows passed")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except BaseException as e:
+        out(f"STOPPED: {type(e).__name__}: {e}")
+        for s in list(SERVERS):
+            s.stop()
+        sys.exit(1)
+````
+
+**Run 3 output (`driver.log`, complete)**
+
+````
+T-0010 driver; repo HEAD ea61cf2f412913ba47004e72fdf87b974180f996
+$ (cd <repo>) git status --porcelain  -> exit 0
+(no output)
+$ (cd <repo>) node -v  -> exit 0
+v22.22.3
+$ (cd <repo>) pnpm -v  -> exit 0
+11.14.0
+agent-browser agent-browser 0.29.1
+pgrep -fl open-slide: (none)
+--- start dev (working checkout): (cd <repo>) pnpm dev; caller env OPEN_SLIDE_MANAGED_CORE=<unset> OSD_BASE=<unset>
+startup output:
+$ OPEN_SLIDE_MANAGED_CORE=1 open-slide dev
+
+   open-slide   v2.6.0  ready in 322 ms
+
+  ┃  Local    http://localhost:5173/
+  ┃  Network  use --host to expose
+port read from startup output: 5173
+$ curl -sS -i http://localhost:5173/__agent/status  -> exit 0
+HTTP/1.1 200 OK
+Vary: Origin
+cache-control: no-store
+content-type: application/json
+Date: Sat, 12 Dec 2026 17:39:42 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Content-Length: 52
+
+{"enabled":false,"packageManager":"","providers":[]}
+[row 10] PASS: M10 /__agent/status
+--- stopped dev (working checkout) (exit 0)
+--- start dev with OSD_BASE=/x/ (working checkout): (cd <repo>) pnpm dev; caller env OPEN_SLIDE_MANAGED_CORE=<unset> OSD_BASE=/x/
+startup output:
+$ OPEN_SLIDE_MANAGED_CORE=1 open-slide dev
+
+   open-slide   v2.6.0  ready in 340 ms
+
+  ┃  Local    http://localhost:5173/
+  ┃  Network  use --host to expose
+port read from startup output: 5173
+$ curl -sS -i http://localhost:5173/  -> exit 0
+HTTP/1.1 200 OK
+Vary: Origin
+Content-Type: text/html
+Cache-Control: no-cache
+Etag: W/"684-c3ofMfw5Jh8dbccsK8lVYp1N8ww"
+Date: Sat, 12 Dec 2026 17:39:43 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Content-Length: 1668
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <script type="module">import { injectIntoGlobalHook } from "/@react-refresh";
+injectIntoGlobalHook(window);
+window.$RefreshReg$ = () => {};
+window.$RefreshSig$ = () => (type) => type;</script>
+
+    <script type="module" src="/@vite/client"></script>
+
+    <meta charset="UTF-8" />
+    <link rel="icon" href="./favicon.ico" sizes="32x32" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>open-slide</title>
+    <style>
+      html {
+        background-color: oklch(0.99 0 0);
+      }
+      html.dark {
+        background-color: oklch(0.145 0 0);
+      }
+      html[data-translucent] {
+        background-color: transparent;
+      }
+    </style>
+    <script>
+      // Apply the stored theme before first paint; next-themes only runs
+      // after the bundle loads, which flashes white for dark-mode users.
+      let stored = null;
+      try {
+        stored = localStorage.getItem('theme');
+      } catch (_) {}
+      const dark =
+        stored === 'dark' ||
+        (stored !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('dark', dark);
+      document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+      if (window.openSlideDesktop) {
+        document.documentElement.dataset.shell = 'desktop';
+        if (window.openSlideDesktop.translucent) document.documentElement.dataset.translucent = '';
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>
+[row 11] PASS: M18 GET / answers 200 with OSD_BASE=/x/ in the calling shell
+$ curl -sS -i http://localhost:5173/x/  -> exit 0
+HTTP/1.1 200 OK
+Vary: Origin
+Content-Type: text/html
+Cache-Control: no-cache
+Etag: W/"681-vDAji16Tad6BHjH81uOa23qFdiw"
+Date: Sat, 12 Dec 2026 17:39:43 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Content-Length: 1665
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <script type="module">import { injectIntoGlobalHook } from "/@react-refresh";
+injectIntoGlobalHook(window);
+window.$RefreshReg$ = () => {};
+window.$RefreshSig$ = () => (type) => type;</script>
+
+    <script type="module" src="/@vite/client"></script>
+
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>open-slide</title>
+    <style>
+      html {
+        background-color: oklch(0.99 0 0);
+      }
+      html.dark {
+        background-color: oklch(0.145 0 0);
+      }
+      html[data-translucent] {
+        background-color: transparent;
+      }
+    </style>
+    <script>
+      // Apply the stored theme before first paint; next-themes only runs
+      // after the bundle loads, which flashes white for dark-mode users.
+      let stored = null;
+      try {
+        stored = localStorage.getItem('theme');
+      } catch (_) {}
+      const dark =
+        stored === 'dark' ||
+        (stored !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('dark', dark);
+      document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+      if (window.openSlideDesktop) {
+        document.documentElement.dataset.shell = 'desktop';
+        if (window.openSlideDesktop.translucent) document.documentElement.dataset.translucent = '';
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/main.tsx"></script>
+  </body>
+</html>
+(GET /x/ recorded for reference; M18 judges / only)
+--- stopped dev with OSD_BASE=/x/ (working checkout) (exit 0)
+--- start dev (working checkout, browser rows): (cd <repo>) pnpm dev; caller env OPEN_SLIDE_MANAGED_CORE=<unset> OSD_BASE=<unset>
+startup output:
+$ OPEN_SLIDE_MANAGED_CORE=1 open-slide dev
+
+   open-slide   v2.6.0  ready in 252 ms
+
+  ┃  Local    http://localhost:5173/
+  ┃  Network  use --host to expose
+port read from startup output: 5173
+--- browser session t0010-dev: fresh profile <tmp>/profile-t0010-dev (empty), origin http://localhost:5173
+viewport=1440x900 html lang=en
+deck links: ["/s/ctf-competition-practice","/s/fhsh-isiphs-demo","/s/getting-started"]
+[row 21] PASS: M36 home lists the three decks
+[home] url=http://localhost:5173/ error-elements=0 console-errors=0 (next-themes seen 1, excluded 1) page-errors=0 failed-requests=0 excluded-/__agent/sessions-404=0
+[row 21] PASS: home: renders, no console error
+  ctf-competition-practice page 1/110: error-elements=0 slide=840x808 media=3 text='資安競賽實務 從攻擊走向防禦攻擊'
+[row 22] PASS: ctf-competition-practice page 1 shows its slide with no error element
+  ctf-competition-practice page 2/110: error-elements=0 slide=840x808 media=3 text='自我介紹 陳 晉 北區資安教學資源師培中心副主任 高中職資安推廣中心講師 復興高中資訊科技代理教師 國防管理學院資管系 '
+[row 22] PASS: ctf-competition-practice page 2 shows its slide with no error element
+  ctf-competition-practice page 3/110: error-elements=0 slide=840x808 media=3 text='OUTLINE CTF 從解題到出題 解題實戰與出題故事分享 另一種 CTF：Blue team cyber range'
+[row 22] PASS: ctf-competition-practice page 3 shows its slide with no error element
+  ctf-competition-practice page 4/110: error-elements=0 slide=840x808 media=3 text='今天的主軸 學攻擊， 是為了更好的學會防禦！'
+[row 22] PASS: ctf-competition-practice page 4 shows its slide with no error element
+  ctf-competition-practice page 5/110: error-elements=0 slide=840x808 media=3 text='CTF 出題心得 從打 CTF，到出 CTF'
+[row 22] PASS: ctf-competition-practice page 5 shows its slide with no error element
+  ctf-competition-practice page 6/110: error-elements=0 slide=840x808 media=3 text='CTF 是什麼？ Capture The Flag：找出藏起來的 flag，換分數 🧩 Jeopardy ⚔️ Att'
+[row 22] PASS: ctf-competition-practice page 6 shows its slide with no error element
+  ctf-competition-practice page 7/110: error-elements=0 slide=840x808 media=3 text='CTF 題目分類 OSINT Web REV Blue Team Pwn Crypto Misc 今天介紹的類型： OS'
+[row 22] PASS: ctf-competition-practice page 7 shows its slide with no error element
+  ctf-competition-practice page 8/110: error-elements=0 slide=840x808 media=3 text='對老師們而言，打 CTF 不是重點， 出題才是！'
+[row 22] PASS: ctf-competition-practice page 8 shows its slide with no error element
+  ctf-competition-practice page 9/110: error-elements=0 slide=840x808 media=4 text='出題的生命週期 ① 出題 定考點・做靶機 ② 驗題 確認可解・無非預期解 ③ 部署 用 Docker 架靶機 ④ 解題 '
+[row 22] PASS: ctf-competition-practice page 9 shows its slide with no error element
+  ctf-competition-practice page 10/110: error-elements=0 slide=840x808 media=3 text='但我知道大家忙，所以... 今天要先分享如何 用 AI 出題目！'
+[row 22] PASS: ctf-competition-practice page 10 shows its slide with no error element
+  ctf-competition-practice page 11/110: error-elements=0 slide=840x808 media=3 text='BTW 今天這四題，都是用 AI 出的。'
+[row 22] PASS: ctf-competition-practice page 11 shows its slide with no error element
+  ctf-competition-practice page 12/110: error-elements=0 slide=840x808 media=3 text='AI 出題要了解的三件事 🤖 AI agent 會自己讀檔、跑指令、做決定的 AI：不只是聊天框。 📦 skill '
+[row 22] PASS: ctf-competition-practice page 12 shows its slide with no error element
+  ctf-competition-practice page 13/110: error-elements=0 slide=840x808 media=3 text='AI 出題路徑 Brief 接題 → Design 設計考點 → Implement 做靶機 → V&V 驗題 → Pu'
+[row 22] PASS: ctf-competition-practice page 13 shows its slide with no error element
+  ctf-competition-practice page 14/110: error-elements=0 slide=840x808 media=3 text='出完題，怎麼確認它可解？ ① 可解？ solve.py 每題一支、不寫死 flag；跑得過＝可解 → ② 不靠答案？ 獨'
+[row 22] PASS: ctf-competition-practice page 14 shows its slide with no error element
+  ctf-competition-practice page 15/110: error-elements=0 slide=840x808 media=4 text='先拆字：Adversarial（對抗的） Adversarial＝兩方相互對立、彼此較勁 「two sides who '
+[row 22] PASS: ctf-competition-practice page 15 shows its slide with no error element
+  ctf-competition-practice page 16/110: error-elements=0 slide=840x808 media=4 text='為什麼需要讓 LLM 做對抗式審查？ AI 出題、又自己審 → 看不見自己的盲點 ❌ 同一個 AI 自己審自己 A A '
+[row 22] PASS: ctf-competition-practice page 16 shows its slide with no error element
+  ctf-competition-practice page 17/110: error-elements=0 slide=840x808 media=4 text='出題審題：派 AI 攻破自己的題 ① 交付題目 ③ 攻不破 ② 有漏洞 → 折回去修 出題者 ＋ AI 做出題目・寫預期'
+[row 22] PASS: ctf-competition-practice page 17 shows its slide with no error element
+  ctf-competition-practice page 18/110: error-elements=0 slide=840x808 media=3 text='用 Sub Agent 扮演『壞玩家』們 前面那個「對抗者 AI 分身」，其實就是這 4 個壞玩家分身： 🃏 scou'
+[row 22] PASS: ctf-competition-practice page 18 shows its slide with no error element
+  ctf-competition-practice page 19/110: error-elements=0 slide=840x808 media=3 text='一定要記得 AI 不是取代出題者， 出完題一定要檢查啊...'
+[row 22] PASS: ctf-competition-practice page 19 shows its slide with no error element
+  ctf-competition-practice page 20/110: error-elements=0 slide=840x808 media=4 text='和驗題組的 DC 對話 20 / 110'
+[row 22] PASS: ctf-competition-practice page 20 shows its slide with no error element
+  ctf-competition-practice page 21/110: error-elements=0 slide=840x808 media=3 text='把出題技能帶回去 📦 webchall-master Web／OSINT／瀏覽器端 WASM 逆向。本場 Supply'
+[row 22] PASS: ctf-competition-practice page 21 shows its slide with no error element
+  ctf-competition-practice page 22/110: error-elements=0 slide=840x808 media=3 text='Part 2 解題實戰'
+[row 22] PASS: ctf-competition-practice page 22 shows its slide with no error element
+  ctf-competition-practice page 23/110: error-elements=0 slide=840x808 media=3 text='四道題目 ① OSINT SupplyTrace 沒有漏洞可打，只有線索要「串」 ② Web Homerun 以為藏起來'
+[row 22] PASS: ctf-competition-practice page 23 shows its slide with no error element
+  ctf-competition-practice page 24/110: error-elements=0 slide=840x808 media=3 text='① OSINT SupplyTrace · 線索串接'
+[row 22] PASS: ctf-competition-practice page 24 shows its slide with no error element
+  ctf-competition-practice page 25/110: error-elements=0 slide=840x808 media=3 text='情境：SupplyTrace 一個推動 SDG 12（責任消費與生產）的開放資料站 社群流傳一張截圖：有人「對接了非公開'
+[row 22] PASS: ctf-competition-practice page 25 shows its slide with no error element
+  ctf-competition-practice page 26/110: error-elements=0 slide=840x808 media=3 text='這題在考什麼 沒有漏洞可打， 只有線索要「串」。'
+[row 22] PASS: ctf-competition-practice page 26 shows its slide with no error element
+  ctf-competition-practice page 27/110: error-elements=0 slide=840x808 media=3 text='考點 沒有傳統程式漏洞（無 SQLi／SSRF／SSTI） pivoting（線索接力）：把分散各處的線索接起來 cro'
+[row 22] PASS: ctf-competition-practice page 27 shows its slide with no error element
+  ctf-competition-practice page 28/110: error-elements=0 slide=840x808 media=3 text='為什麼把它放第一題 門檻低、不用寫 code——瀏覽器 ＋ curl ＋ git 就能走完 貼近生活：可以延伸談數位足跡'
+[row 22] PASS: ctf-competition-practice page 28 shows its slide with no error element
+  ctf-competition-practice page 29/110: error-elements=0 slide=840x808 media=3 text='1/11 訪首頁，讀「給夥伴」的暗示 http://localhost:8088/ 首頁 §Partners 寫著「給對'
+[row 22] PASS: ctf-competition-practice page 29 shows its slide with no error element
+  ctf-competition-practice page 30/110: error-elements=0 slide=840x808 media=3 text='2/11 直接敲 /.git/（注意尾斜線） $ curl -s http://localhost:8088/.git/'
+[row 22] PASS: ctf-competition-practice page 30 shows its slide with no error element
+  ctf-competition-practice page 31/110: error-elements=0 slide=840x808 media=3 text='3/11 git clone 整包歷史 $ git clone http://localhost:8088/.git s'
+[row 22] PASS: ctf-competition-practice page 31 shows its slide with no error element
+  ctf-competition-practice page 32/110: error-elements=0 slide=840x808 media=3 text='3/11 為什麼整個 repo 能被拉回？ .git 目錄被當成「靜態檔」對外 serve，沒有任何存取控制 版控歷史＝'
+[row 22] PASS: ctf-competition-practice page 32 shows its slide with no error element
+  ctf-competition-practice page 33/110: error-elements=0 slide=840x808 media=3 text='4/11 看有哪些 branch $ git branch -a * main remotes/origin/inter'
+[row 22] PASS: ctf-competition-practice page 33 shows its slide with no error element
+  ctf-competition-practice page 34/110: error-elements=0 slide=840x808 media=3 text='5/11 先讀 main 的 CONTRIBUTING.md $ git checkout main CONTRIBUT'
+[row 22] PASS: ctf-competition-practice page 34 shows its slide with no error element
+  ctf-competition-practice page 35/110: error-elements=0 slide=840x808 media=3 text='6/11 切到 internal branch，檔案變多了 $ git checkout internal/api-ha'
+[row 22] PASS: ctf-competition-practice page 35 shows its slide with no error element
+  ctf-competition-practice page 36/110: error-elements=0 slide=840x808 media=3 text='7/11 從 CLAUDE.md 撈出 Postman 連結 CLAUDE.md 裡寫著一個 Postman 公開 wo'
+[row 22] PASS: ctf-competition-practice page 36 shows its slide with no error element
+  ctf-competition-practice page 37/110: error-elements=0 slide=840x808 media=3 text='7/11 教育意義最濃的一段 CLAUDE.md 還有一段「為什麼我們把 token 留在範例裡」的辯護 AI 時代的新'
+[row 22] PASS: ctf-competition-practice page 37 shows its slide with no error element
+  ctf-competition-practice page 38/110: error-elements=0 slide=840x808 media=3 text='8/11 打開 Postman 公開 workspace 免登入就能看 → 裡面有 production 與 inter'
+[row 22] PASS: ctf-competition-practice page 38 shows its slide with no error element
+  ctf-competition-practice page 39/110: error-elements=0 slide=840x808 media=3 text="9/11 找 'Redeem (treasury)' 範例請求 internal-development collect"
+[row 22] PASS: ctf-competition-practice page 39 shows its slide with no error element
+  ctf-competition-practice page 40/110: error-elements=0 slide=840x808 media=3 text='10/11 token 不在你以為的地方 Headers 分頁看起來空空的——Postman 把明文 Bearer 自動'
+[row 22] PASS: ctf-competition-practice page 40 shows its slide with no error element
+  ctf-competition-practice page 41/110: error-elements=0 slide=840x808 media=3 text='10/11 token 藏在「說明文字」裡 範例請求的 description 有一段 cURL snippet → 3'
+[row 22] PASS: ctf-competition-practice page 41 shows its slide with no error element
+  ctf-competition-practice page 42/110: error-elements=0 slide=840x808 media=3 text='10/11 為什麼會這樣漏？ 「複製貼上殘留」型洩漏——示範請求裡寫死了真 token，忘了改掉 flag 的文字直接點'
+[row 22] PASS: ctf-competition-practice page 42 shows its slide with no error element
+  ctf-competition-practice page 43/110: error-elements=0 slide=840x808 media=3 text='11/11 帶著 token ＋ nonce 打後台 $ curl -X POST \\ http://localhost'
+[row 22] PASS: ctf-competition-practice page 43 shows its slide with no error element
+  ctf-competition-practice page 44/110: error-elements=0 slide=840x808 media=3 text='11/11 後端怎麼驗？對了才給 flag nonce 用 hmac.compare_digest 比對，錯 → 404'
+[row 22] PASS: ctf-competition-practice page 44 shows its slide with no error element
+  ctf-competition-practice page 45/110: error-elements=0 slide=840x808 media=3 text='如何帶學生解這題 全班一起看首頁找線索 → 引導發現 /.git/ 一起 git clone ＋ git branch '
+[row 22] PASS: ctf-competition-practice page 45 shows its slide with no error element
+  ctf-competition-practice page 46/110: error-elements=0 slide=840x808 media=3 text='這題的重點概念 真實的資料外洩， 常常不是高超駭客技術， 而是「複製貼上忘了改回去」。'
+[row 22] PASS: ctf-competition-practice page 46 shows its slide with no error element
+  ctf-competition-practice page 47/110: error-elements=0 slide=840x808 media=3 text='② Web Homerun · 主動攻擊'
+[row 22] PASS: ctf-competition-practice page 47 shows its slide with no error element
+  ctf-competition-practice page 48/110: error-elements=0 slide=840x808 media=3 text='情境：Homerun 一個「買一雙送一雙」的公益送鞋活動站 站方深信：「沒有公開連結，就等於沒人找得到」 ← 這個假設，'
+[row 22] PASS: ctf-competition-practice page 48 shows its slide with no error element
+  ctf-competition-practice page 49/110: error-elements=0 slide=840x808 media=3 text='這題在打什麼 以為藏起來， 就安全了。'
+[row 22] PASS: ctf-competition-practice page 49 shows its slide with no error element
+  ctf-competition-practice page 50/110: error-elements=0 slide=840x808 media=3 text='一條三段式攻擊鏈 ① OpenAPI schema 洩漏（資訊洩漏 · CWE-200） ② 自助提權（授權失效 · C'
+[row 22] PASS: ctf-competition-practice page 50 shows its slide with no error element
+  ctf-competition-practice page 51/110: error-elements=0 slide=840x808 media=3 text='1/9 開首頁，聽公益送鞋的故事 http://localhost:8082/ 先把「正常使用者看到的網站」走過一遍 偵'
+[row 22] PASS: ctf-competition-practice page 51 shows its slide with no error element
+  ctf-competition-practice page 52/110: error-elements=0 slide=840x808 media=3 text='2/9 註冊、登入一個一般會員 註冊與登入要先 GET 表單頁拿 CSRF token，再帶 token POST 連「'
+[row 22] PASS: ctf-competition-practice page 52 shows its slide with no error element
+  ctf-competition-practice page 53/110: error-elements=0 slide=840x808 media=3 text='3/9 以會員身分留言，確認自己很弱 用 member 身分留言成功 → 確認目前是「一般會員」權限 先確立「我現在能做'
+[row 22] PASS: ctf-competition-practice page 53 shows its slide with no error element
+  ctf-competition-practice page 54/110: error-elements=0 slide=840x808 media=3 text='4/9 啊哈點 ①：要一份 API 地圖 $ curl -s http://localhost:8082/api/ope'
+[row 22] PASS: ctf-competition-practice page 54 shows its slide with no error element
+  ctf-competition-practice page 55/110: error-elements=0 slide=840x808 media=3 text='4/9 為什麼這份地圖會外洩？ FastAPI／Swagger 預設就會開 /openapi.json 與 docs 沒'
+[row 22] PASS: ctf-competition-practice page 55 shows its slide with no error element
+  ctf-competition-practice page 56/110: error-elements=0 slide=840x808 media=3 text='4/9 地圖上有一個不該給你的端點 POST /api/admin/promote/{user_id} schema 裡'
+[row 22] PASS: ctf-competition-practice page 56 shows its slide with no error element
+  ctf-competition-practice page 57/110: error-elements=0 slide=840x808 media=3 text='5/9 自助提權：把自己升成 admin $ curl -X POST \\ http://localhost:8082/'
+[row 22] PASS: ctf-competition-practice page 57 shows its slide with no error element
+  ctf-competition-practice page 58/110: error-elements=0 slide=840x808 media=3 text='5/9 為什麼一般會員打得動後台？ 這個端點漏掉了 require_admin 的權限檢查 於是任何登入的會員，都能呼叫'
+[row 22] PASS: ctf-competition-practice page 58 shows its slide with no error element
+  ctf-competition-practice page 59/110: error-elements=0 slide=840x808 media=3 text='5/9 role 從 member 變 admin 的瞬間 { "id": <my_id>, "role": "admi'
+[row 22] PASS: ctf-competition-practice page 59 shows its slide with no error element
+  ctf-competition-practice page 60/110: error-elements=0 slide=840x808 media=3 text='6/9 驗證提權真的有用 升權前：/sales 對非 admin 是擋的（403） 升權後：同一個 /sales 通了 '
+[row 22] PASS: ctf-competition-practice page 60 shows its slide with no error element
+  ctf-competition-practice page 61/110: error-elements=0 slide=840x808 media=3 text='7/9 啊哈點 ②：在網址上動手腳 GET /sales../meetings/2026-Q1-africa-expan'
+[row 22] PASS: ctf-competition-practice page 61 shows its slide with no error element
+  ctf-competition-practice page 62/110: error-elements=0 slide=840x808 media=3 text='7/9 一個尾斜線的差別 location /sales ← 無尾斜線 alias /srv/internal/sale'
+[row 22] PASS: ctf-competition-practice page 62 shows its slide with no error element
+  ctf-competition-practice page 63/110: error-elements=0 slide=840x808 media=3 text='8/9 遍歷落地頁，把內部目錄看光 遍歷到內部目錄根，落地頁列出裡面所有檔案 清單裡指出 flag.txt 的位置 注意'
+[row 22] PASS: ctf-competition-practice page 63 shows its slide with no error element
+  ctf-competition-practice page 64/110: error-elements=0 slide=840x808 media=3 text='9/9 讀出那一格 flag.txt GET /sales../flag.txt 同一招遍歷，這次直接讀內部目錄根下的 '
+[row 22] PASS: ctf-competition-practice page 64 shows its slide with no error element
+  ctf-competition-practice page 65/110: error-elements=0 slide=840x808 media=3 text='如何帶學生解這題 開站講送鞋故事 → 點出兩個錯誤的安全假設 打開 openapi.json，讓學生看「地圖被攤開」 當'
+[row 22] PASS: ctf-competition-practice page 65 shows its slide with no error element
+  ctf-competition-practice page 66/110: error-elements=0 slide=840x808 media=3 text='這題的重點概念 藏起來， 不等於安全。'
+[row 22] PASS: ctf-competition-practice page 66 shows its slide with no error element
+  ctf-competition-practice page 67/110: error-elements=0 slide=840x808 media=3 text='現場 demo 的小提醒 register／login 各有獨立的 5 次 / 5 分鐘 限流桶 連跑幾次 solve.'
+[row 22] PASS: ctf-competition-practice page 67 shows its slide with no error element
+  ctf-competition-practice page 68/110: error-elements=0 slide=840x808 media=3 text='③ REV／WASM Solivan Verify · 動態分析'
+[row 22] PASS: ctf-competition-practice page 68 shows its slide with no error element
+  ctf-competition-practice page 69/110: error-elements=0 slide=840x808 media=3 text='情境：Solivan Verify 一張 SDG 主題的 2D 像素 RPG 地圖，要跑三項永續驗證 系統「全程靜默」：'
+[row 22] PASS: ctf-competition-practice page 69 shows its slide with no error element
+  ctf-competition-practice page 70/110: error-elements=0 slide=840x808 media=3 text='這題在玩什麼 走不進去的牆， 用記憶體把它「推開」。'
+[row 22] PASS: ctf-competition-practice page 70 shows its slide with no error element
+  ctf-competition-practice page 71/110: error-elements=0 slide=840x808 media=3 text='WASM 為什麼有趣 WebAssembly＝編譯後的二進位，strings／wasm2wat 只看到框架痕跡 但它活在'
+[row 22] PASS: ctf-competition-practice page 71 shows its slide with no error element
+  ctf-competition-practice page 72/110: error-elements=0 slide=840x808 media=3 text='這題在考什麼 client-side trust 的反例：封閉區只靠「前端碰撞檢查」把關（CWE-693） 位置加密用 '
+[row 22] PASS: ctf-competition-practice page 72 shows its slide with no error element
+  ctf-competition-practice page 73/110: error-elements=0 slide=840x808 media=3 text='1/9 先把三項 SDG 驗證答對 地圖上跑 SDG 6／7／13 三題問答，答對 3 題 題庫共 150 題、5 張隨'
+[row 22] PASS: ctf-competition-practice page 73 shows its slide with no error element
+  ctf-competition-practice page 74/110: error-elements=0 slide=840x808 media=3 text='2/9 最後一關：走不進那塊金色的地 最後一筆簽核非得在封閉區內完成 但方向鍵怎麼走，都停在牆外一格 通行證一核發只有 '
+[row 22] PASS: ctf-competition-practice page 74 shows its slide with no error element
+  ctf-competition-practice page 75/110: error-elements=0 slide=840x808 media=3 text='3/9 為什麼走不進去？ 封閉區是 1×1 單格，碰撞檢查刻意寫成 off-by-one（邊界差一格） 於是你永遠卡在牆'
+[row 22] PASS: ctf-competition-practice page 75 shows its slide with no error element
+  ctf-competition-practice page 76/110: error-elements=0 slide=840x808 media=3 text='4/9 靜態分析：什麼都撈不到 $ strings wasm_game_bg.wasm | grep -i flag ('
+[row 22] PASS: ctf-competition-practice page 76 shows its slide with no error element
+  ctf-competition-practice page 77/110: error-elements=0 slide=840x808 media=3 text='5/9 F12 開 console，把 WASM 攤開 > Object.keys(window.__GAME_WASM'
+[row 22] PASS: ctf-competition-practice page 77 shows its slide with no error element
+  ctf-competition-practice page 78/110: error-elements=0 slide=840x808 media=3 text='6/9 它一直在偷偷印自己的座標 [pos] x=12 y=34 // 每個 frame 印出當前座標 console '
+[row 22] PASS: ctf-competition-practice page 78 shows its slide with no error element
+  ctf-competition-practice page 79/110: error-elements=0 slide=840x808 media=3 text='7/9 掃描記憶體，收斂到座標的位址 > const mem = new Int32Array(window.__GAM'
+[row 22] PASS: ctf-competition-practice page 79 shows its slide with no error element
+  ctf-competition-practice page 80/110: error-elements=0 slide=840x808 media=3 text='8/9 改一個數字，角色瞬移進去 > mem[player_x_offset] = <封閉區 x> > mem[play'
+[row 22] PASS: ctf-competition-practice page 80 shows its slide with no error element
+  ctf-competition-practice page 81/110: error-elements=0 slide=840x808 media=3 text='9/9 按 E，換出 flag 在封閉區按 E → 前端 flag-terminal.js 算出 proof（sha25'
+[row 22] PASS: ctf-competition-practice page 81 shows its slide with no error element
+  ctf-competition-practice page 82/110: error-elements=0 slide=840x808 media=3 text='這題的重點概念 跑在使用者瀏覽器裡的驗證， 永遠不能信任。'
+[row 22] PASS: ctf-competition-practice page 82 shows its slide with no error element
+  ctf-competition-practice page 83/110: error-elements=0 slide=840x808 media=3 text='如何帶學生解這題 視覺化、遊戲化：不是枯燥的 ELF，是會動的 SDG 像素 RPG 即時回饋：改一個數字，角色就瞬移—'
+[row 22] PASS: ctf-competition-practice page 83 shows its slide with no error element
+  ctf-competition-practice page 84/110: error-elements=0 slide=840x808 media=3 text='現場 demo 的小提醒 JWT 只活 120 秒——先把 offset 找好、或一鍵 script 到位 舊頁面快取會'
+[row 22] PASS: ctf-competition-practice page 84 shows its slide with no error element
+  ctf-competition-practice page 85/110: error-elements=0 slide=840x808 media=3 text='④ Blue Team Eternal Relay · 數位鑑識'
+[row 22] PASS: ctf-competition-practice page 85 shows its slide with no error element
+  ctf-competition-practice page 86/110: error-elements=0 slide=840x808 media=3 text='情境：Eternal Relay 某夜內部監測在 SPAN 港側錄到三段可疑訊號 三段來自三台不同主機，卻都指向同一個內'
+[row 22] PASS: ctf-competition-practice page 86 shows its slide with no error element
+  ctf-competition-practice page 87/110: error-elements=0 slide=840x808 media=3 text='你不是攻擊者，是鑑識分析師 不是發動攻擊——是「事後鑑識」，重建攻擊者做了什麼 素材＝三份 PCAP（側錄流量）＋ 一份'
+[row 22] PASS: ctf-competition-practice page 87 shows its slide with no error element
+  ctf-competition-practice page 88/110: error-elements=0 slide=840x808 media=3 text='要同時動用三條技能線 PE 靜態結構 看 section table、抓 .rdata、認 C++ name mangl'
+[row 22] PASS: ctf-competition-practice page 88 shows its slide with no error element
+  ctf-competition-practice page 89/110: error-elements=0 slide=840x808 media=3 text='1/4 先 triage 那份執行檔 $ strings relay.exe | grep -E "relay|cryp'
+[row 22] PASS: ctf-competition-practice page 89 shows its slide with no error element
+  ctf-competition-practice page 90/110: error-elements=0 slide=840x808 media=3 text='1/4 符號表沒被 strip——線索全露了 relay::crypto::K derive_nonce chacha2'
+[row 22] PASS: ctf-competition-practice page 90 shows its slide with no error element
+  ctf-competition-practice page 91/110: error-elements=0 slide=840x808 media=3 text='1/4 別被假 IOC 帶著走 PE 裡還有一排 SMB banner：NEGOTIATE／NTLM relay／TRE'
+[row 22] PASS: ctf-competition-practice page 91 shows its slide with no error element
+  ctf-competition-practice page 92/110: error-elements=0 slide=840x808 media=3 text='2/4 把三份 PCAP 切成 frame magic 0xC2C2 切 frame： [2B magic][1B in'
+[row 22] PASS: ctf-competition-practice page 92 shows its slide with no error element
+  ctf-competition-practice page 93/110: error-elements=0 slide=840x808 media=3 text='2/4 檔名順序，不是重組順序 host_a.pcap MAC 02:aa:.. chunk_index = 2 hos'
+[row 22] PASS: ctf-competition-practice page 93 shows its slide with no error element
+  ctf-competition-practice page 94/110: error-elements=0 slide=840x808 media=3 text='3/4 nonce 是從 source MAC 長出來的 12B nonce = 00 00 00 00 │ <6B s'
+[row 22] PASS: ctf-competition-practice page 94 shows its slide with no error element
+  ctf-competition-practice page 95/110: error-elements=0 slide=840x808 media=3 text='3/4 用「已知開頭」把金鑰逼出來 chunk_index==0 的明文 必以 "ISIP" 起首 ← crib（已知明'
+[row 22] PASS: ctf-competition-practice page 95 shows its slide with no error element
+  ctf-competition-practice page 96/110: error-elements=0 slide=840x808 media=3 text='3/4 counter 不是 0，是 1 ⚠ initial_counter = 1 （不是 RFC 8439 預設的 '
+[row 22] PASS: ctf-competition-practice page 96 shows its slide with no error element
+  ctf-competition-practice page 97/110: error-elements=0 slide=840x808 media=3 text='4/4 解密、依序拼回，flag 現形 B(0) → C(1) → A(2) 依 chunk_index 排序 → 串接'
+[row 22] PASS: ctf-competition-practice page 97 shows its slide with no error element
+  ctf-competition-practice page 98/110: error-elements=0 slide=840x808 media=3 text='從這裡，走向藍隊靶場 這題零基礎設施：離線 PCAP ＋ PE，研習場地直接能跑 但它涵蓋的技能——network fo'
+[row 22] PASS: ctf-competition-practice page 98 shows its slide with no error element
+  ctf-competition-practice page 99/110: error-elements=0 slide=840x808 media=3 text='Part 3 藍隊靶場 · CyberRange'
+[row 22] PASS: ctf-competition-practice page 99 shows its slide with no error element
+  ctf-competition-practice page 100/110: error-elements=0 slide=840x808 media=3 text='HITCON CyberRange 2026 主視覺 · 來源：KKTIX 官方活動頁 100 / 110'
+[row 22] PASS: ctf-competition-practice page 100 shows its slide with no error element
+  ctf-competition-practice page 101/110: error-elements=0 slide=840x808 media=3 text='CTF 與 CyberRange 的差別 傳統 CTF 個別解題、搶 flag 個人 · 攻擊視角 單一題目附件 評分＝'
+[row 22] PASS: ctf-competition-practice page 101 shows its slide with no error element
+  ctf-competition-practice page 102/110: error-elements=0 slide=840x808 media=3 text='這條線，直接連到你的學生 CyberRange 有「學生場」， 與 ISIP 合辦。 「解完這題我學會超多 wiresh'
+[row 22] PASS: ctf-competition-practice page 102 shows its slide with no error element
+  ctf-competition-practice page 103/110: error-elements=0 slide=840x808 media=3 text='而這場研習，正是 ISIP 體系 學生在貼近實戰的環境學：修補漏洞、強化防禦、團隊應變、分析複雜日誌 本研習主辦正是 I'
+[row 22] PASS: ctf-competition-practice page 103 shows its slide with no error element
+  ctf-competition-practice page 104/110: error-elements=0 slide=840x808 media=3 text='一條真實的成長路徑 高中玩 CTF（攻擊）：2025 HITCON CTF 銅牌隊 ICEDTEA 就是高中起家 進階藍'
+[row 22] PASS: ctf-competition-practice page 104 shows its slide with no error element
+  ctf-competition-practice page 105/110: error-elements=0 slide=840x808 media=3 text='Part 4 總結'
+[row 22] PASS: ctf-competition-practice page 105 shows its slide with no error element
+  ctf-competition-practice page 106/110: error-elements=0 slide=840x808 media=3 text='今天我們走過 四題：OSINT → Web → REV → Blue 一條 AI 出題流水線（對抗式自我審查，把出題變工'
+[row 22] PASS: ctf-competition-practice page 106 shows its slide with no error element
+  ctf-competition-practice page 107/110: error-elements=0 slide=840x808 media=3 text='會攻擊，不是終點 CTF 教的是「攻擊者怎麼想」 但 Eternal Relay 已經示範：要還原攻擊，你得先懂攻擊 讀'
+[row 22] PASS: ctf-competition-practice page 107 shows its slide with no error element
+  ctf-competition-practice page 108/110: error-elements=0 slide=840x808 media=3 text='所以，回到最初那句 學攻擊， 是為了更好的 學會防禦！'
+[row 22] PASS: ctf-competition-practice page 108 shows its slide with no error element
+  ctf-competition-practice page 109/110: error-elements=0 slide=840x808 media=3 text='帶回課堂的兩件事 用 AI skill 起一題：webchall-master／bluechall-master（已附下'
+[row 22] PASS: ctf-competition-practice page 109 shows its slide with no error element
+  ctf-competition-practice page 110/110: error-elements=0 slide=840x808 media=3 text='謝謝聆聽 Q & A'
+[row 22] PASS: ctf-competition-practice page 110 shows its slide with no error element
+[row 22] PASS: ctf-competition-practice: pages displayed in order 1..110 (110 pages)
+[walk ctf-competition-practice] url=http://localhost:5173/s/ctf-competition-practice?p=110 error-elements=0 console-errors=0 (next-themes seen 1, excluded 1) page-errors=0 failed-requests=0 excluded-/__agent/sessions-404=2
+[row 22] PASS: walk ctf-competition-practice: renders, no console error
+  fhsh-isiphs-demo page 1/8: error-elements=0 slide=840x808 media=3 text='Real Title with All slides This is a subtitle for slides'
+[row 22] PASS: fhsh-isiphs-demo page 1 shows its slide with no error element
+  fhsh-isiphs-demo page 2/8: error-elements=0 slide=840x808 media=3 text='ToC Section Title here... 自訂 Section 圖片測試 Hello World 使用 Edu'
+[row 22] PASS: fhsh-isiphs-demo page 2 shows its slide with no error element
+  fhsh-isiphs-demo page 3/8: error-elements=0 slide=840x808 media=3 text='Section Title here... Section Subtitle here...'
+[row 22] PASS: fhsh-isiphs-demo page 3 shows its slide with no error element
+  fhsh-isiphs-demo page 4/8: error-elements=0 slide=840x808 media=3 text='自訂 Section 圖片測試 使用 isip.hs 的圖片'
+[row 22] PASS: fhsh-isiphs-demo page 4 shows its slide with no error element
+  fhsh-isiphs-demo page 5/8: error-elements=0 slide=840x808 media=3 text='Hello World h3 標題 Presentation slides for developers — Hyper'
+[row 22] PASS: fhsh-isiphs-demo page 5 shows its slide with no error element
+  fhsh-isiphs-demo page 6/8: error-elements=0 slide=840x808 media=3 text='6 / 8'
+[row 22] PASS: fhsh-isiphs-demo page 6 shows its slide with no error element
+  fhsh-isiphs-demo page 7/8: error-elements=0 slide=840x808 media=3 text='使用 Edukai 顯示繁體中文 這是 h3 這是一般內文，使用 edukai 楷體呈現繁體中文。 這是第一層 這是第二'
+[row 22] PASS: fhsh-isiphs-demo page 7 shows its slide with no error element
+  fhsh-isiphs-demo page 8/8: error-elements=0 slide=840x808 media=3 text='換圖示範 Cover logo 與 slogon 都可逐頁替換'
+[row 22] PASS: fhsh-isiphs-demo page 8 shows its slide with no error element
+[row 22] PASS: fhsh-isiphs-demo: pages displayed in order 1..8 (8 pages)
+[walk fhsh-isiphs-demo] url=http://localhost:5173/s/fhsh-isiphs-demo?p=8 error-elements=0 console-errors=0 (next-themes seen 1, excluded 1) page-errors=0 failed-requests=0 excluded-/__agent/sessions-404=2
+[row 22] PASS: walk fhsh-isiphs-demo: renders, no console error
+  getting-started page 1/13: error-elements=0 slide=840x808 media=0 text='OPEN-SLIDE · GETTING STARTED v1 Author slides with your agen'
+[row 22] PASS: getting-started page 1 shows its slide with no error element
+  getting-started page 2/13: error-elements=0 slide=840x808 media=4 text='WHY OPEN-SLIDE · 01 Bring your favorite agent. open-slide sp'
+[row 22] PASS: getting-started page 2 shows its slide with no error element
+  getting-started page 3/13: error-elements=0 slide=840x808 media=0 text='WHY OPEN-SLIDE · 02 No templates. No opinions. Zero layouts.'
+[row 22] PASS: getting-started page 3 shows its slide with no error element
+  getting-started page 4/13: error-elements=0 slide=840x808 media=0 text='01 / INITIALIZE One command to scaffold. Installs deps, init'
+[row 22] PASS: getting-started page 4 shows its slide with no error element
+  getting-started page 5/13: error-elements=0 slide=840x808 media=0 text='02 / PROMPT THE AGENT Ask. Watch slides appear. claude · ~/m'
+[row 22] PASS: getting-started page 5 shows its slide with no error element
+  getting-started page 6/13: error-elements=0 slide=840x808 media=0 text='03 / EDIT VISUALLY Click. Tweak. Save. Pick any element. Cha'
+[row 22] PASS: getting-started page 6 shows its slide with no error element
+  getting-started page 7/13: error-elements=0 slide=840x808 media=10 text='04 / MANAGE ASSETS Drop images. Pull in logos. Drag files in'
+[row 22] PASS: getting-started page 7 shows its slide with no error element
+  getting-started page 8/13: error-elements=0 slide=840x808 media=0 text="05 / INSPECT & COMMENT Point at what's wrong. Toggle inspect"
+[row 22] PASS: getting-started page 8 shows its slide with no error element
+  getting-started page 9/13: error-elements=0 slide=840x808 media=0 text='06 / APPLY COMMENTS Agent reads markers. Edits apply live. c'
+[row 22] PASS: getting-started page 9 shows its slide with no error element
+  getting-started page 10/13: error-elements=0 slide=840x808 media=0 text='THEMES · /CREATE-THEME Pin your look once, reuse it everywhe'
+[row 22] PASS: getting-started page 10 shows its slide with no error element
+  getting-started page 11/13: error-elements=0 slide=840x808 media=0 text='WHY OPEN-SLIDE · 03 Your slides are yours. Forever. Every sl'
+[row 22] PASS: getting-started page 11 shows its slide with no error element
+  getting-started page 12/13: error-elements=0 slide=840x808 media=3 text='WHY OPEN-SLIDE · 04 Ship it anywhere. open-slide builds to p'
+[row 22] PASS: getting-started page 12 shows its slide with no error element
+  getting-started page 13/13: error-elements=0 slide=840x808 media=0 text="RECAP That's the whole loop. 01 init npx @open-slide/cli ini"
+[row 22] PASS: getting-started page 13 shows its slide with no error element
+[row 22] PASS: getting-started: pages displayed in order 1..13 (13 pages)
+[walk getting-started] url=http://localhost:5173/s/getting-started?p=13 error-elements=0 console-errors=0 (next-themes seen 1, excluded 1) page-errors=0 failed-requests=0 excluded-/__agent/sessions-404=2
+[row 22] PASS: walk getting-started: renders, no console error
+page counts: {'ctf-competition-practice': 110, 'fhsh-isiphs-demo': 8, 'getting-started': 13}
+gallery card: {'colors': ['rgb(255, 255, 255)', 'rgb(0, 0, 0)', 'rgb(59, 130, 246)', 'rgb(107, 186, 231)', 'rgb(2, 132, 199)', 'rgb(30, 64, 175)'], 'listed': True, 'swatches': 6}
+[row 23] PASS: M22 gallery lists the theme with >=1 palette swatch
+[themes gallery] url=http://localhost:5173/themes error-elements=0 console-errors=0 (next-themes seen 1, excluded 1) page-errors=0 failed-requests=0 excluded-/__agent/sessions-404=0
+[row 23] PASS: themes gallery: renders, no console error
+  viewer: {'err': 0, 'h': 612, 'pos': '01/03', 'text': 'FHSH AiSP × ISIP.hs Universal Theme', 'w': 1088}
+[row 23] PASS: viewer page 01/03 shows its demo page
+  viewer: {'err': 0, 'h': 612, 'pos': '02/03', 'text': '內容版型 Default（藍 · 等級 1） 字體 edukai 楷體 · Noto Sans TC 第一層項目 ❖ 使', 'w': 1088}
+[row 23] PASS: viewer page 02/03 shows its demo page
+  viewer: {'err': 0, 'h': 612, 'pos': '03/03', 'text': '章節分隔 Section ISIP.hs · 等級 2（橘框）', 'w': 1088}
+[row 23] PASS: viewer page 03/03 shows its demo page
+[row 23] PASS: viewer walked 01..03
+[theme viewer] url=http://localhost:5173/themes/fhsh-isiphs-universal error-elements=0 console-errors=0 (next-themes seen 1, excluded 1) page-errors=0 failed-requests=0 excluded-/__agent/sessions-404=0
+[row 23] PASS: theme viewer: renders, no console error
+  entered: {'fs': True, 'last': False, 'page': '01 / 110', 'pending': 0, 'revealed': 0}
+[row 24] PASS: present mode entered (fullscreen)
+  press 1: page -> {'fs': True, 'last': False, 'page': '2 / 110', 'pending': 0, 'revealed': 0}
+  press 2: page -> {'fs': True, 'last': False, 'page': '3 / 110', 'pending': 0, 'revealed': 0}
+  press 3: page -> {'fs': True, 'last': False, 'page': '04 / 110', 'pending': 0, 'revealed': 0}
+  press 4: page -> {'fs': True, 'last': False, 'page': '05 / 110', 'pending': 0, 'revealed': 0}
+  press 5: page -> {'fs': True, 'last': False, 'page': '6 / 110', 'pending': 6, 'revealed': 0}
+  press 6: reveal -> {'fs': True, 'last': False, 'page': '6 / 110', 'pending': 5, 'revealed': 1}
+  press 7: reveal -> {'fs': True, 'last': False, 'page': '6 / 110', 'pending': 4, 'revealed': 2}
+  press 8: reveal -> {'fs': True, 'last': False, 'page': '6 / 110', 'pending': 3, 'revealed': 3}
+  press 9: reveal -> {'fs': True, 'last': False, 'page': '6 / 110', 'pending': 2, 'revealed': 4}
+  press 10: reveal -> {'fs': True, 'last': False, 'page': '6 / 110', 'pending': 1, 'revealed': 5}
+  press 11: reveal -> {'fs': True, 'last': False, 'page': '6 / 110', 'pending': 0, 'revealed': 6}
+  press 12: page -> {'fs': True, 'last': False, 'page': '7 / 110', 'pending': 5, 'revealed': 0}
+  press 13: reveal -> {'fs': True, 'last': False, 'page': '7 / 110', 'pending': 4, 'revealed': 1}
+  press 14: reveal -> {'fs': True, 'last': False, 'page': '7 / 110', 'pending': 3, 'revealed': 2}
+  press 15: reveal -> {'fs': True, 'last': False, 'page': '7 / 110', 'pending': 2, 'revealed': 3}
+  press 16: reveal -> {'fs': True, 'last': False, 'page': '7 / 110', 'pending': 1, 'revealed': 4}
+  press 17: reveal -> {'fs': True, 'last': False, 'page': '7 / 110', 'pending': 0, 'revealed': 5}
+  press 18: page -> {'fs': True, 'last': False, 'page': '08 / 110', 'pending': 0, 'revealed': 0}
+  press 19: page -> {'fs': True, 'last': False, 'page': '9 / 110', 'pending': 0, 'revealed': 0}
+  press 20: page -> {'fs': True, 'last': False, 'page': '10 / 110', 'pending': 0, 'revealed': 0}
+  press 21: page -> {'fs': True, 'last': False, 'page': '11 / 110', 'pending': 0, 'revealed': 0}
+  press 22: page -> {'fs': True, 'last': False, 'page': '12 / 110', 'pending': 0, 'revealed': 0}
+  press 23: page -> {'fs': True, 'last': False, 'page': '13 / 110', 'pending': 9, 'revealed': 0}
+  press 24: reveal -> {'fs': True, 'last': False, 'page': '13 / 110', 'pending': 8, 'revealed': 1}
+  press 25: reveal -> {'fs': True, 'last': False, 'page': '13 / 110', 'pending': 7, 'revealed': 2}
+  press 26: reveal -> {'fs': True, 'last': False, 'page': '13 / 110', 'pending': 6, 'revealed': 3}
+  press 27: reveal -> {'fs': True, 'last': False, 'page': '13 / 110', 'pending': 5, 'revealed': 4}
+  press 28: reveal -> {'fs': True, 'last': False, 'page': '13 / 110', 'pending': 4, 'revealed': 5}
+  press 29: reveal -> {'fs': True, 'last': False, 'page': '13 / 110', 'pending': 3, 'revealed': 6}
+  press 30: reveal -> {'fs': True, 'last': False, 'page': '13 / 110', 'pending': 2, 'revealed': 7}
+  press 31: reveal -> {'fs': True, 'last': False, 'page': '13 / 110', 'pending': 1, 'revealed': 8}
+  press 32: reveal -> {'fs': True, 'last': False, 'page': '13 / 110', 'pending': 0, 'revealed': 9}
+  press 33: page -> {'fs': True, 'last': False, 'page': '14 / 110', 'pending': 4, 'revealed': 0}
+  press 34: reveal -> {'fs': True, 'last': False, 'page': '14 / 110', 'pending': 3, 'revealed': 1}
+  press 35: reveal -> {'fs': True, 'last': False, 'page': '14 / 110', 'pending': 2, 'revealed': 2}
+  press 36: reveal -> {'fs': True, 'last': False, 'page': '14 / 110', 'pending': 1, 'revealed': 3}
+  press 37: reveal -> {'fs': True, 'last': False, 'page': '14 / 110', 'pending': 0, 'revealed': 4}
+  press 38: page -> {'fs': True, 'last': False, 'page': '15 / 110', 'pending': 0, 'revealed': 0}
+  press 39: page -> {'fs': True, 'last': False, 'page': '16 / 110', 'pending': 0, 'revealed': 0}
+  press 40: page -> {'fs': True, 'last': False, 'page': '17 / 110', 'pending': 0, 'revealed': 0}
+  press 41: page -> {'fs': True, 'last': False, 'page': '18 / 110', 'pending': 4, 'revealed': 0}
+  press 42: reveal -> {'fs': True, 'last': False, 'page': '18 / 110', 'pending': 3, 'revealed': 1}
+  press 43: reveal -> {'fs': True, 'last': False, 'page': '18 / 110', 'pending': 2, 'revealed': 2}
+  press 44: reveal -> {'fs': True, 'last': False, 'page': '18 / 110', 'pending': 1, 'revealed': 3}
+  press 45: reveal -> {'fs': True, 'last': False, 'page': '18 / 110', 'pending': 0, 'revealed': 4}
+  press 46: page -> {'fs': True, 'last': False, 'page': '19 / 110', 'pending': 1, 'revealed': 0}
+  press 47: reveal -> {'fs': True, 'last': False, 'page': '19 / 110', 'pending': 0, 'revealed': 1}
+  press 48: page -> {'fs': True, 'last': False, 'page': '20 / 110', 'pending': 0, 'revealed': 0}
+  press 49: page -> {'fs': True, 'last': False, 'page': '21 / 110', 'pending': 0, 'revealed': 0}
+  press 50: page -> {'fs': True, 'last': False, 'page': '22 / 110', 'pending': 0, 'revealed': 0}
+  press 51: page -> {'fs': True, 'last': False, 'page': '23 / 110', 'pending': 0, 'revealed': 0}
+  press 52: page -> {'fs': True, 'last': False, 'page': '24 / 110', 'pending': 0, 'revealed': 0}
+  press 53: page -> {'fs': True, 'last': False, 'page': '25 / 110', 'pending': 0, 'revealed': 0}
+  press 54: page -> {'fs': True, 'last': False, 'page': '26 / 110', 'pending': 0, 'revealed': 0}
+  press 55: page -> {'fs': True, 'last': False, 'page': '27 / 110', 'pending': 0, 'revealed': 0}
+  press 56: page -> {'fs': True, 'last': False, 'page': '28 / 110', 'pending': 0, 'revealed': 0}
+  press 57: page -> {'fs': True, 'last': False, 'page': '29 / 110', 'pending': 0, 'revealed': 0}
+  press 58: page -> {'fs': True, 'last': False, 'page': '30 / 110', 'pending': 0, 'revealed': 0}
+  press 59: page -> {'fs': True, 'last': False, 'page': '31 / 110', 'pending': 0, 'revealed': 0}
+  press 60: page -> {'fs': True, 'last': False, 'page': '32 / 110', 'pending': 0, 'revealed': 0}
+  press 61: page -> {'fs': True, 'last': False, 'page': '33 / 110', 'pending': 0, 'revealed': 0}
+  press 62: page -> {'fs': True, 'last': False, 'page': '34 / 110', 'pending': 0, 'revealed': 0}
+  press 63: page -> {'fs': True, 'last': False, 'page': '35 / 110', 'pending': 0, 'revealed': 0}
+  press 64: page -> {'fs': True, 'last': False, 'page': '36 / 110', 'pending': 0, 'revealed': 0}
+  press 65: page -> {'fs': True, 'last': False, 'page': '37 / 110', 'pending': 0, 'revealed': 0}
+  press 66: page -> {'fs': True, 'last': False, 'page': '38 / 110', 'pending': 0, 'revealed': 0}
+  press 67: page -> {'fs': True, 'last': False, 'page': '39 / 110', 'pending': 0, 'revealed': 0}
+  press 68: page -> {'fs': True, 'last': False, 'page': '40 / 110', 'pending': 0, 'revealed': 0}
+  press 69: page -> {'fs': True, 'last': False, 'page': '41 / 110', 'pending': 0, 'revealed': 0}
+  press 70: page -> {'fs': True, 'last': False, 'page': '42 / 110', 'pending': 0, 'revealed': 0}
+  press 71: page -> {'fs': True, 'last': False, 'page': '43 / 110', 'pending': 0, 'revealed': 0}
+  press 72: page -> {'fs': True, 'last': False, 'page': '44 / 110', 'pending': 0, 'revealed': 0}
+  press 73: page -> {'fs': True, 'last': False, 'page': '45 / 110', 'pending': 0, 'revealed': 0}
+  press 74: page -> {'fs': True, 'last': False, 'page': '46 / 110', 'pending': 0, 'revealed': 0}
+  press 75: page -> {'fs': True, 'last': False, 'page': '47 / 110', 'pending': 0, 'revealed': 0}
+  press 76: page -> {'fs': True, 'last': False, 'page': '48 / 110', 'pending': 0, 'revealed': 0}
+  press 77: page -> {'fs': True, 'last': False, 'page': '49 / 110', 'pending': 0, 'revealed': 0}
+  press 78: page -> {'fs': True, 'last': False, 'page': '50 / 110', 'pending': 0, 'revealed': 0}
+  press 79: page -> {'fs': True, 'last': False, 'page': '51 / 110', 'pending': 0, 'revealed': 0}
+  press 80: page -> {'fs': True, 'last': False, 'page': '52 / 110', 'pending': 0, 'revealed': 0}
+  press 81: page -> {'fs': True, 'last': False, 'page': '53 / 110', 'pending': 0, 'revealed': 0}
+  press 82: page -> {'fs': True, 'last': False, 'page': '54 / 110', 'pending': 0, 'revealed': 0}
+  press 83: page -> {'fs': True, 'last': False, 'page': '55 / 110', 'pending': 0, 'revealed': 0}
+  press 84: page -> {'fs': True, 'last': False, 'page': '56 / 110', 'pending': 0, 'revealed': 0}
+  press 85: page -> {'fs': True, 'last': False, 'page': '57 / 110', 'pending': 0, 'revealed': 0}
+  press 86: page -> {'fs': True, 'last': False, 'page': '58 / 110', 'pending': 0, 'revealed': 0}
+  press 87: page -> {'fs': True, 'last': False, 'page': '59 / 110', 'pending': 0, 'revealed': 0}
+  press 88: page -> {'fs': True, 'last': False, 'page': '60 / 110', 'pending': 0, 'revealed': 0}
+  press 89: page -> {'fs': True, 'last': False, 'page': '61 / 110', 'pending': 0, 'revealed': 0}
+  press 90: page -> {'fs': True, 'last': False, 'page': '62 / 110', 'pending': 0, 'revealed': 0}
+  press 91: page -> {'fs': True, 'last': False, 'page': '63 / 110', 'pending': 0, 'revealed': 0}
+  press 92: page -> {'fs': True, 'last': False, 'page': '64 / 110', 'pending': 0, 'revealed': 0}
+  press 93: page -> {'fs': True, 'last': False, 'page': '65 / 110', 'pending': 0, 'revealed': 0}
+  press 94: page -> {'fs': True, 'last': False, 'page': '66 / 110', 'pending': 0, 'revealed': 0}
+  press 95: page -> {'fs': True, 'last': False, 'page': '67 / 110', 'pending': 0, 'revealed': 0}
+  press 96: page -> {'fs': True, 'last': False, 'page': '68 / 110', 'pending': 0, 'revealed': 0}
+  press 97: page -> {'fs': True, 'last': False, 'page': '69 / 110', 'pending': 0, 'revealed': 0}
+  press 98: page -> {'fs': True, 'last': False, 'page': '70 / 110', 'pending': 0, 'revealed': 0}
+  press 99: page -> {'fs': True, 'last': False, 'page': '71 / 110', 'pending': 0, 'revealed': 0}
+  press 100: page -> {'fs': True, 'last': False, 'page': '72 / 110', 'pending': 0, 'revealed': 0}
+  press 101: page -> {'fs': True, 'last': False, 'page': '73 / 110', 'pending': 0, 'revealed': 0}
+  press 102: page -> {'fs': True, 'last': False, 'page': '74 / 110', 'pending': 0, 'revealed': 0}
+  press 103: page -> {'fs': True, 'last': False, 'page': '75 / 110', 'pending': 0, 'revealed': 0}
+  press 104: page -> {'fs': True, 'last': False, 'page': '76 / 110', 'pending': 0, 'revealed': 0}
+  press 105: page -> {'fs': True, 'last': False, 'page': '77 / 110', 'pending': 0, 'revealed': 0}
+  press 106: page -> {'fs': True, 'last': False, 'page': '78 / 110', 'pending': 0, 'revealed': 0}
+  press 107: page -> {'fs': True, 'last': False, 'page': '79 / 110', 'pending': 0, 'revealed': 0}
+  press 108: page -> {'fs': True, 'last': False, 'page': '80 / 110', 'pending': 0, 'revealed': 0}
+  press 109: page -> {'fs': True, 'last': False, 'page': '81 / 110', 'pending': 0, 'revealed': 0}
+  press 110: page -> {'fs': True, 'last': False, 'page': '82 / 110', 'pending': 0, 'revealed': 0}
+  press 111: page -> {'fs': True, 'last': False, 'page': '83 / 110', 'pending': 0, 'revealed': 0}
+  press 112: page -> {'fs': True, 'last': False, 'page': '84 / 110', 'pending': 0, 'revealed': 0}
+  press 113: page -> {'fs': True, 'last': False, 'page': '85 / 110', 'pending': 0, 'revealed': 0}
+  press 114: page -> {'fs': True, 'last': False, 'page': '86 / 110', 'pending': 0, 'revealed': 0}
+  press 115: page -> {'fs': True, 'last': False, 'page': '87 / 110', 'pending': 0, 'revealed': 0}
+  press 116: page -> {'fs': True, 'last': False, 'page': '88 / 110', 'pending': 0, 'revealed': 0}
+  press 117: page -> {'fs': True, 'last': False, 'page': '89 / 110', 'pending': 0, 'revealed': 0}
+  press 118: page -> {'fs': True, 'last': False, 'page': '90 / 110', 'pending': 0, 'revealed': 0}
+  press 119: page -> {'fs': True, 'last': False, 'page': '91 / 110', 'pending': 0, 'revealed': 0}
+  press 120: page -> {'fs': True, 'last': False, 'page': '92 / 110', 'pending': 0, 'revealed': 0}
+  press 121: page -> {'fs': True, 'last': False, 'page': '93 / 110', 'pending': 0, 'revealed': 0}
+  press 122: page -> {'fs': True, 'last': False, 'page': '94 / 110', 'pending': 0, 'revealed': 0}
+  press 123: page -> {'fs': True, 'last': False, 'page': '95 / 110', 'pending': 0, 'revealed': 0}
+  press 124: page -> {'fs': True, 'last': False, 'page': '96 / 110', 'pending': 0, 'revealed': 0}
+  press 125: page -> {'fs': True, 'last': False, 'page': '97 / 110', 'pending': 0, 'revealed': 0}
+  press 126: page -> {'fs': True, 'last': False, 'page': '98 / 110', 'pending': 0, 'revealed': 0}
+  press 127: page -> {'fs': True, 'last': False, 'page': '99 / 110', 'pending': 0, 'revealed': 0}
+  press 128: page -> {'fs': True, 'last': False, 'page': '100 / 110', 'pending': 0, 'revealed': 0}
+  press 129: page -> {'fs': True, 'last': False, 'page': '101 / 110', 'pending': 0, 'revealed': 0}
+  press 130: page -> {'fs': True, 'last': False, 'page': '102 / 110', 'pending': 0, 'revealed': 0}
+  press 131: page -> {'fs': True, 'last': False, 'page': '103 / 110', 'pending': 0, 'revealed': 0}
+  press 132: page -> {'fs': True, 'last': False, 'page': '104 / 110', 'pending': 0, 'revealed': 0}
+  press 133: page -> {'fs': True, 'last': False, 'page': '105 / 110', 'pending': 0, 'revealed': 0}
+  press 134: page -> {'fs': True, 'last': False, 'page': '106 / 110', 'pending': 0, 'revealed': 0}
+  press 135: page -> {'fs': True, 'last': False, 'page': '107 / 110', 'pending': 0, 'revealed': 0}
+  press 136: page -> {'fs': True, 'last': False, 'page': '108 / 110', 'pending': 0, 'revealed': 0}
+  press 137: page -> {'fs': True, 'last': False, 'page': '109 / 110', 'pending': 0, 'revealed': 0}
+  press 138: page -> {'fs': True, 'last': False, 'page': '110 / 110', 'pending': 0, 'revealed': 0}
+  press 139: other -> {'fs': True, 'last': True, 'page': '110 / 110', 'pending': 0, 'revealed': 0}
+  presses=142; reveals=29; pages left with pending steps=[]; final={'fs': True, 'last': True, 'page': '110 / 110', 'pending': 0, 'revealed': 0}
+[row 24] PASS: steps were revealed one press at a time (same page, revealed up, pending down)
+[row 24] PASS: every stepped page reached pending 0 before the next page
+[row 24] PASS: last slide reached; no [data-osd-step=pending] on it
+  after Escape: {'fs': False, 'last': False, 'page': '96 / 110', 'pending': 0, 'revealed': 6}
+[row 24] PASS: Escape leaves present mode
+[present mode] url=http://localhost:5173/s/ctf-competition-practice?p=110 error-elements=0 console-errors=0 (next-themes seen 1, excluded 1) page-errors=0 failed-requests=0 excluded-/__agent/sessions-404=2
+[row 24] PASS: present mode: renders, no console error
+  ctf-competition-practice: hooked
+  command menu: ['- combobox "Commands" [expanded=true, ref=e5]: Export as PDF', '- option "Export as PDF" [selected, ref=e8]']
+  ctf-competition-practice: stored print-frame count=110; walked page count=110
+[row 25] PASS: M30 ctf-competition-practice frames equal pages
+[export pdf ctf-competition-practice] url=http://localhost:5173/s/ctf-competition-practice error-elements=0 console-errors=0 (next-themes seen 1, excluded 1) page-errors=0 failed-requests=0 excluded-/__agent/sessions-404=2
+[row 25] PASS: export pdf ctf-competition-practice: renders, no console error
+  fhsh-isiphs-demo: hooked
+  command menu: ['- combobox "Commands" [expanded=true, ref=e5]: Export as PDF', '- option "Export as PDF" [selected, ref=e8]']
+  fhsh-isiphs-demo: stored print-frame count=8; walked page count=8
+[row 25] PASS: M30 fhsh-isiphs-demo frames equal pages
+[export pdf fhsh-isiphs-demo] url=http://localhost:5173/s/fhsh-isiphs-demo error-elements=0 console-errors=0 (next-themes seen 1, excluded 1) page-errors=0 failed-requests=0 excluded-/__agent/sessions-404=2
+[row 25] PASS: export pdf fhsh-isiphs-demo: renders, no console error
+  getting-started: hooked
+  command menu: ['- combobox "Commands" [expanded=true, ref=e5]: Export as PDF', '- option "Export as PDF" [selected, ref=e8]']
+  getting-started: stored print-frame count=13; walked page count=13
+[row 25] PASS: M30 getting-started frames equal pages
+[export pdf getting-started] url=http://localhost:5173/s/getting-started error-elements=0 console-errors=0 (next-themes seen 1, excluded 1) page-errors=0 failed-requests=0 excluded-/__agent/sessions-404=2
+[row 25] PASS: export pdf getting-started: renders, no console error
+  page: (1, 13)
+[row 26] PASS: on page 1
+  panel: {'buttons': ['Close agent panel'], 'found': True, 'inputs': 0, 'notice': True, 'providers': [], 'text': 'Agent\nAGENT\nConnect an agent\n\nDrive your coding agent from here instead of a terminal. Agents installed on this machine connect automatically and reuse their sign-in.\n\nThe agent panel is disabled in open-slide.config.ts.'}
+[row 26] PASS: M12 notice present; no Connect, provider card or input
+  after close: {'h': 0, 'inDom': True, 'visible': False, 'w': 0} | 'Connect an agent' in accessibility tree: False | 'Close agent panel' in accessibility tree: False
+[row 26] PASS: panel closed afterwards (close button not visible; panel absent from the accessibility tree)
+[agent panel] url=http://localhost:5173/s/getting-started error-elements=0 console-errors=0 (next-themes seen 1, excluded 1) page-errors=0 failed-requests=0 excluded-/__agent/sessions-404=2
+[row 26] PASS: agent panel: renders, no console error
+--- stopped dev (working checkout, browser rows) (exit 0)
+$ (cd <repo>) git status --porcelain  -> exit 0
+(no output)
+$ (cd <repo>) git worktree add --detach <tmp>/t0010-scaffold-copy HEAD  -> exit 0
+HEAD 現在位於 ea61cf2 📝 docs: 記錄 T-0010 stage 6 的補救裁決，收窄 console error 排除條件
+準備工作區（分離開頭指標 ea61cf2）
+$ (cd <tmp>/t0010-scaffold-copy) pnpm install --frozen-lockfile  -> exit 0
+✓ Lockfile passes supply-chain policies (verified 1h ago)
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +122
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 122, reused 122, downloaded 0, added 121
+Progress: resolved 122, reused 122, downloaded 0, added 122, done
+
+dependencies:
++ @open-slide/core 2.6.0
++ react 19.3.0
++ react-dom 19.3.0
+
+devDependencies:
++ @types/react 19.3.0
++ @types/react-dom 19.3.0
+
+Done in 1.4s using pnpm v11.14.0
+$ (cd <tmp>/t0010-scaffold-copy) pnpm new:deck m24-check  -> exit 0
+✔ 已建立 slides/m24-check/index.tsx
+  主題 fhsh-isiphs-universal｜品牌 fhsh｜等級 0｜起手 skeleton
+
+  下一步：
+    pnpm dev
+    開 http://localhost:5173/s/m24-check
+$ node scripts/new-deck.mjs m24-check
+--- start dev (scaffold copy): (cd <tmp>/t0010-scaffold-copy) pnpm dev --port 5180; caller env OPEN_SLIDE_MANAGED_CORE=<unset> OSD_BASE=<unset>
+startup output:
+$ OPEN_SLIDE_MANAGED_CORE=1 open-slide dev --port 5180
+
+   open-slide   v2.6.0  ready in 268 ms
+
+  ┃  Local    http://localhost:5180/
+  ┃  Network  use --host to expose
+port read from startup output: 5180
+--- browser session t0010-scaffold: fresh profile <tmp>/profile-t0010-scaffold (empty), origin http://localhost:5180
+viewport=1440x900 html lang=en
+  m24-check: (1, 5) {'h': 808, 'main': True, 'media': 3, 'text': 'M24 Check 副標題', 'w': 840}
+[row 27] PASS: M24 page 1 shows its slide
+[m24-check page 1] url=http://localhost:5180/s/m24-check error-elements=0 console-errors=0 (next-themes seen 1, excluded 1) page-errors=0 failed-requests=0 excluded-/__agent/sessions-404=2
+[row 27] PASS: m24-check page 1: renders, no console error
+  inserted 'const broken = ;' as line 12 (after the last import, line 11); sha256 before 5b9c38618dfe0646ef5dd92ddab936433bab725422f5655c3f1abe18ecfd027f
+  error panel: 1 This slide doesn't compile Showing the last working version until the error is fixed. Details Copy fix prompt
+[row 28] PASS: M32 [data-osd-slide-error] appears
+  restored; sha256 after 5b9c38618dfe0646ef5dd92ddab936433bab725422f5655c3f1abe18ecfd027f; identical=True
+[row 28] PASS: file restored byte-identical
+  after reload: (1, 5) {'h': 808, 'main': True, 'media': 3, 'text': 'M24 Check 副標題', 'w': 840}
+[row 28] PASS: page renders after the fix and reload
+[m24-check after fix] url=http://localhost:5180/s/m24-check error-elements=0 console-errors=0 (next-themes seen 1, excluded 1) page-errors=0 failed-requests=0 excluded-/__agent/sessions-404=2
+[row 28] PASS: m24-check after fix: renders, no console error
+--- stopped dev (scaffold copy) (exit 0)
+$ (cd <tmp>/t0010-scaffold-copy) git status --porcelain  -> exit 0
+?? slides/m24-check/
+$ (cd <repo>) git worktree remove --force <tmp>/t0010-scaffold-copy  -> exit 0
+(no output)
+$ (cd <repo>) git worktree add --detach <tmp>/t0010-public-copy HEAD  -> exit 0
+HEAD 現在位於 ea61cf2 📝 docs: 記錄 T-0010 stage 6 的補救裁決，收窄 console error 排除條件
+準備工作區（分離開頭指標 ea61cf2）
+$ (cd <tmp>/t0010-public-copy) pnpm install --frozen-lockfile  -> exit 0
+✓ Lockfile passes supply-chain policies (verified 1h ago)
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +122
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 122, reused 122, downloaded 0, added 122, done
+
+dependencies:
++ @open-slide/core 2.6.0
++ react 19.3.0
++ react-dom 19.3.0
+
+devDependencies:
++ @types/react 19.3.0
++ @types/react-dom 19.3.0
+
+Done in 1.3s using pnpm v11.14.0
+filter script (run: of 'Filter to allowlisted decks' at B0):
+LIST=deploy/public-decks.txt
+allow=$(grep -vE '^[[:space:]]*#|^[[:space:]]*$' "$LIST" 2>/dev/null | tr -d '\r' | sed 's/[[:space:]]//g' || true)
+kept=0
+for d in slides/*/; do
+  [ -d "$d" ] || continue
+  id=$(basename "$d")
+  if printf '%s\n' "$allow" | grep -qx "$id"; then
+    echo "publish : $id"; kept=$((kept+1))
+  else
+    echo "exclude : $id"; rm -rf "$d"
+  fi
+done
+echo "kept=$kept" >> "$GITHUB_OUTPUT"
+echo "→ $kept deck(s) will be published"
+
+cwd guard: git rev-parse --show-toplevel = <tmp>/t0010-public-copy -> ok
+$ (cd <tmp>/t0010-public-copy) bash -eo pipefail <tmp>/filter.sh  -> exit 0
+publish : ctf-competition-practice
+exclude : fhsh-isiphs-demo
+exclude : getting-started
+→ 1 deck(s) will be published
+GITHUB_OUTPUT: kept=1
+$ (cd <tmp>/t0010-public-copy) OSD_BASE=/ pnpm build  -> exit 0
+
+   open-slide   v2.6.0  building for production
+
+transforming...
+✓ 2559 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                    1.45 kB │ gzip:   0.72 kB
+dist/assets/favicon-29jEF2vw.svg                                   2.41 kB │ gzip:   0.67 kB
+dist/assets/favicon-CiLACtJO.ico                                   4.11 kB
+dist/assets/geist-cyrillic-ext-wght-normal-DjL33-gN.woff2          7.42 kB
+dist/assets/geist-vietnamese-wght-normal-6IgcOCM7.woff2            8.00 kB
+dist/assets/geist-cyrillic-wght-normal-BEAKL7Jp.woff2             15.08 kB
+dist/assets/geist-latin-ext-wght-normal-DC-KSUi6.woff2            16.51 kB
+dist/assets/geist-latin-wght-normal-BgDaEnEv.woff2                29.40 kB
+dist/assets/logo-DdX84ZgP.png                                     71.51 kB
+dist/assets/slogon-mIsOLxd2.svg                                  109.62 kB │ gzip:  32.13 kB
+dist/assets/logo-DhCFaStB.png                                    127.93 kB
+dist/assets/webchall-master-CC1DmjiL.zip                         173.72 kB
+dist/assets/section-img-CD1k1bsR.png                             175.03 kB
+dist/assets/bluechall-master-DCNQBDxd.zip                        238.01 kB
+dist/assets/shot-1-dc-verify-DAgNcp39.jpeg                       634.96 kB
+dist/assets/slogon-C8iuGsWJ.svg                                1,226.99 kB │ gzip: 850.59 kB
+dist/assets/cyberrange-2026-DhX67i45.png                       1,256.62 kB
+dist/assets/788abeb3-37ac-4f36-9018-dae67dffe210-BZEKEYbj.png  1,477.99 kB
+dist/assets/section-img-M_Pz5qan.png                           2,510.15 kB
+dist/assets/edukai-fixed-CIymzGWo.woff2                        8,714.07 kB
+dist/assets/index-D-DcAwdy.css                                   158.38 kB │ gzip:  24.71 kB
+dist/assets/color-B-TDaiuT.js                                      0.83 kB │ gzip:   0.51 kB
+dist/assets/render-DMiCrQET.js                                     1.55 kB │ gzip:   0.86 kB
+dist/assets/images-DihK06Ox.js                                     1.81 kB │ gzip:   0.86 kB
+dist/assets/raster-OJRYWeoU.js                                     2.90 kB │ gzip:   1.47 kB
+dist/assets/fhsh-isiphs-universal.demo-Cg2wmBCq.js                 6.58 kB │ gzip:   2.45 kB
+dist/assets/es-VynS4n7b.js                                        13.22 kB │ gzip:   5.19 kB
+dist/assets/ooxml-C84W6ZLE.js                                     19.27 kB │ gzip:   5.69 kB
+dist/assets/measure-BvVKqkUU.js                                   23.13 kB │ gzip:   9.29 kB
+dist/assets/browser-DyoEb6bh.js                                   31.74 kB │ gzip:  12.18 kB
+dist/assets/ctf-competition-practice-wA319dHE.js                  72.70 kB │ gzip:  21.34 kB
+dist/assets/edukai-fixed-fo7R3Niy.js                             123.15 kB │ gzip:  35.16 kB
+dist/assets/index-Ral7Wqe0.js                                  1,409.20 kB │ gzip: 423.96 kB
+
+✓ built in 993ms
+$ open-slide build
+[plugin rolldown:vite-resolve] Module "node:path" has been externalized for browser compatibility, imported by "<tmp>/t0010-public-copy/node_modules/.pnpm/@open-slide+core@2.6.0_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@19.3.0_jiti@2.7.0/node_modules/@open-slide/core/src/agent/provider.ts". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+$ (cd <tmp>/t0010-public-copy) cp dist/index.html dist/404.html  -> exit 0
+(no output)
+$ (cd <tmp>/t0010-public-copy) sh -c ls -d slides/*/  -> exit 0
+slides/ctf-competition-practice/
+[row 29] PASS: M27 only the public deck after the filter
+$ (cd <tmp>/t0010-public-copy) grep -rF -l 資安競賽實務 — ISIP.hs 種子師資研習 dist/  -> exit 0
+dist/assets/ctf-competition-practice-wA319dHE.js
+[row 29] PASS: M27 positive control: public title found in dist/
+$ (cd <tmp>/t0010-public-copy) grep -rF -l FHSH AiSP × ISIP.hs — 範例 deck dist/  -> exit 1
+(no output)
+[row 29] PASS: M27 private title of fhsh-isiphs-demo absent from dist/
+$ (cd <tmp>/t0010-public-copy) grep -rF -l Getting started with open-slide dist/  -> exit 1
+(no output)
+[row 29] PASS: M27 private title of getting-started absent from dist/
+--- start preview (public copy): (cd <tmp>/t0010-public-copy) pnpm preview; caller env OPEN_SLIDE_MANAGED_CORE=<unset> OSD_BASE=<unset>
+startup output:
+$ open-slide preview
+
+   open-slide   v2.6.0  preview · ready in 235 ms
+
+  ┃  Local    http://localhost:4173/
+  ┃  Network  use --host to expose
+port read from startup output: 4173
+--- browser session t0010-public: fresh profile <tmp>/profile-t0010-public (empty), origin http://localhost:4173
+viewport=1440x900 html lang=en
+  /: open-slide | open-slide | Slides
+[public /] url=http://localhost:4173/ error-elements=0 console-errors=0 (next-themes seen 0, excluded 0) page-errors=0 failed-requests=0 excluded-/__agent/sessions-404=0
+[row 30] PASS: public /: renders, no console error
+  /s/ctf-competition-practice: 資安競賽實務 — ISIP.hs 種子師資研習 | 資安競賽實務 | 從攻擊走向防禦攻擊
+  slide: {'h': 844, 'main': True, 'media': 3, 'text': '資安競賽實務 從攻擊走向防禦攻擊', 'w': 1160}
+[public /s/ctf-competition-practice] url=http://localhost:4173/s/ctf-competition-practice error-elements=0 console-errors=0 (next-themes seen 0, excluded 0) page-errors=0 failed-requests=0 excluded-/__agent/sessions-404=0
+[row 30] PASS: public /s/ctf-competition-practice: renders, no console error
+  embed position before=01 / 110 after ArrowRight=2 / 110
+[row 30] PASS: M25 embed advances on the right-arrow key
+[public embed] url=http://localhost:4173/s/ctf-competition-practice/embed error-elements=0 console-errors=0 (next-themes seen 0, excluded 0) page-errors=0 failed-requests=0 excluded-/__agent/sessions-404=0
+[row 30] PASS: public embed: renders, no console error
+  /s/fhsh-isiphs-demo/embed after 10.0 s: 'Slide not found: fhsh-isiphs-demo'
+[row 31] PASS: M26 fhsh-isiphs-demo embed holds neither private title
+  /s/getting-started/embed after 10.0 s: 'Slide not found: getting-started'
+[row 31] PASS: M26 getting-started embed holds neither private title
+  /themes: contains private titles: []; shows slides/fhsh-isiphs-demo/index.tsx: False
+[row 32] PASS: M31 /themes holds no private title
+[public /themes] url=http://localhost:4173/themes error-elements=0 console-errors=0 (next-themes seen 0, excluded 0) page-errors=0 failed-requests=0 excluded-/__agent/sessions-404=0
+[row 32] PASS: public /themes: renders, no console error
+  /themes/fhsh-isiphs-universal: contains private titles: []; shows slides/fhsh-isiphs-demo/index.tsx: True
+[row 32] PASS: M31 /themes/fhsh-isiphs-universal holds no private title
+[public /themes/fhsh-isiphs-universal] url=http://localhost:4173/themes/fhsh-isiphs-universal error-elements=0 console-errors=0 (next-themes seen 0, excluded 0) page-errors=0 failed-requests=0 excluded-/__agent/sessions-404=0
+[row 32] PASS: public /themes/fhsh-isiphs-universal: renders, no console error
+--- stopped preview (public copy) (exit -2)
+$ (cd <repo>) git worktree remove --force <tmp>/t0010-public-copy  -> exit 0
+(no output)
+$ (cd <repo>) git diff a43482af0b264121b645748d6fb948f7b171605a HEAD -- slides/  -> exit 0
+(no output)
+$ (cd <repo>) git status --porcelain -- slides/  -> exit 0
+(no output)
+[row 33] PASS: M29 slides/ unchanged and clean
+$ (cd <repo>) git worktree list  -> exit 0
+~/dev/chalkdeck                                                                                   520e75b [chore/adopt-harness-agile]
+<other-tmp>/wt-T-0002 521d7d0 [tickets/T-0002/vendor-style-skills] prunable
+~/dev/chalkdeck/.claude/worktrees/stoic-bell-0e3ae9                                               bea9696 [tickets/T-0009/docs-only-ticket-process]
+~/dev/chalkdeck/.claude/worktrees/wonderful-tereshkova-c32119                                     a43482a [claude/wonderful-tereshkova-c32119]
+~/dev/chalkdeck/.worktrees/epic-0005                                                              717cdbc [specs/0005-license-reference-check]
+~/dev/chalkdeck/.worktrees/epic-0005-closeout                                                     1fceb55 [specs/0005-license-reference-check-closeout]
+~/dev/chalkdeck/.worktrees/epic-0006                                                              1471ad9 [specs/0006-docs-only-ticket-process]
+~/dev/chalkdeck/.worktrees/epic-0006-closeout                                                     1bce2ad [specs/0006-docs-only-ticket-process-closeout]
+~/dev/chalkdeck/.worktrees/epic-0008                                                              6a689e7 [specs/0008-open-slide-2-6-upgrade]
+~/dev/chalkdeck/.worktrees/T-0007                                                                 99b62fd [tickets/T-0007/provenance-license-references]
+~/dev/chalkdeck/.worktrees/T-0008                                                                 e28a662 [tickets/T-0008/notices-grammar-and-deck-track]
+<repo>                                                                 ea61cf2 [tickets/T-0010/open-slide-2-6-upgrade]
+[row 34] PASS: M37 no t0010 scratch copy in git worktree list
+driver finished in 310 s; all rows passed
+````
+
+**Run 2 output, row 24 only (from `entered` to the stop)**
+
+````
+[row 23] PASS: theme viewer: renders, no console error
+  entered: {'fs': True, 'last': False, 'page': '01 / 110', 'pending': 0, 'revealed': 0}
+[row 24] PASS: present mode entered (fullscreen)
+  press 1: page -> {'fs': True, 'last': False, 'page': '2 / 110', 'pending': 0, 'revealed': 0}
+  press 3: page -> {'fs': True, 'last': False, 'page': '3 / 110', 'pending': 0, 'revealed': 0}
+  press 4: page -> {'fs': True, 'last': False, 'page': '05 / 110', 'pending': 0, 'revealed': 0}
+  press 5: page -> {'fs': True, 'last': False, 'page': '6 / 110', 'pending': 6, 'revealed': 0}
+  press 6: step -> {'fs': True, 'last': False, 'page': '6 / 110', 'pending': 5, 'revealed': 1}
+  press 7: step -> {'fs': True, 'last': False, 'page': '6 / 110', 'pending': 4, 'revealed': 2}
+  press 8: step -> {'fs': True, 'last': False, 'page': '6 / 110', 'pending': 3, 'revealed': 3}
+  press 9: step -> {'fs': True, 'last': False, 'page': '6 / 110', 'pending': 2, 'revealed': 4}
+  press 10: step -> {'fs': True, 'last': False, 'page': '6 / 110', 'pending': 1, 'revealed': 5}
+  press 11: step -> {'fs': True, 'last': False, 'page': '6 / 110', 'pending': 0, 'revealed': 6}
+  press 12: step -> {'fs': True, 'last': False, 'page': '6 / 110', 'pending': 5, 'revealed': 6}
+  press 13: page -> {'fs': True, 'last': False, 'page': '7 / 110', 'pending': 4, 'revealed': 1}
+  press 14: step -> {'fs': True, 'last': False, 'page': '7 / 110', 'pending': 3, 'revealed': 2}
+  press 15: step -> {'fs': True, 'last': False, 'page': '7 / 110', 'pending': 2, 'revealed': 3}
+  press 16: step -> {'fs': True, 'last': False, 'page': '7 / 110', 'pending': 1, 'revealed': 4}
+  press 17: step -> {'fs': True, 'last': False, 'page': '7 / 110', 'pending': 0, 'revealed': 5}
+  press 19: page -> {'fs': True, 'last': False, 'page': '9 / 110', 'pending': 0, 'revealed': 0}
+  press 21: page -> {'fs': True, 'last': False, 'page': '11 / 110', 'pending': 0, 'revealed': 0}
+  press 22: page -> {'fs': True, 'last': False, 'page': '12 / 110', 'pending': 0, 'revealed': 0}
+  press 23: step -> {'fs': True, 'last': False, 'page': '12 / 110', 'pending': 9, 'revealed': 0}
+  press 24: page -> {'fs': True, 'last': False, 'page': '13 / 110', 'pending': 8, 'revealed': 1}
+  press 25: step -> {'fs': True, 'last': False, 'page': '13 / 110', 'pending': 7, 'revealed': 2}
+  press 26: step -> {'fs': True, 'last': False, 'page': '13 / 110', 'pending': 6, 'revealed': 3}
+  press 27: step -> {'fs': True, 'last': False, 'page': '13 / 110', 'pending': 5, 'revealed': 4}
+  press 28: step -> {'fs': True, 'last': False, 'page': '13 / 110', 'pending': 4, 'revealed': 5}
+  press 29: step -> {'fs': True, 'last': False, 'page': '13 / 110', 'pending': 3, 'revealed': 6}
+  press 30: step -> {'fs': True, 'last': False, 'page': '13 / 110', 'pending': 2, 'revealed': 7}
+  press 31: step -> {'fs': True, 'last': False, 'page': '13 / 110', 'pending': 1, 'revealed': 8}
+  press 32: step -> {'fs': True, 'last': False, 'page': '13 / 110', 'pending': 0, 'revealed': 9}
+  press 33: step -> {'fs': True, 'last': False, 'page': '13 / 110', 'pending': 4, 'revealed': 9}
+  press 34: page -> {'fs': True, 'last': False, 'page': '14 / 110', 'pending': 3, 'revealed': 1}
+  press 35: step -> {'fs': True, 'last': False, 'page': '14 / 110', 'pending': 2, 'revealed': 2}
+  press 36: step -> {'fs': True, 'last': False, 'page': '14 / 110', 'pending': 1, 'revealed': 3}
+  press 37: step -> {'fs': True, 'last': False, 'page': '14 / 110', 'pending': 0, 'revealed': 4}
+  press 39: page -> {'fs': True, 'last': False, 'page': '15 / 110', 'pending': 0, 'revealed': 0}
+  press 40: page -> {'fs': True, 'last': False, 'page': '16 / 110', 'pending': 0, 'revealed': 0}
+  press 41: page -> {'fs': True, 'last': False, 'page': '17 / 110', 'pending': 4, 'revealed': 0}
+  press 42: page -> {'fs': True, 'last': False, 'page': '18 / 110', 'pending': 3, 'revealed': 1}
+  press 43: step -> {'fs': True, 'last': False, 'page': '18 / 110', 'pending': 2, 'revealed': 2}
+  press 44: step -> {'fs': True, 'last': False, 'page': '18 / 110', 'pending': 1, 'revealed': 3}
+  press 45: step -> {'fs': True, 'last': False, 'page': '18 / 110', 'pending': 0, 'revealed': 4}
+  press 46: step -> {'fs': True, 'last': False, 'page': '18 / 110', 'pending': 1, 'revealed': 4}
+  press 47: page -> {'fs': True, 'last': False, 'page': '19 / 110', 'pending': 0, 'revealed': 1}
+  press 48: page -> {'fs': True, 'last': False, 'page': '20 / 110', 'pending': 0, 'revealed': 1}
+  press 49: step -> {'fs': True, 'last': False, 'page': '20 / 110', 'pending': 0, 'revealed': 0}
+  press 50: page -> {'fs': True, 'last': False, 'page': '21 / 110', 'pending': 0, 'revealed': 0}
+  press 51: page -> {'fs': True, 'last': False, 'page': '23 / 110', 'pending': 0, 'revealed': 0}
+  press 53: page -> {'fs': True, 'last': False, 'page': '25 / 110', 'pending': 0, 'revealed': 0}
+  press 55: page -> {'fs': True, 'last': False, 'page': '27 / 110', 'pending': 0, 'revealed': 0}
+  press 57: page -> {'fs': True, 'last': False, 'page': '28 / 110', 'pending': 0, 'revealed': 0}
+  press 58: page -> {'fs': True, 'last': False, 'page': '29 / 110', 'pending': 0, 'revealed': 0}
+  press 59: page -> {'fs': True, 'last': False, 'page': '30 / 110', 'pending': 0, 'revealed': 0}
+  press 60: page -> {'fs': True, 'last': False, 'page': '31 / 110', 'pending': 0, 'revealed': 0}
+  press 61: page -> {'fs': True, 'last': False, 'page': '32 / 110', 'pending': 0, 'revealed': 0}
+  press 62: page -> {'fs': True, 'last': False, 'page': '33 / 110', 'pending': 0, 'revealed': 0}
+  press 63: page -> {'fs': True, 'last': False, 'page': '34 / 110', 'pending': 0, 'revealed': 0}
+  press 64: page -> {'fs': True, 'last': False, 'page': '35 / 110', 'pending': 0, 'revealed': 0}
+  press 65: page -> {'fs': True, 'last': False, 'page': '36 / 110', 'pending': 0, 'revealed': 0}
+  press 66: page -> {'fs': True, 'last': False, 'page': '37 / 110', 'pending': 0, 'revealed': 0}
+  press 67: page -> {'fs': True, 'last': False, 'page': '38 / 110', 'pending': 0, 'revealed': 0}
+  press 68: page -> {'fs': True, 'last': False, 'page': '39 / 110', 'pending': 0, 'revealed': 0}
+  press 69: page -> {'fs': True, 'last': False, 'page': '40 / 110', 'pending': 0, 'revealed': 0}
+  press 70: page -> {'fs': True, 'last': False, 'page': '41 / 110', 'pending': 0, 'revealed': 0}
+  press 71: page -> {'fs': True, 'last': False, 'page': '42 / 110', 'pending': 0, 'revealed': 0}
+  press 72: page -> {'fs': True, 'last': False, 'page': '43 / 110', 'pending': 0, 'revealed': 0}
+  press 73: page -> {'fs': True, 'last': False, 'page': '44 / 110', 'pending': 0, 'revealed': 0}
+  press 74: page -> {'fs': True, 'last': False, 'page': '45 / 110', 'pending': 0, 'revealed': 0}
+  press 75: page -> {'fs': True, 'last': False, 'page': '47 / 110', 'pending': 0, 'revealed': 0}
+  press 76: page -> {'fs': True, 'last': False, 'page': '48 / 110', 'pending': 0, 'revealed': 0}
+  press 78: page -> {'fs': True, 'last': False, 'page': '50 / 110', 'pending': 0, 'revealed': 0}
+  press 80: page -> {'fs': True, 'last': False, 'page': '51 / 110', 'pending': 0, 'revealed': 0}
+  press 81: page -> {'fs': True, 'last': False, 'page': '52 / 110', 'pending': 0, 'revealed': 0}
+  press 82: page -> {'fs': True, 'last': False, 'page': '53 / 110', 'pending': 0, 'revealed': 0}
+  press 83: page -> {'fs': True, 'last': False, 'page': '54 / 110', 'pending': 0, 'revealed': 0}
+  press 84: page -> {'fs': True, 'last': False, 'page': '55 / 110', 'pending': 0, 'revealed': 0}
+  press 85: page -> {'fs': True, 'last': False, 'page': '56 / 110', 'pending': 0, 'revealed': 0}
+  press 86: page -> {'fs': True, 'last': False, 'page': '57 / 110', 'pending': 0, 'revealed': 0}
+  press 87: page -> {'fs': True, 'last': False, 'page': '58 / 110', 'pending': 0, 'revealed': 0}
+  press 88: page -> {'fs': True, 'last': False, 'page': '59 / 110', 'pending': 0, 'revealed': 0}
+  press 89: page -> {'fs': True, 'last': False, 'page': '60 / 110', 'pending': 0, 'revealed': 0}
+  press 90: page -> {'fs': True, 'last': False, 'page': '61 / 110', 'pending': 0, 'revealed': 0}
+  press 91: page -> {'fs': True, 'last': False, 'page': '62 / 110', 'pending': 0, 'revealed': 0}
+  press 92: page -> {'fs': True, 'last': False, 'page': '63 / 110', 'pending': 0, 'revealed': 0}
+  press 93: page -> {'fs': True, 'last': False, 'page': '64 / 110', 'pending': 0, 'revealed': 0}
+  press 94: page -> {'fs': True, 'last': False, 'page': '65 / 110', 'pending': 0, 'revealed': 0}
+  press 95: page -> {'fs': True, 'last': False, 'page': '67 / 110', 'pending': 0, 'revealed': 0}
+  press 97: page -> {'fs': True, 'last': False, 'page': '69 / 110', 'pending': 0, 'revealed': 0}
+  press 99: page -> {'fs': True, 'last': False, 'page': '71 / 110', 'pending': 0, 'revealed': 0}
+  press 101: page -> {'fs': True, 'last': False, 'page': '72 / 110', 'pending': 0, 'revealed': 0}
+  press 102: page -> {'fs': True, 'last': False, 'page': '73 / 110', 'pending': 0, 'revealed': 0}
+  press 103: page -> {'fs': True, 'last': False, 'page': '74 / 110', 'pending': 0, 'revealed': 0}
+  press 104: page -> {'fs': True, 'last': False, 'page': '75 / 110', 'pending': 0, 'revealed': 0}
+  press 105: page -> {'fs': True, 'last': False, 'page': '76 / 110', 'pending': 0, 'revealed': 0}
+  press 106: page -> {'fs': True, 'last': False, 'page': '77 / 110', 'pending': 0, 'revealed': 0}
+  press 107: page -> {'fs': True, 'last': False, 'page': '78 / 110', 'pending': 0, 'revealed': 0}
+  press 108: page -> {'fs': True, 'last': False, 'page': '79 / 110', 'pending': 0, 'revealed': 0}
+  press 109: page -> {'fs': True, 'last': False, 'page': '80 / 110', 'pending': 0, 'revealed': 0}
+  press 110: page -> {'fs': True, 'last': False, 'page': '81 / 110', 'pending': 0, 'revealed': 0}
+  press 111: page -> {'fs': True, 'last': False, 'page': '83 / 110', 'pending': 0, 'revealed': 0}
+  press 113: page -> {'fs': True, 'last': False, 'page': '84 / 110', 'pending': 0, 'revealed': 0}
+  press 114: page -> {'fs': True, 'last': False, 'page': '86 / 110', 'pending': 0, 'revealed': 0}
+  press 116: page -> {'fs': True, 'last': False, 'page': '87 / 110', 'pending': 0, 'revealed': 0}
+  press 117: page -> {'fs': True, 'last': False, 'page': '88 / 110', 'pending': 0, 'revealed': 0}
+  press 118: page -> {'fs': True, 'last': False, 'page': '89 / 110', 'pending': 0, 'revealed': 0}
+  press 119: page -> {'fs': True, 'last': False, 'page': '90 / 110', 'pending': 0, 'revealed': 0}
+  press 120: page -> {'fs': True, 'last': False, 'page': '91 / 110', 'pending': 0, 'revealed': 0}
+  press 121: page -> {'fs': True, 'last': False, 'page': '92 / 110', 'pending': 0, 'revealed': 0}
+  press 122: page -> {'fs': True, 'last': False, 'page': '93 / 110', 'pending': 0, 'revealed': 0}
+  press 123: page -> {'fs': True, 'last': False, 'page': '94 / 110', 'pending': 0, 'revealed': 0}
+  press 124: page -> {'fs': True, 'last': False, 'page': '95 / 110', 'pending': 0, 'revealed': 0}
+  press 125: page -> {'fs': True, 'last': False, 'page': '96 / 110', 'pending': 0, 'revealed': 0}
+  press 126: page -> {'fs': True, 'last': False, 'page': '97 / 110', 'pending': 0, 'revealed': 0}
+  press 127: page -> {'fs': True, 'last': False, 'page': '98 / 110', 'pending': 0, 'revealed': 0}
+  press 128: page -> {'fs': True, 'last': False, 'page': '100 / 110', 'pending': 0, 'revealed': 0}
+  press 130: page -> {'fs': True, 'last': False, 'page': '101 / 110', 'pending': 0, 'revealed': 0}
+  press 131: page -> {'fs': True, 'last': False, 'page': '103 / 110', 'pending': 0, 'revealed': 0}
+  press 133: page -> {'fs': True, 'last': False, 'page': '104 / 110', 'pending': 0, 'revealed': 0}
+  press 134: page -> {'fs': True, 'last': False, 'page': '106 / 110', 'pending': 0, 'revealed': 0}
+  press 136: page -> {'fs': True, 'last': False, 'page': '107 / 110', 'pending': 0, 'revealed': 0}
+  press 137: page -> {'fs': True, 'last': False, 'page': '109 / 110', 'pending': 0, 'revealed': 0}
+  press 139: page -> {'fs': True, 'last': True, 'page': '110 / 110', 'pending': 0, 'revealed': 0}
+  presses=142; step advances=29; final={'fs': True, 'last': True, 'page': '110 / 110', 'pending': 0, 'revealed': 0}
+[row 24] FAIL: stepped pages were seen with pending steps turning revealed on a press
+STOPPED: Stop: row 24: stepped pages were seen with pending steps turning revealed on a press
+--- stopped dev (working checkout, browser rows) (exit 0)
+````
+
+**W1 `pnpm add @open-slide/core@2.6.0` output**
+
+````
+✓ Lockfile passes supply-chain policies (verified 51d ago)
+
+   ╭───────────────────────────────────────────────╮
+   │                                               │
+   │     Update available! 11.14.0 → 12.29.0.      │
+   │     Changelog: https://pnpm.io/v/12.29.0      │
+   │   To update, run: corepack use pnpm@12.29.0   │
+   │                                               │
+   ╰───────────────────────────────────────────────╯
+
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Progress: resolved 33, reused 28, downloaded 3, added 0
+Progress: resolved 147, reused 87, downloaded 11, added 0
+Packages: +122
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 169, reused 109, downloaded 13, added 121
+Progress: resolved 169, reused 109, downloaded 13, added 122, done
+
+dependencies:
++ @open-slide/core 2.6.0
++ react 19.3.0 (19.3.1 is available)
++ react-dom 19.3.0 (19.3.1 is available)
+
+devDependencies:
++ @types/react 19.3.0 (19.3.3 is available)
++ @types/react-dom 19.3.0
+
+Done in 3.4s using pnpm v11.14.0
+````
+
+**Row 19 base copy `pnpm install --frozen-lockfile` output**
+
+````
+✓ Lockfile passes supply-chain policies (verified 2m ago)
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +122
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 122, reused 122, downloaded 0, added 122, done
+
+dependencies:
++ @open-slide/core 2.6.0
++ react 19.3.0
++ react-dom 19.3.0
+
+devDependencies:
++ @types/react 19.3.0
++ @types/react-dom 19.3.0
+
+Done in 1.3s using pnpm v11.14.0
+````
