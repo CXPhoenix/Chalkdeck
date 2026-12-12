@@ -141,7 +141,7 @@ rule; because each file must equal its B version with only its regions applied, 
 | 7 | AC6 (X1, Q5) | `sh $S/scope.sh <B>` | exit 0; every file `allowed`; `RESULT: PASS` | `b961748`: exit 0, `RESULT: PASS`; outcome equals Expected (output: Comment "Checklist run at b961748"); `315d61d`: exit 0, `RESULT: PASS`; outcome equals Expected (Comment "Checklist run at 315d61d") |
 | 8 | AC6 (X6), AC7 (Z1) | `sh $S/ticket.sh` | exit 0; T-0009 is the epic's only ticket; both keys `true`; each of the eight texts listed once under Deliverable; the Z1 Comment with "核准，一張票" present; `RESULT: PASS` | `b961748`: exit 0, `RESULT: PASS`; outcome equals Expected (output: Comment "Checklist run at b961748"); `315d61d`: exit 0, `RESULT: PASS`; outcome equals Expected (Comment "Checklist run at 315d61d") |
 | 9 | AC6 (X4; Q7) | `sh $S/checks.sh` (revision 2: `python3` as `sh` finds it; no skill files change, so no skill tests) | `verify-project.py` and `check_style_skills.py` exit 0; unittest prints exactly the failure lines it printed at B, `FAIL: test_deeply_nested_baseline_is_a_baseline_line (test_check_style_skills.Round2Test.test_deeply_nested_baseline_is_a_baseline_line)`, `FAIL: test_i1_deep_nesting (test_verify_project.ProvenanceInputTest.test_i1_deep_nesting)` and `FAILED (failures=2)`, and any further failure line fails the item; `git status --short` prints nothing; `RESULT: PASS` | `b961748`, revision 1 (old Expected, kept in "Row 9 change approval"): exit 0, `RESULT: PASS`; `315d61d`: exit 0, `RESULT: PASS`; outcome equals Expected (Comment "Checklist run at 315d61d") |
-| 10 | AC5 (E1) `(stage 8)` | built-in browser pane (an accepted native browser tool, stage 8): `navigate` to `https://github.com/CXPhoenix/Chalkdeck/blob/tickets/T-0009/docs-only-ticket-process/<file>` for each of the five files, then `read_page` (accessibility tree) and `get_page_text`; for each relative link a landed text adds, `navigate` to its target | each page shows rendered Markdown, not raw text or an error; T1's three tables and the Pipeline table are tables with their header cells in the accessibility tree; T8's YAML is a code block; the links `issue-tracker.md` (T1, T15), `OPEN-QUESTIONS.md` (T1), ADR-0006 (T1) and `workflow.md` (T8) open file pages; each landed region's page text recorded | |
+| 10 | AC5 (E1) `(stage 8)` | built-in browser pane (an accepted native browser tool, stage 8): `navigate` to `https://github.com/CXPhoenix/Chalkdeck/blob/tickets/T-0009/docs-only-ticket-process/<file>` for each of the five files, then `read_page` (accessibility tree) and `get_page_text`; for each relative link a landed text adds, `navigate` to its target | each page shows rendered Markdown, not raw text or an error; T1's three tables and the Pipeline table are tables with their header cells in the accessibility tree; T8's YAML is a code block; the links `issue-tracker.md` (T1, T15), `OPEN-QUESTIONS.md` (T1), ADR-0006 (T1) and `workflow.md` (T8) open file pages; each landed region's page text recorded || `8aa56ca` (pushed branch head), 2026-12-12: all five pages render Markdown; the four tables have their header cells; the YAML block is a code block; the four link targets open file pages; region page text recorded; outcome equals Expected (Comment "Stage 8 end-to-end") |
 
 Item 5 already ran at B (Comment above); it reruns with the others. Item 9's interpreter: see the
 Python 3.14 note in the Comment above.
@@ -794,3 +794,152 @@ Items left for the repository owner (process or correctness, not security):
 - SEC-08: Python 3.14 compatibility of the two deep-nesting tests needs a ticket or open question
   of its own.
 - SEC-04, SEC-05, SEC-07, SEC-09, SEC-10, SEC-15: rule hardening for a later epic.
+
+### 2026-12-12 — Stage 8 end-to-end: GitHub file view (AC5, E1, item 10)
+
+**Surface:** the GitHub file view of the pushed branch `tickets/T-0009/docs-only-ticket-process`
+at `8aa56ca`, on github.com, before the merge. **Tool:** the Claude desktop app's built-in browser
+pane, a native browser tool that stage 8 accepts as equivalent to `/agent-browser`: `navigate`,
+`read_page` (accessibility tree), `find`, `get_page_text`, and `javascript_tool` for reading the
+DOM. No screenshots.
+
+| File (`blob/tickets/T-0009/docs-only-ticket-process/…`) | Rendered Markdown | Checks |
+|---|---|---|
+| `docs/agents/workflow.md` | yes (`article.markdown-body`) | T1's three tables are `table` nodes in the accessibility tree; their header cells are `<th>` in `<thead>`: "Seam, Test intent, Scope, Acceptance criterion, Boundary conditions, Mutation if the first run passes"; "Seam, Tests, Measured coverage, Acceptance criterion, Uncovered, and why"; "#, Acceptance criterion, How it is checked, Expected, Result" (the tree lists the cells as named nodes and omits the bare `#`; the DOM has it as `<th>`) |
+| `AGENTS.md` | yes | the Pipeline table's header cells are `<th>`: "#, Stage, Skill, Gate before moving on"; row 5 shows T14; T6 is item 2 of the Hard rules list |
+| `docs/agents/issue-tracker.md` | yes | T8's YAML is a `<pre>` code block with class `highlight-source-yaml`, text `docs_only: true` / `verbatim: true` |
+| `GLOSSARY.md` | yes | T9 is the last entry; like the other entries it renders as one paragraph |
+| `.proj.specs/OPEN-QUESTIONS.md` | yes | the file ends with the headings "OQ-9 — …" and "OQ-10 — …" |
+
+**Links that the landed texts add** (each `href` as rendered, each target opened as a file page,
+not a 404):
+
+- `issue-tracker.md` (T15, and twice in T1) → `…/docs/agents/issue-tracker.md`: file page.
+- `OQ-1` (T1) → `…/.proj.specs/OPEN-QUESTIONS.md`: file page.
+- `ADR-0006` (T1) → `…/docs/adr/0006-characterization-tests-for-equivalence-rewrites.md`: file
+  page, heading "Equivalence rewrites meet the red step with characterization plus mutation".
+- `workflow.md` (T8) → `…/docs/agents/workflow.md`: file page.
+
+`get_page_text` was read on all five pages, and each region's text appears in it. The page text of
+each landed region is below, taken from the rendered DOM (`innerText` of the region's elements, in
+order, joined by a blank line). Each block was checked against a SHA-256 computed in the page.
+
+**T15** (`workflow.md`, 267 characters, SHA-256 `d3c712fe2644fb291a023c36535ad884cba6970dde0443a2a0f366ea4a2d2f75`):
+
+```text
+Gate: the repository owner approves the breakdown — granularity, blocking edges, what each ticket delivers, and each ticket's kind: docs_only, and verbatim with its listed regions (issue-tracker.md). Each ticket's Comments record that approval with the owner's words.
+```
+
+**T1** (`workflow.md`, 8242 characters, SHA-256 `7a66bbc46b2b2bebdfbd385ada03b4c2c04eab9fcfe0d3a1e39a27bfd513d37c`):
+
+```text
+Stage 5 — Implement
+
+Branch first: tickets/<ticket-id>/<ticket-slug>, from main. B is the commit on main that the branch starts from; record its full SHA as the first Comment written on the branch. While the ticket is open, do not merge or rebase onto main unless the repository owner agrees; the Comment that re-records B quotes that agreement.
+
+Which kind of ticket. A ticket is documentation-only (docs_only: true; term in GLOSSARY.md) when every change it makes, apart from its own ticket file and the epic's files under .proj.specs/<epic>/review/ and .proj.specs/<epic>/reports/, is to prose for people and agents, even where a script checks that prose's form. Examples of such prose: the notices, licenses, GLOSSARY.md, AGENTS.md, README.md, ADRs, specs, tickets, .proj.specs/OPEN-QUESTIONS.md, docs/ prose, and a skill's body text when the change alters none of the skill's instructions (a typo, a link, a path, a license or provenance note). A change to any of these makes it a code ticket:
+
+code or tests;
+build or deploy configuration;
+the frontmatter of a skill or of an agent role file;
+any YAML, JSON or TOML file;
+the @AGENTS.md import line in CLAUDE.md;
+the part of any file that a script reads as settings or data, such as deploy/public-decks.txt, docs/agents/skill-sources.json, scripts/style-skills-baseline.json, the ## Fixed components section of a theme, the {{PROJECT_NAME}} token, or a reference file whose checksum the provenance file records.
+
+A change to a skill's instructions is never documentation-only: a behaviour-changing skill edit waits for the harness in OQ-1, and a behaviour-preserving rewrite is a code ticket under ADR-0006. A change to a deck is deck content work, not a ticket.
+
+A code ticket runs /implement, which uses /tdd. A documentation-only ticket runs neither: it follows its approved acceptance checklist, described below. If a documentation-only ticket turns out to need a change that would make it a code ticket, stop before making that change and ask the repository owner. If the owner agrees to it, the ticket loses docs_only and verbatim (issue-tracker.md), and a test plan table, approved as below, replaces the checklist before the change is made.
+
+Approval is explicit. The repository owner approves the test plan table, or the checklist, before the first test is written or any file other than the ticket file changes; writing the draft into the ticket file for review is allowed. Any later change to an approved row is approved before the affected test is written or the item runs again: a row added, edited or removed, a mutation added or replaced, or an Expected changed after its item ran, in which case the record keeps the old Expected. Recording a Result or a rerun is not a change to a row. Record each approval in the ticket's Comments with the date, the commit that holds the approved table, the question the owner answered, and the owner's words quoted; an agent that relays an approval quotes the owner, not itself. A standing instruction such as "do it to completion" is not approval. For test plan tables and checklists, this rule outranks wording elsewhere that carries approvals forward, in this repository's documents and skills; it does not change how stage 9 authorizes landing.
+
+Before the first test — the test plan table. One row is one test: one test method, or one subTest or sub-case, each with its own records. This satisfies /tdd's rule that no test is written at an unconfirmed seam. Every row names, before the table is approved, the mutation that gives it a red if its test passes on the first run. A mutation changes the code under test or a fixture, never the test itself.
+
+Seam	Test intent	Scope	Acceptance criterion	Boundary conditions	Mutation if the first run passes
+
+Between the tables — the red → green loop, governed by /tdd. One row per cycle, in this order: write the row's test, run it, record its red, write the minimal implementation, run it and record its green, then commit the cycle. Do not write the next row's test until the current row's cycle is committed. Before each run, git add -N every new file, so that git diff HEAD shows it. Writing every test up front is the horizontal-slicing anti-pattern: bulk tests verify imagined behaviour. Coverage is not a meaningful number here, because the code under test does not exist yet.
+
+A test may pass on its first run only when the behaviour it checks already exists at B or was made green by an earlier row's committed cycle; its red record names B or that row. It then takes its red from the row's mutation: apply the mutation, run the test, record the failure, restore the mutated file, then run the test again and record its green. If the mutation does not make the test fail, stop and ask the repository owner; a replacement mutation is a changed row. Any other first-run pass means the implementation came first: stop and ask the repository owner. A ticket that ADR-0006 governs follows that ADR's order instead of this cycle; its table still names every mutation for approval, and its records take the form below.
+
+Each record goes in the ticket's Comments. A red record holds:
+
+the HEAD commit at the run;
+the output of git diff HEAD -- . ':!<ticket file>' at the run, which shows this cycle's test, any implementation written in this cycle and, when one is applied, the mutation;
+the failing test's name and the assertion or error message it printed. An error because the code under test does not exist yet counts as a red; an error in the test itself does not.
+
+A green record holds the HEAD commit, the same diff and the passing test's name. The diffs in the ticket are the evidence: never rely on a Git object or a local ref, such as a git hash-object -w blob, to hold it.
+
+Before stage 6 — the coverage report table. Now the numbers are real. A later change that adds or changes a row updates the table before the next review continues. Results from stages 7–9 are added to the ticket's Comments afterwards.
+
+Seam	Tests	Measured coverage	Acceptance criterion	Uncovered, and why
+
+A documentation-only ticket replaces both tables with one acceptance checklist, approved as above:
+
+#	Acceptance criterion	How it is checked	Expected	Result
+
+Every acceptance criterion of the ticket has at least one item.
+"How it is checked" is a command. A comparison of a landed region against the spec's text is a script, whose source and full output go in the ticket.
+Run items on a committed tree: git status --short lists nothing but the ticket file. Result records the commit, the output and the outcome; "Result equals Expected" compares the outcome.
+Run the items in order; there is no red. A failing item keeps its Result, and each rerun after a fix is added to the same item's Result.
+One item checks scope: git diff <B>...HEAD --name-only lists only the files the ticket's Deliverable names, the ticket file, and the epic's review and report files.
+Items that can only run at stage 8 are marked (stage 8) and filled then; a failing (stage 8) item blocks stage 9.
+The last item not marked (stage 8) runs python3 scripts/verify-project.py, python3 -m unittest discover -s scripts -p 'test_*.py', python3 scripts/check_style_skills.py, and the tests of any skill whose files the ticket changes, and expects each to exit 0.
+Before the first change, run those checks at B and record the output. If one already fails at B, stop and ask the repository owner, who chooses one of two outcomes: the failure is fixed in another ticket first and B is re-recorded with that agreement; or the ticket proceeds with that item's Expected quoting the exact failure lines at B, and any further failure line fails the item.
+After any later change to a file the ticket changes, other than the ticket file, rerun every item not marked (stage 8).
+
+The checklist is the ticket's coverage report once every item not marked (stage 8) has a latest outcome equal to its Expected, all from runs on one commit; a commit that changes only the ticket file counts as the same commit.
+
+Gate: the test plan table or the checklist is approved before the first test is written or any file other than the ticket file changes; the coverage report table, or the checklist meeting the condition above, exists before stage 6.
+```
+
+**T2** (`workflow.md`, 1008 characters, SHA-256 `cc4c1e6e277efa106304e01c8e47847979d807bd9bad24f340005a1f7dc0c8b6`):
+
+```text
+Verbatim regions. A ticket with docs_only: true and verbatim: true lists the regions whose complete text its spec gives. For each listed region the ticket records a comparison script, its source and its full output. The script compares the landed text, at its place in the file, with the spec's text as it stands on main at the ticket's B, by the comparison the spec defines (character for character when it defines none). The stage-6 Spec axis reads the script and the spec text and confirms that the script compares the right regions at the right places. A region whose recorded comparison matches is not reviewed again for its wording; for those regions only, this replaces the full-diff review that the code-review skill and runtime.md would otherwise require. A region that does not match, a region changed after its comparison ran, and the rest of the change, including the ticket's Comments, the evidence behind each acceptance criterion and any change outside the ticket's scope, get the full review.
+```
+
+**T14** (`AGENTS.md`, 189 characters, SHA-256 `eeec8ef467da873604d86835fc7aad34cf01cd409aade63021ffa018e5ed8f42`):
+
+```text
+5	Implement	/implement + /tdd; a checklist for a documentation-only ticket	test plan table approved, then red → green; or the checklist approved, then every item not marked (stage 8) passes
+```
+
+**T6** (`AGENTS.md`, 412 characters, SHA-256 `60033ffde6178f430a6283ea4393d623e1d278a655ce63f8f63e76567f56f9b7`):
+
+```text
+Two tables gate a ticket's tests. A test plan table, which the repository owner approves explicitly before the first test is written or any file other than the ticket file changes; a coverage report table before stage 6. Between them, /tdd governs the loop: one row, one test, one minimal implementation per cycle. A documentation-only ticket uses one approved acceptance checklist instead; see the workflow doc.
+```
+
+**T8** (`docs/agents/issue-tracker.md`, 852 characters, SHA-256 `aeddb52550a01b057e290860822ace6be7fee98d97140870c96a202c86988151`):
+
+```text
+Two optional frontmatter keys mark a ticket's kind:
+
+docs_only: true
+verbatim: true
+
+docs_only: true marks a documentation-only ticket (GLOSSARY.md). verbatim: true, only with docs_only: true, says the spec gives the complete text of the regions listed under the ticket's Deliverable. A ticket without docs_only: true is a code ticket. Both keys are set at stage 4, shown in the breakdown the repository owner approves, and that approval is recorded in each ticket's Comments. Write each key only as key: true. Any other value, or verbatim without docs_only, is an error: fix the breakdown before the ticket's status becomes processing. Later, adding, removing or changing a key needs the owner's approval, recorded in the ticket's Comments; a ticket that loses docs_only loses verbatim with it. Stages 5 and 6 of workflow.md say what each key changes.
+```
+
+**T9** (`GLOSSARY.md`, 427 characters, SHA-256 `0773c0eeb6537ff9fa80fa39f9a5e0a2e17e08e5790dbc20fd2b4e37a0b4f2c5`):
+
+```text
+Documentation-only ticket (純文件票): A ticket that changes only prose written for people and agents to read, even where a script checks that prose's form: not code, configuration, the part of a file a script reads as settings or data, a skill's instructions, or a deck. It is marked as one when the epic is broken into tickets, and the mark changes later only with the repository owner's approval. Avoid: docs ticket, prose ticket
+```
+
+**T13** (`.proj.specs/OPEN-QUESTIONS.md`, 1869 characters, SHA-256 `fbb6695bb014caa887c89205ba58a3ed232253c499a986c153c5a2a83fc1d52f`):
+
+```text
+OQ-9 — A record script that enforces one row per cycle
+
+Question: Should a script refuse to record a second red under the same test state, so that "one row per cycle" is enforced rather than only written down?
+Why open: Batch-written tests recurred three times in epic 0005 although each was recorded (0005-license-reference-check/retrospective.md, 「下次要改」 item 1). Epic 0006 writes the rule, with one commit per cycle, into docs/agents/workflow.md; a script is code, outside that documentation-only epic (0006-docs-only-ticket-process/grill.md, decision 1).
+Blocks: nothing now; the rule relies on the agent and on stage 6.
+Settles it: a template-work epic that adds the script with its tests, or a code epic, such as the notices-grammar epic, that runs under the written rule without a recurrence in its committed cycles.
+
+OQ-10 — Project skills that predate the epic 0006 rules
+
+Question: Should the project skills state the epic 0006 rules themselves?
+Why open: Epic 0006 left the skills unchanged (0006-docs-only-ticket-process/grill.md, Q11; review/round-1.md, R5 and R6). Only docs/agents/workflow.md and AGENTS.md say that a documentation-only ticket skips /implement and /tdd, that verbatim regions skip the code-review skill's full-diff review, and that explicit approval outranks the carry-forward wording in the implement and tdd skills, docs/agents/runtime.md and docs/agents/codex.md. The tune-skills keep list still names "the two test tables", and /to-tickets does not show a ticket's kind.
+Blocks: nothing now; an agent that loads a skill without reading the workflow doc may follow the old rule.
+Settles it: a template-work epic that edits implement, tdd, to-tickets, code-review and the tune-skills keep list in both runtimes, records each local adaptation in docs/agents/skill-sources.json, and aligns docs/agents/runtime.md and docs/agents/codex.md.
+```
