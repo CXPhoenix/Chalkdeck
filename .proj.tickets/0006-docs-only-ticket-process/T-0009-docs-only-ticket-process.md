@@ -372,3 +372,11 @@ echo "git status --short: [${s}]"
 [ $a = 0 ] && [ $b = 0 ] && [ $c = 0 ] && [ -z "$s" ] && echo "RESULT: PASS" && exit 0
 echo "RESULT: FAIL"; exit 1
 ```
+
+### 2026-12-12 — Checklist approval
+
+The checklist above, as committed in `4cf4d8122c706c332d1fd0d9ed0b1f3ff22e8932`, was put to the
+repository owner in this session with the question: "T-0009 的驗收檢查清單（10 項，已 commit 在
+4cf4d81 的票檔中）：…核准這份檢查清單嗎？", which summarised items 1–10 and the Python 3.14 note.
+
+The owner answered: "核准".
