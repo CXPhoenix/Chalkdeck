@@ -2,7 +2,7 @@
 id: T-0009
 title: Write the documentation-only ticket process and the stricter code-ticket loop into the workflow
 epic: 0006-docs-only-ticket-process
-status: todo
+status: processing
 blocked_by: []
 docs_only: true
 verbatim: true
@@ -75,3 +75,49 @@ and T8's keys before those texts land. The proposal was shown in the conversatio
 not exist yet.
 
 The owner answered: "核准，一張票".
+
+### 2026-12-12 — Base B, drift check and checks at B
+
+B: `71a9bab85f2fafbf67c019395a299c5225903302`
+
+B is `origin/main` after PR #15 (`specs/0006-docs-only-ticket-process`) merged, fetched on
+2026-12-12. Branch `tickets/T-0009/docs-only-ticket-process` was created from it, with no upstream
+set. B0 (`traceability.md`) is `32a51620afcdffce920459ab662d7f42173b7217`.
+
+**Drift (X5).** Output of `drift.sh` (source in the checklist Comment), run at B:
+
+```text
+B 71a9bab85f2fafbf67c019395a299c5225903302; B0 32a51620afcdffce920459ab662d7f42173b7217
+  docs/agents/workflow.md  B 6a45617dd02976f26751379e3890ef4b977184c3  B0 6a45617dd02976f26751379e3890ef4b977184c3  equal
+  AGENTS.md  B c04e92edab27ed6e9aeddaa3688ec0567a72ba0b  B0 c04e92edab27ed6e9aeddaa3688ec0567a72ba0b  equal
+  docs/agents/issue-tracker.md  B 5e2c709675d1bad8a374602b2fa0f15ed0b05363  B0 5e2c709675d1bad8a374602b2fa0f15ed0b05363  equal
+  GLOSSARY.md  B 5ac50228b7d10f7c27decf44b7e69953fcb4dd26  B0 5ac50228b7d10f7c27decf44b7e69953fcb4dd26  equal
+  .proj.specs/OPEN-QUESTIONS.md  B 2d34a63c100aece7617544bb9c6e28c2cf02c177  B0 2d34a63c100aece7617544bb9c6e28c2cf02c177  equal
+RESULT: no drift
+```
+
+Every target file is the same blob at B and B0, so no region drifted. The highest OQ number at B is
+8, so T13's OQ-9 and OQ-10 need no renumbering.
+
+**The three checks at B (Q8).** Output of `checks.sh` at B, before any change:
+
+```text
+HEAD 71a9bab85f2fafbf67c019395a299c5225903302; Python 3.13.11
+PASS: shared instructions, 45 skills across Claude/Codex trees, invocation policies, helper assets, native role configs, the glossary convention and license references
+Static/offline checks only; confirm discovery in fresh Claude Code and Codex sessions.
+Ran 346 tests in 10.191s
+
+OK
+PASS: 5 style skills match the baseline generated from d1c8857
+exit: verify-project 0; unittest 0; check_style_skills 0
+git status --short: []
+RESULT: PASS
+```
+
+The interpreter is pinned to Python 3.13.11
+(`/Users/phoenix/.uv.python.global/.venv/bin/python3.13`), the one `python3` runs in the owner's
+interactive shell. Under Homebrew's Python 3.14.3, which a plain `sh` finds first on `PATH`, two
+tests already fail at B: `test_i1_deep_nesting` (`test_verify_project.py`) and
+`test_deeply_nested_baseline_is_a_baseline_line` (`test_check_style_skills.py`). Both expect
+100,000-deep JSON nesting to fail to parse, and Python 3.14's `json` parses it. This ticket does
+not change those tests; the finding is reported to the owner with the checklist.
