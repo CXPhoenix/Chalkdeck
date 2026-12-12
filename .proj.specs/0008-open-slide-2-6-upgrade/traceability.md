@@ -13,10 +13,11 @@ Template work, Delivered deck.
 
 ## Definitions
 
-**B0.** `71a9bab`, the `origin/main` commit this revision was written against. Under R2 the tickets
-open only after epic 0006's T-0009 lands on `main`; before they open, this spec is rebased onto
-that `main`, B0 becomes that commit, and every file T1–T5 replaces or edits is re-read there. A
-file that changed between `71a9bab` and the new B0 goes to the repository owner before a ticket
+**B0.** `a43482af0b264121b645748d6fb948f7b171605a`, `origin/main` after PR #17 (epic 0006
+close-out) merged. Revision 3 was written against `71a9bab`. Under R2 the tickets open only after
+epic 0006's T-0009 lands on `main`; it landed with PR #16 (`e2a96b3`), this spec was rebased onto
+`a43482a`, and every file T1–T5 replaces or edits was re-read there ("Rebase to the new B0",
+below). A file that changed between `71a9bab` and B0 goes to the repository owner before a ticket
 opens.
 
 **Upstream.** The `open-slide/open-slide` repository at tag `@open-slide/core@2.6.0`. Paths marked
@@ -113,6 +114,41 @@ as disabled.
 `docs/adr/0010-open-slide-upgrade-switches.md`, files under the five managed skills'
 `.agents/skills/<name>/`, and files under `.proj.tickets/0008-open-slide-2-6-upgrade/` and
 `.proj.specs/0008-open-slide-2-6-upgrade/`.
+
+## Rebase to the new B0 (2026-12-12)
+
+The branch was rebased from `71a9bab` onto `a43482a` without conflicts; it adds only files under
+`.proj.specs/0008-open-slide-2-6-upgrade/`. Blob comparison, `git rev-parse <commit>:<file>`:
+
+| File | At `71a9bab` | At `a43482a` | Result |
+|---|---|---|---|
+| `open-slide.config.ts` (T1) | `2bdf113` | `2bdf113` | equal |
+| `package.json` (T2) | `224f7bf` | `224f7bf` | equal |
+| `AGENTS.md` (T3) | `c04e92e` | `9d32101` | changed |
+| `docs/adr/0010-open-slide-upgrade-switches.md` (T4) | absent | absent | equal |
+| `docs/README.md` (T5) | `1cf9d90` | `1cf9d90` | equal |
+| `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `THIRD_PARTY_NOTICES.md`, `deploy/public-decks.txt`, `.github/workflows/deploy-pages.yml` | — | — | each equal |
+
+`git diff --stat 71a9bab a43482a -- slides .agents/skills .claude/skills themes assets scripts`
+prints nothing.
+
+**`AGENTS.md`.** Epic 0006 (T-0009) changed two places: pipeline row 5 and hard rule 2. The region
+T3 replaces, from `### Updating open-slide skills` to the end of the file, is byte-identical at both
+commits, so T3 still applies as written and AC8's "nothing else in it changes" is judged against
+B0 `a43482a`. Per the B0 definition, this change goes to the repository owner before a ticket
+opens.
+
+**Rules epic 0006 added that bear on this epic's tickets** (not spec changes):
+
+- Hard rule 2 now requires the test plan table to be approved explicitly before the first test is
+  written or any file other than the ticket file changes, and the coverage report table before
+  stage 6. The spec's override (Testing Decisions, R3) replaces only the red step and the coverage
+  report table and keeps every approval rule, so it still holds.
+- Stage 4 now records each ticket's kind (`docs_only`, and `verbatim` with its regions;
+  `docs/agents/workflow.md:110`, `docs/agents/issue-tracker.md:78-85`). T1 and T2 change
+  configuration, so a ticket that carries them is a code ticket. T3, T4 and T5 are prose given in
+  full by this spec, so a ticket carrying only them could be `docs_only: true` and `verbatim: true`.
+  The breakdown is decided at stage 4.
 
 ## Target texts
 
