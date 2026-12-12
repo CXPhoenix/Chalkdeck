@@ -2,7 +2,7 @@
 id: T-0009
 title: Write the documentation-only ticket process and the stricter code-ticket loop into the workflow
 epic: 0006-docs-only-ticket-process
-status: review
+status: done
 blocked_by: []
 docs_only: true
 verbatim: true
@@ -1053,3 +1053,18 @@ exit=0
 | AC7 | item 8, and the Z1 Comment | ticket file at HEAD |
 
 Stages 6 and 7 are recorded above; stage 9 is the PR, which the repository owner merges.
+
+### 2026-12-12 — Landed
+
+PR #16 merged into `main` at 2026-12-12T06:38:18Z as merge commit
+`e2a96b378cef3259f60678352f4be674eb5e1865`, head `bea9696`, confirmed with `gh pr view 16`. The
+repository owner asked for the merge ("Merge PR #16") without naming a method; the supervisor
+session used a merge commit, as for PR #15, which keeps the per-cycle commits this ticket
+references. `status` is now `done`. This change is committed on the
+epic 0006 close-out branch (`specs/0006-docs-only-ticket-process-closeout`, from `e2a96b3`) and
+reaches `main` with the close-out's PR. T-0009 was epic 0006's only ticket, so every ticket of the
+epic has landed; the close-out follows `docs/agents/workflow.md` ("Epic close-out").
+
+Still open for the repository owner, not part of this ticket: tracking the two deep-nesting tests
+that fail under Python 3.14 (`test_i1_deep_nesting`,
+`test_deeply_nested_baseline_is_a_baseline_line`).
