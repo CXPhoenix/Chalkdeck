@@ -115,7 +115,7 @@ RESULT: PASS
 ```
 
 The interpreter is pinned to Python 3.13.11
-(`/Users/phoenix/.uv.python.global/.venv/bin/python3.13`), the one `python3` runs in the owner's
+(`~/.uv.python.global/.venv/bin/python3.13`), the one `python3` runs in the owner's
 interactive shell. Under Homebrew's Python 3.14.3, which a plain `sh` finds first on `PATH`, two
 tests already fail at B: `test_i1_deep_nesting` (`test_verify_project.py`) and
 `test_deeply_nested_baseline_is_a_baseline_line` (`test_check_style_skills.py`). Both expect
@@ -140,7 +140,7 @@ rule; because each file must equal its B version with only its regions applied, 
 | 6 | AC6 (X3) | `sh $S/base.sh <B>` | exit 0; the first commit changes only the ticket file; its first added Comment is the Base B record naming `<B>`; `RESULT: PASS` | `b961748`: exit 0, `RESULT: PASS`; outcome equals Expected (output: Comment "Checklist run at b961748") |
 | 7 | AC6 (X1, Q5) | `sh $S/scope.sh <B>` | exit 0; every file `allowed`; `RESULT: PASS` | `b961748`: exit 0, `RESULT: PASS`; outcome equals Expected (output: Comment "Checklist run at b961748") |
 | 8 | AC6 (X6), AC7 (Z1) | `sh $S/ticket.sh` | exit 0; T-0009 is the epic's only ticket; both keys `true`; each of the eight texts listed once under Deliverable; the Z1 Comment with "核准，一張票" present; `RESULT: PASS` | `b961748`: exit 0, `RESULT: PASS`; outcome equals Expected (output: Comment "Checklist run at b961748") |
-| 9 | AC6 (X4; Q7) | `sh $S/checks.sh` (Python 3.13.11 pinned; no skill files change, so no skill tests) | exit 0 from all three checks; `git status --short` prints nothing; `RESULT: PASS` | `b961748`: exit 0, `RESULT: PASS`; outcome equals Expected (output: Comment "Checklist run at b961748") |
+| 9 | AC6 (X4; Q7) | `sh $S/checks.sh` (revision 2: `python3` as `sh` finds it; no skill files change, so no skill tests) | `verify-project.py` and `check_style_skills.py` exit 0; unittest prints exactly the failure lines it printed at B, `FAIL: test_deeply_nested_baseline_is_a_baseline_line (test_check_style_skills.Round2Test.test_deeply_nested_baseline_is_a_baseline_line)`, `FAIL: test_i1_deep_nesting (test_verify_project.ProvenanceInputTest.test_i1_deep_nesting)` and `FAILED (failures=2)`, and any further failure line fails the item; `git status --short` prints nothing; `RESULT: PASS` | `b961748`, revision 1 (old Expected, kept in "Row 9 change approval"): exit 0, `RESULT: PASS` |
 | 10 | AC5 (E1) `(stage 8)` | built-in browser pane (an accepted native browser tool, stage 8): `navigate` to `https://github.com/CXPhoenix/Chalkdeck/blob/tickets/T-0009/docs-only-ticket-process/<file>` for each of the five files, then `read_page` (accessibility tree) and `get_page_text`; for each relative link a landed text adds, `navigate` to its target | each page shows rendered Markdown, not raw text or an error; T1's three tables and the Pipeline table are tables with their header cells in the accessibility tree; T8's YAML is a code block; the links `issue-tracker.md` (T1, T15), `OPEN-QUESTIONS.md` (T1), ADR-0006 (T1) and `workflow.md` (T8) open file pages; each landed region's page text recorded | |
 
 Item 5 already ran at B (Comment above); it reruns with the others. Item 9's interpreter: see the
@@ -361,7 +361,7 @@ git show HEAD:$T | grep -q '^### 2026-11-09 — Stage 4 breakdown approval (Z1)$
 ```sh
 #!/bin/sh
 # T-0009 final checks (X4, Q7). Usage: sh checks.sh   (from the repository root)
-PY=${PY:-/Users/phoenix/.uv.python.global/.venv/bin/python3.13}
+PY=${PY:-~/.uv.python.global/.venv/bin/python3.13}
 echo "HEAD $(git rev-parse HEAD); $($PY --version)"
 $PY scripts/verify-project.py; a=$?
 u=$($PY -m unittest discover -s scripts -p 'test_*.py' 2>&1); b=$?; printf '%s\n' "$u" | tail -3
@@ -521,7 +521,7 @@ Traceback (most recent call last):
            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
                           capture_output=True, text=True).stdout
                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/phoenix/.local/share/uv/python/cpython-3.13.11-macos-aarch64-none/lib/python3.13/subprocess.py", line 577, in run
+  File "~/.local/share/uv/python/cpython-3.13.11-macos-aarch64-none/lib/python3.13/subprocess.py", line 577, in run
     raise CalledProcessError(retcode, process.args,
                              output=stdout, stderr=stderr)
 subprocess.CalledProcessError: Command '['git', 'show', '71a9bab85f2fafbf67c019395a299c5225903302:docs/agents/issue-tracker.md GLOSSARY.md']' returned non-zero exit status 128.
@@ -609,3 +609,73 @@ quoted); D9 (items 1–9 check the committed Git tree through the CLI; item 10 c
 file view); D10 and F12 (item 9 reruns at the last commit before the PR, to meet X4 literally);
 D12 (「落地」 in commit titles and the ticket's zh-TW section); the ten script smells and F8–F11,
 F15. Changing an approved script would change its row, so these stay as approved.
+
+### 2026-12-12 — Row 9 change approval (Q8, outcome 2)
+
+Stage 6 (D2, F2) found that item 9 had been pinned to Python 3.13.11 instead of taking one of Q8's
+two outcomes for the two tests that already fail at B under Python 3.14.3, and (D3, F5) that this
+file held a home-directory path. The repository owner was asked, with three options (Q8 outcome 2;
+keep 3.13 and drop the path; Q8 outcome 1, fix in another ticket first) and the note that options 1
+and 2 change approved row 9. The owner answered 「按照你的建議」. No option had been marked as
+recommended, so the owner was asked again, with this question quoted in full:
+
+> 確認一下：我的建議是第 1 個選項，也就是照 Q8 的第二種處理。內容如下：(1) 第 9 項改用 sh 找到的 python3
+> （Homebrew 3.14.3）執行；(2) Expected 逐字引用 B 上的兩行「FAIL: test_deeply_nested_baseline_is_a_baseline_line (...)」
+> 「FAIL: test_i1_deep_nesting (...)」以及「FAILED (failures=2)」，只要多出任何失敗行就判失敗；(3) checks.sh
+> 拿掉家目錄路徑，改成印出完整的 FAIL 行；(4) 票檔其他地方的 /Users/phoenix 路徑一併移除；(5) 3.14
+> 的相容性問題另開後續處理。核准這樣修改第 9 列嗎？
+
+The owner answered: 「核准第 1 個選項」.
+
+Applied in the commit that adds this Comment: row 9 now reads as in the checklist above; the home
+directory in three places of this file (the B Comment, `checks.sh` revision 1 and the earlier
+attempt's traceback) is written `~`. The 3.14 compatibility of the two tests is left to a later
+ticket or open question, outside this ticket's scope.
+
+Row 9 before the change, with its old Expected:
+
+```text
+| 9 | AC6 (X4; Q7) | `sh $S/checks.sh` (Python 3.13.11 pinned; no skill files change, so no skill tests) | exit 0 from all three checks; `git status --short` prints nothing; `RESULT: PASS` | `b961748`: exit 0, `RESULT: PASS`; outcome equals Expected (output: Comment "Checklist run at b961748") |
+```
+
+`checks.sh` revision 2 (revision 1 stays in the script sources above):
+
+```sh
+#!/bin/sh
+# T-0009 final checks (X4, Q7), revision 2 (Q8 outcome 2, approved 2026-12-12).
+# Usage: sh checks.sh   (from the repository root; python3 is whatever sh finds on PATH)
+# unittest must fail exactly with the two lines that already fail at B under Python 3.14.
+echo "HEAD $(git rev-parse HEAD); $(command -v python3); $(python3 --version)"
+python3 scripts/verify-project.py; a=$?
+u=$(python3 -m unittest discover -s scripts -p 'test_*.py' 2>&1); b=$?
+f=$(printf '%s\n' "$u" | grep -E '^(FAIL|ERROR):|^(OK|FAILED)( |$)|^Ran ')
+printf '%s\n' "$f"
+want='FAIL: test_deeply_nested_baseline_is_a_baseline_line (test_check_style_skills.Round2Test.test_deeply_nested_baseline_is_a_baseline_line)
+FAIL: test_i1_deep_nesting (test_verify_project.ProvenanceInputTest.test_i1_deep_nesting)
+FAILED (failures=2)'
+got=$(printf '%s\n' "$f" | grep -v '^Ran ')
+[ "$got" = "$want" ] && ut=as-at-B || ut=DIFFERENT
+python3 scripts/check_style_skills.py; c=$?
+s=$(git status --short)
+echo "exit: verify-project $a; unittest $b (failure lines $ut); check_style_skills $c"
+echo "git status --short: [${s}]"
+[ $a = 0 ] && [ $ut = as-at-B ] && [ $c = 0 ] && [ -z "$s" ] && echo "RESULT: PASS" && exit 0
+echo "RESULT: FAIL"; exit 1
+```
+
+Revision 2 run on a detached worktree at B, giving the failure lines the Expected quotes:
+
+```text
+HEAD 71a9bab85f2fafbf67c019395a299c5225903302; /opt/homebrew/bin/python3; Python 3.14.3
+PASS: shared instructions, 45 skills across Claude/Codex trees, invocation policies, helper assets, native role configs, the glossary convention and license references
+Static/offline checks only; confirm discovery in fresh Claude Code and Codex sessions.
+FAIL: test_deeply_nested_baseline_is_a_baseline_line (test_check_style_skills.Round2Test.test_deeply_nested_baseline_is_a_baseline_line)
+FAIL: test_i1_deep_nesting (test_verify_project.ProvenanceInputTest.test_i1_deep_nesting)
+Ran 346 tests in 13.847s
+FAILED (failures=2)
+PASS: 5 style skills match the baseline generated from d1c8857
+exit: verify-project 0; unittest 1 (failure lines as-at-B); check_style_skills 0
+git status --short: []
+RESULT: PASS
+exit=0
+```
