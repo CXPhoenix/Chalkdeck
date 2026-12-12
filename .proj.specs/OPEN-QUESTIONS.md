@@ -125,3 +125,32 @@ is open, what it blocks, and what would settle it.
   overstates what was checked until it is settled.
 - **Settles it:** the notices-grammar epic the owner scheduled after 0005 (Ruling L1): a revised
   grammar in a new spec and ADR-0008, with the fixes listed in the report's "後續事項" item 1.
+
+## OQ-9 — A record script that enforces one row per cycle
+
+- **Question:** Should a script refuse to record a second red under the same test state, so that
+  "one row per cycle" is enforced rather than only written down?
+- **Why open:** Batch-written tests recurred three times in epic 0005 although each was recorded
+  (`0005-license-reference-check/retrospective.md`, 「下次要改」 item 1). Epic 0006 writes the
+  rule, with one commit per cycle, into `docs/agents/workflow.md`; a script is code, outside that
+  documentation-only epic (`0006-docs-only-ticket-process/grill.md`, decision 1).
+- **Blocks:** nothing now; the rule relies on the agent and on stage 6.
+- **Settles it:** a template-work epic that adds the script with its tests, or a code epic, such as
+  the notices-grammar epic, that runs under the written rule without a recurrence in its committed
+  cycles.
+
+## OQ-10 — Project skills that predate the epic 0006 rules
+
+- **Question:** Should the project skills state the epic 0006 rules themselves?
+- **Why open:** Epic 0006 left the skills unchanged (`0006-docs-only-ticket-process/grill.md`,
+  Q11; `review/round-1.md`, R5 and R6). Only `docs/agents/workflow.md` and `AGENTS.md` say that a
+  documentation-only ticket skips `/implement` and `/tdd`, that verbatim regions skip the
+  `code-review` skill's full-diff review, and that explicit approval outranks the carry-forward
+  wording in the `implement` and `tdd` skills, `docs/agents/runtime.md` and
+  `docs/agents/codex.md`. The `tune-skills` keep list still names "the two test tables", and
+  `/to-tickets` does not show a ticket's kind.
+- **Blocks:** nothing now; an agent that loads a skill without reading the workflow doc may follow
+  the old rule.
+- **Settles it:** a template-work epic that edits `implement`, `tdd`, `to-tickets`, `code-review`
+  and the `tune-skills` keep list in both runtimes, records each local adaptation in
+  `docs/agents/skill-sources.json`, and aligns `docs/agents/runtime.md` and `docs/agents/codex.md`.

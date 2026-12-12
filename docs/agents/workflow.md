@@ -106,33 +106,144 @@ Ticket ids are allocated globally and sequentially (`T-0001`, `T-0002`, …) and
 branch names embed them. Files live under `.proj.tickets/NNNN-<epic-slug>/`. Layout and frontmatter:
 [issue-tracker.md](issue-tracker.md).
 
-**Gate:** the user approves the breakdown — granularity, blocking edges, and what each ticket
-delivers.
+**Gate:** the repository owner approves the breakdown — granularity, blocking edges, what each
+ticket delivers, and each ticket's kind: `docs_only`, and `verbatim` with its listed regions
+([issue-tracker.md](issue-tracker.md)). Each ticket's Comments record that approval with the
+owner's words.
 
 ## Stage 5 — Implement
 
-Branch first: `tickets/<ticket-id>/<ticket-slug>`.
+Branch first: `tickets/<ticket-id>/<ticket-slug>`, from `main`. **B** is the commit on `main` that
+the branch starts from; record its full SHA as the first Comment written on the branch. While the
+ticket is open, do not merge or rebase onto `main` unless the repository owner agrees; the Comment that
+re-records B quotes that agreement.
 
-Run `/implement`, which uses `/tdd`. Two tables bracket the loop:
+**Which kind of ticket.** A ticket is documentation-only (`docs_only: true`; term in
+`GLOSSARY.md`) when every change it makes, apart from its own ticket file and the epic's files under
+`.proj.specs/<epic>/review/` and `.proj.specs/<epic>/reports/`, is to prose for people and agents,
+even where a script checks that prose's form. Examples of such prose: the notices, licenses,
+`GLOSSARY.md`, `AGENTS.md`, `README.md`, ADRs, specs, tickets, `.proj.specs/OPEN-QUESTIONS.md`,
+`docs/` prose, and a skill's body text when the change alters none of the skill's instructions (a
+typo, a link, a path, a license or provenance note). A change to any of these makes it a code
+ticket:
 
-**Before the first test — the test plan table.** The user approves it before any test is written.
-This satisfies `/tdd`'s rule that no test is written at an unconfirmed seam.
+- code or tests;
+- build or deploy configuration;
+- the frontmatter of a skill or of an agent role file;
+- any YAML, JSON or TOML file;
+- the `@AGENTS.md` import line in `CLAUDE.md`;
+- the part of any file that a script reads as settings or data, such as
+  `deploy/public-decks.txt`, `docs/agents/skill-sources.json`, `scripts/style-skills-baseline.json`,
+  the `## Fixed components` section of a theme, the `{{PROJECT_NAME}}` token, or a reference file
+  whose checksum the provenance file records.
 
-| Seam | Test intent | Scope | Acceptance criterion | Boundary conditions |
-|---|---|---|---|---|
+A change to a skill's instructions is never documentation-only: a behaviour-changing skill edit
+waits for the harness in [OQ-1](../../.proj.specs/OPEN-QUESTIONS.md), and a behaviour-preserving
+rewrite is a code ticket under
+[ADR-0006](../adr/0006-characterization-tests-for-equivalence-rewrites.md). A change to a deck is
+deck content work, not a ticket.
 
-**Between the tables — the red → green loop, governed by `/tdd`.** One seam, one failing test, one
-minimal implementation, repeat. Writing every test up front is the horizontal-slicing anti-pattern:
-bulk tests verify imagined behaviour. Coverage is not a meaningful number here, because the code
-under test does not exist yet.
+A code ticket runs `/implement`, which uses `/tdd`. A documentation-only ticket runs neither: it
+follows its approved acceptance checklist, described below. If a documentation-only ticket turns
+out to need a change that would make it a code ticket, stop before making that change and ask the
+repository owner. If the owner agrees to it, the ticket loses `docs_only` and `verbatim`
+([issue-tracker.md](issue-tracker.md)), and a test plan table, approved as below, replaces the
+checklist before the change is made.
 
-**When the ticket closes — the coverage report table.** Now the numbers are real.
+**Approval is explicit.** The repository owner approves the test plan table, or the checklist,
+before the first test is written or any file other than the ticket file changes; writing the
+draft into the ticket file for review is allowed. Any later change to an approved row is approved
+before the affected test is written or the item runs again: a row added, edited or removed, a
+mutation added or replaced, or an Expected changed after its item ran, in which case the record
+keeps the old Expected. Recording a Result or a rerun is not a change to a row. Record each
+approval in the ticket's Comments with the date, the commit that holds the approved table, the
+question the owner answered, and the owner's words quoted; an agent that relays an approval quotes
+the owner, not itself. A standing instruction such as "do it to completion" is not approval. For
+test plan tables and checklists, this rule outranks wording elsewhere that carries approvals
+forward, in this repository's documents and skills; it does not change how stage 9 authorizes
+landing.
+
+**Before the first test — the test plan table.** One row is one test: one test method, or one
+`subTest` or sub-case, each with its own records. This satisfies `/tdd`'s rule that no test is
+written at an unconfirmed seam. Every row names, before the table is approved, the mutation that
+gives it a red if its test passes on the first run. A mutation changes the code under test or a
+fixture, never the test itself.
+
+| Seam | Test intent | Scope | Acceptance criterion | Boundary conditions | Mutation if the first run passes |
+|---|---|---|---|---|---|
+
+**Between the tables — the red → green loop, governed by `/tdd`.** One row per cycle, in this
+order: write the row's test, run it, record its red, write the minimal implementation, run it and
+record its green, then commit the cycle. Do not write the next row's test until the current
+row's cycle is committed. Before each run, `git add -N` every new file, so that `git diff HEAD`
+shows it. Writing every test up front is the horizontal-slicing anti-pattern: bulk tests verify
+imagined behaviour. Coverage is not a meaningful number here, because the code under test does not
+exist yet.
+
+A test may pass on its first run only when the behaviour it checks already exists at B or was made
+green by an earlier row's committed cycle; its red record names B or that row. It then takes its
+red from the row's mutation: apply the mutation, run the test, record the failure, restore the
+mutated file, then run the test again and record its green. If the mutation does not make the test
+fail, stop and ask the repository owner; a replacement mutation is a changed row. Any other
+first-run pass means the implementation came first: stop and ask the repository owner. A ticket
+that ADR-0006 governs follows that ADR's order instead of this cycle; its table still names every
+mutation for approval, and its records take the form below.
+
+**Each record** goes in the ticket's Comments. A red record holds:
+
+- the HEAD commit at the run;
+- the output of `git diff HEAD -- . ':!<ticket file>'` at the run, which shows this cycle's test,
+  any implementation written in this cycle and, when one is applied, the mutation;
+- the failing test's name and the assertion or error message it printed. An error because the
+  code under test does not exist yet counts as a red; an error in the test itself does not.
+
+A green record holds the HEAD commit, the same diff and the passing test's name. The diffs in the
+ticket are the evidence: never rely on a Git object or a local ref, such as a `git hash-object -w`
+blob, to hold it.
+
+**Before stage 6 — the coverage report table.** Now the numbers are real. A later change that adds
+or changes a row updates the table before the next review continues. Results from stages 7–9 are
+added to the ticket's Comments afterwards.
 
 | Seam | Tests | Measured coverage | Acceptance criterion | Uncovered, and why |
 |---|---|---|---|---|
 
-**Gate:** test plan table approved before the loop starts; coverage report table produced before
-stage 6.
+**A documentation-only ticket** replaces both tables with one acceptance checklist, approved as
+above:
+
+| # | Acceptance criterion | How it is checked | Expected | Result |
+|---|---|---|---|---|
+
+- Every acceptance criterion of the ticket has at least one item.
+- "How it is checked" is a command. A comparison of a landed region against the spec's text is a
+  script, whose source and full output go in the ticket.
+- Run items on a committed tree: `git status --short` lists nothing but the ticket file. Result
+  records the commit, the output and the outcome; "Result equals Expected" compares the outcome.
+- Run the items in order; there is no red. A failing item keeps its Result, and each rerun after a
+  fix is added to the same item's Result.
+- One item checks scope: `git diff <B>...HEAD --name-only` lists only the files the ticket's
+  Deliverable names, the ticket file, and the epic's review and report files.
+- Items that can only run at stage 8 are marked `(stage 8)` and filled then; a failing
+  `(stage 8)` item blocks stage 9.
+- The last item not marked `(stage 8)` runs `python3 scripts/verify-project.py`,
+  `python3 -m unittest discover -s scripts -p 'test_*.py'`,
+  `python3 scripts/check_style_skills.py`, and the tests of any skill whose files the ticket
+  changes, and expects each to exit 0.
+- Before the first change, run those checks at B and record the output. If one already fails at B,
+  stop and ask the repository owner, who chooses one of two outcomes: the failure is fixed in
+  another ticket first and B is re-recorded with that agreement; or the ticket proceeds with that
+  item's Expected quoting the exact failure lines at B, and any further failure line fails the
+  item.
+- After any later change to a file the ticket changes, other than the ticket file, rerun every item
+  not marked `(stage 8)`.
+
+The checklist is the ticket's coverage report once every item not marked `(stage 8)` has a latest
+outcome equal to its Expected, all from runs on one commit; a commit that changes only the ticket
+file counts as the same commit.
+
+**Gate:** the test plan table or the checklist is approved before the first test is written or any
+file other than the ticket file changes; the coverage report table, or the checklist meeting the
+condition above, exists before stage 6.
 
 ## Stage 6 — Review the change
 
@@ -140,6 +251,18 @@ Run `/code-review`. It reviews on two axes: does the code follow this repo's doc
 and does it match what the spec asked for. Direction and requirement are what matter here;
 Quality-only cleanup is a separate optional task; use a host-provided simplify
 command when available or review the proposed cleanup directly.
+
+**Verbatim regions.** A ticket with `docs_only: true` and `verbatim: true` lists the regions whose
+complete text its spec gives. For each listed region the ticket records a comparison script, its
+source and its full output. The script compares the landed text, at its place in the file, with
+the spec's text as it stands on `main` at the ticket's B, by the comparison the spec defines
+(character for character when it defines none). The stage-6 Spec axis reads the script and the spec text and
+confirms that the script compares the right regions at the right places. A region whose recorded
+comparison matches is not reviewed again for its wording; for those regions only, this replaces the
+full-diff review that the `code-review` skill and `runtime.md` would otherwise require. A region
+that does not match, a region changed after its comparison ran, and the rest of the change,
+including the ticket's Comments, the evidence behind each acceptance criterion and any change
+outside the ticket's scope, get the full review.
 
 ## Stage 7 — Security review
 
