@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Epic 0006 結案報告</title>
+<style>
+:root {
+  --bg: #eef4f5;
+  --surface: #ffffff;
+  --text: #1c2226;
+  --muted: #56646d;
+  --rule: #cfdadd;
+  --accent: #0e5c6b;
+  --accent-soft: #dcebee;
+  --ok: #2f6b3a;
+  --warn: #8a5a12;
+  --code-bg: #e6eef0;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12191b;
+    --surface: #1a2326;
+    --text: #e3e8eb;
+    --muted: #9aa7b0;
+    --rule: #2d3a3f;
+    --accent: #6cc3d1;
+    --accent-soft: #163136;
+    --ok: #8fcf98;
+    --warn: #e0b46a;
+    --code-bg: #223035;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif;
+  line-height: 1.7;
+  font-size: 16px;
+}
+main { max-width: 880px; margin: 0 auto; padding: 48px 20px 80px; }
+h1 { font-size: 1.9rem; line-height: 1.3; margin: 0 0 6px; letter-spacing: 0.01em; }
+.meta { color: var(--muted); font-size: 0.92rem; margin-bottom: 36px; }
+h2 { font-size: 1.25rem; margin: 48px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
+h3 { font-size: 1.05rem; margin: 28px 0 8px; }
+p, li { margin: 0 0 10px; }
+ul, ol { padding-left: 1.4em; }
+code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.88em; background: var(--code-bg); padding: 1px 5px; border-radius: 3px; }
+.answer { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 18px 22px; margin: 0 0 8px; }
+.answer p:last-child { margin-bottom: 0; }
+.answer strong { color: var(--accent); }
+.scroll { overflow-x: auto; margin: 12px 0 18px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; background: var(--surface); }
+th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--rule); }
+th { color: var(--muted); font-weight: 600; white-space: nowrap; }
+td.tier { white-space: nowrap; font-weight: 600; }
+.t-v { color: var(--ok); }
+.t-i { color: var(--warn); }
+.t-e { color: var(--accent); }
+.chain { counter-reset: step; list-style: none; padding-left: 0; }
+.chain li { counter-increment: step; position: relative; padding-left: 2.2em; }
+.chain li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 1.6em; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.decision { border: 1px solid var(--rule); background: var(--surface); padding: 16px 20px; }
+.note { color: var(--muted); font-size: 0.92rem; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Epic 0006 結案報告：純文件票的流程與更嚴格的 code-ticket 循環</h1>
+<div class="meta">2026-12-12 · 範圍：從 spec 合併（<code>71a9bab</code>）到 T-0009 合併（<code>e2a96b3</code>），加上 close-out 分支 <code>specs/0006-docs-only-ticket-process-closeout</code> 的文件</div>
+
+<div class="answer">
+<p><strong>Epic 0006 的交付已完成，但結案要等你回答兩項決定。</strong>唯一的票 T-0009 已合併進 <code>main</code>（#1）。合併後，<code>docs/agents/workflow.md</code>、<code>AGENTS.md</code>、<code>docs/agents/issue-tracker.md</code>、<code>GLOSSARY.md</code> 與 <code>OPEN-QUESTIONS.md</code> 的八段文字，和 spec 在 B 上的目標文字逐字元相同，區段以外也沒有變更（#2、#3）。這些規則在 GitHub 上正確渲染（#4）。安全審查確認 0 個問題（#5），chain 分析沒有越過安全邊界的 chain（#6）。</p>
+<p>要你決定的兩項：合併方式其實是 agent 代你選的（chain K1，#7）；另外，GitHub Pages 可以不經 Release 部署，這是既有問題，目前沒有任何紀錄追蹤（chain K11，#8、#9）。</p>
+</div>
+
+<h2>要回答的問題</h2>
+<p>epic 0006 要讓兩件事成為專案規則：沒有 unit seam 的純文件變更，改用一份 owner 明確核准的驗收檢查清單；code ticket 則改成「一列一個循環、mutation 欄必填、紅燈證據以 diff 記錄」。問題是：這些規則是否照 spec 落地、能不能在真實的票上運作，以及落地過程有沒有留下需要處理的風險。</p>
+
+<h2>交付了什麼</h2>
+<div class="scroll">
+<table>
+<thead><tr><th>AC</th><th>內容</th><th>證據</th><th>驗證面</th></tr></thead>
+<tbody>
+<tr><td>AC1–AC4</td><td>八段目標文字（T1、T2、T6、T8、T9、T13、T14、T15）逐字落地，區段外無變更</td><td>檢查清單第 1–4 項，<code>compare.py</code> 整檔相等比對，在 <code>3968e8a</code> 全部 PASS</td><td>已 commit 的 Git tree，CLI</td></tr>
+<tr><td>AC5</td><td>GitHub 上正確渲染</td><td>第 10 項：五個檔案都是 rendered Markdown；表格有表頭、YAML 是 code block、新連結都開得到；每段文字以 SHA-256 核對</td><td>GitHub 檔案頁面，built-in browser pane</td></tr>
+<tr><td>AC6</td><td>drift、B、範圍、唯一票、最終檢查</td><td>第 5–9 項在 <code>3968e8a</code> 全部符合 Expected；第 9 項依 Q8 第二種處理（見「代價」）</td><td>已 commit 的 Git tree，CLI</td></tr>
+<tr><td>AC7</td><td>拆票核准（Z1）</td><td>票檔記錄 owner 原話「核准，一張票」</td><td>票檔</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>證據鏈</h2>
+<ol class="chain">
+<li>B 是 PR #15 合併後的 <code>origin/main</code>（<code>71a9bab</code>），parent 實測它在 <code>main</code> 上；五個目標檔在 B 與 spec 撰寫時的 B0 是同一個 blob，沒有 drift。</li>
+<li><code>compare.py</code> 以 <code>git show</code> 從 B 讀 traceability、取出目標文字、套到 B 的檔案，再和 HEAD 整檔比較。整檔相等同時證明區段正確、區段外沒有變更。</li>
+<li>檢查清單在執行前經 owner 明確核准（「核准」）；第 9 列在 stage 6 後改動，也另外經 owner 核准（「核准第 1 個選項」）。parent 實測 stage 6 之後，除了這一列，其他列只有 Result 欄改變。</li>
+<li>stage 7 之後只改了票檔與安全報告（parent 實測 <code>git diff --name-only b2cbc9f bea9696</code>），所以審查涵蓋的內容就是落地的規則文字。</li>
+<li>PR #16 以 merge commit 合併進 <code>main</code>，T-0009 在 close-out 分支標為 <code>done</code>。</li>
+</ol>
+
+<h2>代價與留下的問題</h2>
+<ul>
+<li><strong>最終版的規則文字沒有獨立的措辭審查。</strong>revision 3 只自審（S4），逐字區段在 stage 6 又依新規則免審措辭；stage 7 讀過完整 diff，但只從安全角度（chain K7）。</li>
+<li><strong>X4 照字面沒有成立。</strong>X4 要求三項檢查 exit 0，實際 unittest 是 1：兩個在 Python 3.14 下、B 上就失敗的測試。owner 核准了 Q8 的第二種處理，但提問沒有提到 X4（chain K8）。這兩個測試也還沒有追蹤。</li>
+<li><strong>本機路徑進了公開歷史。</strong>四個中間 commit 與目前的票檔含家目錄或 scratchpad 路徑，違反 <code>runtime.md</code> 的規則；露出的只有帳號名稱與工具路徑，不是 credential（chain K1、K2）。</li>
+<li><strong>合併方式由 agent 代決。</strong>SEC-02 註明由 owner 決定，supervisor session 在你只說「Merge PR #16」時選了 merge commit（chain K1）。</li>
+<li><strong>Release 閘門可被繞過（既有）。</strong><code>deploy-pages.yml</code> 有 <code>workflow_dispatch</code>，而 <code>github-pages</code> environment 沒有 branch policy；這與 Charter 第 1 條「只在發佈 Release 時部署」不符。它依 Ruling R1 屬於還沒開的 epic 0007，目前沒有任何紀錄追蹤（chain K11）。</li>
+</ul>
+
+<h2>證據表</h2>
+<div class="scroll">
+<table>
+<thead><tr><th>#</th><th>主張</th><th>來源</th><th>等級</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>T-0009 以 PR #16 合併進 <code>main</code>，merge commit <code>e2a96b3</code></td><td><code>gh pr view 16</code>：MERGED 2026-12-12T06:38:18Z</td><td class="tier t-v">已驗證</td></tr>
+<tr><td>2</td><td>八段目標文字與 spec 在 B 上的文字逐字元相同</td><td>票檔「Final checklist run」第 1–4 項輸出，在 <code>3968e8a</code>；parent 未自行重跑 <code>compare.py</code></td><td class="tier t-i">推論</td></tr>
+<tr><td>3</td><td>區段以外沒有變更</td><td>同上，由整檔相等推得；另見 <code>git diff --stat 71a9bab e2a96b3</code> 只列出 spec 指定的檔案與票檔、安全報告</td><td class="tier t-i">推論</td></tr>
+<tr><td>4</td><td>五個檔案在 GitHub 正確渲染</td><td>票檔「Stage 8 end-to-end」，由 T-0009 session 在 <code>8aa56ca</code> 以瀏覽器檢查；parent 未重看</td><td class="tier t-i">推論</td></tr>
+<tr><td>5</td><td>安全審查確認 0 個問題</td><td><code>review/security-T-0009.md</code>：15 個候選、確認 0 個</td><td class="tier t-v">已驗證</td></tr>
+<tr><td>6</td><td>沒有越過安全邊界的 chain</td><td><code>review/chain-analysis.md</code>：兩份獨立分析合併為 K1–K11；未經 challenger 逐環節查證</td><td class="tier t-i">推論</td></tr>
+<tr><td>7</td><td>合併方式由 agent 選擇，SEC-02 原本交給 owner</td><td><code>security-T-0009.md</code> 的 SEC-02；票檔「Landed」Comment</td><td class="tier t-v">已驗證</td></tr>
+<tr><td>8</td><td><code>deploy-pages.yml</code> 有 <code>workflow_dispatch</code> trigger</td><td><code>.github/workflows/deploy-pages.yml:8</code></td><td class="tier t-v">已驗證</td></tr>
+<tr><td>9</td><td><code>github-pages</code> environment 沒有 deployment branch policy 或保護規則</td><td><code>gh api repos/CXPhoenix/Chalkdeck/environments/github-pages</code>：<code>deployment_branch_policy: null</code>、protection rules 為空</td><td class="tier t-v">已驗證</td></tr>
+<tr><td>10</td><td>stage 6 之後檢查清單只有第 9 列與 Result 欄改變</td><td>parent 比較 <code>427315d</code> 與 <code>bea9696</code> 的第 1–10 列</td><td class="tier t-v">已驗證</td></tr>
+<tr><td>11</td><td>stage 7 之後只改了票檔與安全報告</td><td><code>git diff --name-only b2cbc9f bea9696</code></td><td class="tier t-v">已驗證</td></tr>
+<tr><td>12</td><td>B（<code>71a9bab</code>）在 <code>main</code> 上</td><td><code>git merge-base --is-ancestor 71a9bab origin/main</code></td><td class="tier t-v">已驗證</td></tr>
+<tr><td>13</td><td>X4 要求三項 exit 0，實際 unittest 為 1</td><td><code>traceability.md:405</code>；票檔最終檢查第 9 項輸出</td><td class="tier t-v">已驗證</td></tr>
+<tr><td>14</td><td>專案規則禁止把 home path 複製進專案</td><td><code>docs/agents/runtime.md:135-136</code></td><td class="tier t-v">已驗證</td></tr>
+<tr><td>15</td><td>commit message 與 PR 內文沒有本機路徑</td><td><code>git log --format=%B 71a9bab..e2a96b3</code>、<code>gh pr view 16 --json body</code> 搜尋結果為空</td><td class="tier t-v">已驗證</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">這份報告不主張：新規則在之後的 code ticket 上一定可行（目前只在一張純文件票上跑過）；整個專案是安全的；GitHub Pages 已經被不經 Release 部署過（只確認機制存在）。</p>
+
+<h2>需要你決定</h2>
+<div class="decision">
+<p>完整的六項決定列在 <code>retrospective.md</code>。阻擋結案的是這一項：<strong>對 <code>workflow_dispatch</code> 不經 Release 就能部署（K11），要現在開 epic 0007、先記成 OQ，還是先在 GitHub 設定只允許 <code>main</code> 的 deployment branch policy？</strong></p>
+</div>
+
+</main>
+</body>
+</html>
