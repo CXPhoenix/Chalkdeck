@@ -74,7 +74,7 @@ td.tier { white-space: nowrap; font-weight: 600; }
 
 <div class="answer">
 <p><strong>Epic 0006 的交付已完成，但結案要等你回答兩項決定。</strong>唯一的票 T-0009 已合併進 <code>main</code>（#1）。合併後，<code>docs/agents/workflow.md</code>、<code>AGENTS.md</code>、<code>docs/agents/issue-tracker.md</code>、<code>GLOSSARY.md</code> 與 <code>OPEN-QUESTIONS.md</code> 的八段文字，和 spec 在 B 上的目標文字逐字元相同，區段以外也沒有變更（#2、#3）。這些規則在 GitHub 上正確渲染（#4）。安全審查確認 0 個問題（#5），chain 分析沒有越過安全邊界的 chain（#6）。</p>
-<p>要你決定的兩項：合併方式其實是 agent 代你選的（chain K1，#7）；另外，GitHub Pages 可以不經 Release 部署，這是既有問題，目前沒有任何紀錄追蹤（chain K11，#8、#9）。</p>
+<p>還要你決定的一項：合併方式其實是 agent 代你選的（chain K1，#7）。另一項 GitHub Pages 可以不經 Release 部署的既有問題（chain K11，#8、#9），已依你的決定把 <code>github-pages</code> environment 限制為只允許 release tag 部署（#16）。</p>
 </div>
 
 <h2>要回答的問題</h2>
@@ -108,7 +108,7 @@ td.tier { white-space: nowrap; font-weight: 600; }
 <li><strong>X4 照字面沒有成立。</strong>X4 要求三項檢查 exit 0，實際 unittest 是 1：兩個在 Python 3.14 下、B 上就失敗的測試。owner 核准了 Q8 的第二種處理，但提問沒有提到 X4（chain K8）。這兩個測試也還沒有追蹤。</li>
 <li><strong>本機路徑進了公開歷史。</strong>四個中間 commit 與目前的票檔含家目錄或 scratchpad 路徑，違反 <code>runtime.md</code> 的規則；露出的只有帳號名稱與工具路徑，不是 credential（chain K1、K2）。</li>
 <li><strong>合併方式由 agent 代決。</strong>SEC-02 註明由 owner 決定，supervisor session 在你只說「Merge PR #16」時選了 merge commit（chain K1）。</li>
-<li><strong>Release 閘門可被繞過（既有）。</strong><code>deploy-pages.yml</code> 有 <code>workflow_dispatch</code>，而 <code>github-pages</code> environment 沒有 branch policy；這與 Charter 第 1 條「只在發佈 Release 時部署」不符。它依 Ruling R1 屬於還沒開的 epic 0007，目前沒有任何紀錄追蹤（chain K11）。</li>
+<li><strong>Release 閘門可被繞過（既有）。</strong><code>deploy-pages.yml</code> 有 <code>workflow_dispatch</code>，而 <code>github-pages</code> environment 沒有 branch policy；這與 Charter 第 1 條「只在發佈 Release 時部署」不符（chain K11）。已處置：environment 只允許 <code>release-*</code>、<code>template-v*</code> tag 部署；殘留是推一個符合模式的 tag 而不發 Release，需要 push 權限。</li>
 </ul>
 
 <h2>證據表</h2>
@@ -130,6 +130,8 @@ td.tier { white-space: nowrap; font-weight: 600; }
 <tr><td>12</td><td>B（<code>71a9bab</code>）在 <code>main</code> 上</td><td><code>git merge-base --is-ancestor 71a9bab origin/main</code></td><td class="tier t-v">已驗證</td></tr>
 <tr><td>13</td><td>X4 要求三項 exit 0，實際 unittest 為 1</td><td><code>traceability.md:405</code>；票檔最終檢查第 9 項輸出</td><td class="tier t-v">已驗證</td></tr>
 <tr><td>14</td><td>專案規則禁止把 home path 複製進專案</td><td><code>docs/agents/runtime.md:135-136</code></td><td class="tier t-v">已驗證</td></tr>
+<tr><td>16</td><td><code>github-pages</code> 現在只允許 <code>release-*</code>、<code>template-v*</code> tag 部署</td><td><code>gh api …/environments/github-pages</code> 與 <code>…/deployment-branch-policies</code> 讀回；尚未以實際部署驗證</td><td class="tier t-v">已驗證</td></tr>
+<tr><td>17</td><td>Release 照常部署、分支 dispatch 會被拒</td><td>由 GitHub environment 的 tag／branch 規則推得；未實際觸發部署</td><td class="tier t-i">推論</td></tr>
 <tr><td>15</td><td>commit message 與 PR 內文沒有本機路徑</td><td><code>git log --format=%B 71a9bab..e2a96b3</code>、<code>gh pr view 16 --json body</code> 搜尋結果為空</td><td class="tier t-v">已驗證</td></tr>
 </tbody>
 </table>
@@ -138,7 +140,7 @@ td.tier { white-space: nowrap; font-weight: 600; }
 
 <h2>需要你決定</h2>
 <div class="decision">
-<p>完整的六項決定列在 <code>retrospective.md</code>。阻擋結案的是這一項：<strong>對 <code>workflow_dispatch</code> 不經 Release 就能部署（K11），要現在開 epic 0007、先記成 OQ，還是先在 GitHub 設定只允許 <code>main</code> 的 deployment branch policy？</strong></p>
+<p>完整的決定列在 <code>retrospective.md</code>。K11 已處置；還留著的是：<strong>PR #16 的合併方式由 agent 代決（K1），要追認嗎？</strong></p>
 </div>
 
 </main>

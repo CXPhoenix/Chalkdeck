@@ -9,7 +9,7 @@
 - **K1（已發生，流程層）**：SEC-02 註明合併方式由 owner 在 stage 9 決定；owner 只說「Merge PR #16」，是 supervisor session 選了 merge commit。四個含家目錄路徑的中間 commit 因此永久留在公開歷史。
 - **K11（既有，Charter rule 1）**：`deploy-pages.yml` 的 `workflow_dispatch` 可以不經 Release 部署，而 `github-pages` environment 沒有任何 deployment branch policy 或保護規則（parent 以 `gh api` 實測），所以任何分支都能用 `--ref` 部署它自己的 allowlist。這不是 epic 0006 造成的：epic 0006 第 1 輪的 4-22 已提出，並依 Ruling R1 移到 epic 0007；但 epic 0007 還沒開，`OPEN-QUESTIONS.md` 也沒有追蹤它。
 
-`review.md` 規定越過信任邊界的 chain 要在 epic 結案前開票；K1、K11 是否算數、要開什麼，列在 `retrospective.md` 的「交給 owner 的決定」。其餘九組都停在 owner 合併 PR 這道人工關卡前，或只在未驗證的前提下成立。
+`review.md` 規定越過信任邊界的 chain 要在 epic 結案前開票。K11 已由 owner 決定處理（見「K11 的處置」）；K1 是否追認，列在 `retrospective.md` 的「交給 owner 的決定」。其餘九組都停在 owner 合併 PR 這道人工關卡前，或只在未驗證的前提下成立。
 
 ## 輸入
 
@@ -85,7 +85,16 @@ epic 0005 另派兩位 `harness-challenger` 逐環節查證。這次沒有：兩
 | K5、K6、K9 | SEC-06、SEC-07、SEC-10、SEC-15；round-2 4-19、4-33 | 無新的 |
 | K7 | round-2 4-34（intended） | 無新的 |
 | K8 | 無 | 3.14 兩個測試的追蹤；X4 與 Q8 的關係 |
-| K11 | epic 0006 round-1 4-22 → Ruling R1 → epic 0007（未開） | 交 owner：epic 0007 的時程，或先記成 OQ |
+| K11 | 已處置：environment 只允許 release tag 部署（見下節） | 手動推一個 `release-*` tag 而不發 Release，再對它 dispatch，仍可部署；需要 push 權限 |
+
+## K11 的處置（2026-12-12）
+
+owner 選擇設定 deployment policy。parent 先指出：Release 觸發的部署跑在 tag 上，只允許 `main` 會擋掉所有 Release 部署；owner 改選「只允許 release tag 的命名模式」。parent 以 `gh api` 設定並讀回：
+
+- `deployment_branch_policy`：`{"custom_branch_policies":true,"protected_branches":false}`
+- 允許清單：`tag release-*`、`tag template-v*`（現有 release 的 tag 都符合這兩個模式），沒有任何分支
+
+效果：Release 照常部署；對 `main` 或任何分支跑 `workflow_dispatch` 都會被 environment 拒絕；只有對既有 release tag 的 dispatch 能部署。這是 GitHub 設定，不在 repo 裡，也還沒以一次真正的部署驗證過。殘留：推一個符合模式的 tag 而不發 Release 仍可部署，這需要 repo 的 push 權限。
 
 ## 不在範圍
 
