@@ -778,3 +778,19 @@ git status --short: []
 RESULT: PASS
 exit=0
 ```
+
+### 2026-12-12 — Stage 7 security review
+
+The project `security-review` skill ran on `git diff 71a9bab...b2cbc9f`: one `harness-reviewer`
+proposed 15 candidates and an independent `harness-reviewer` filtered them. No candidate is a
+confirmed security defect; none crosses a trust boundary. Report:
+[`review/security-T-0009.md`](../../.proj.specs/0006-docs-only-ticket-process/review/security-T-0009.md).
+
+Items left for the repository owner (process or correctness, not security):
+
+- SEC-01, SEC-02: the home-directory path stays once, inside the verbatim quote of the approved
+  row-9 question, and in the history of `bd8db60`, `4cf4d81`, `ace158b` and `315d61d`; `main`
+  already holds the same path. The merge method is the owner's choice at stage 9.
+- SEC-08: Python 3.14 compatibility of the two deep-nesting tests needs a ticket or open question
+  of its own.
+- SEC-04, SEC-05, SEC-07, SEC-09, SEC-10, SEC-15: rule hardening for a later epic.
