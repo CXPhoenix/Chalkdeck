@@ -192,3 +192,21 @@ the question "要照這份 test plan table 核准 T-0010 嗎？". The owner answ
 
 Only the heading of the table's Comment changed after approval (the word "draft" removed); no row
 changed.
+
+### 2026-12-13 — Row change: console error excludes the next-themes message
+
+Row 21 (M36), first run at HEAD `0792117`: the home page listed the three decks
+(`/s/ctf-competition-practice`, `/s/fhsh-isiphs-demo`, `/s/getting-started`), with 0 error elements,
+0 page errors and 0 failed requests, but one console error, `Encountered a script tag while
+rendering React component. …`, so the row failed under the console-error rule and the ticket
+stopped.
+
+Question put to the repository owner: "要採用 A，把這一則 next-themes 的 console error
+加進排除項目，然後重跑第 21 列並繼續嗎？", with options A (exclude that one message), B (judge it a
+failure and stop) and C (compare 2.2.0's source first). The owner answered: "採用 A".
+
+The ruling, its evidence and the amended console-error definition are in `traceability.md`,
+"Ruling during T-0010 (2026-12-13)". It changes how rows 21–28 judge a console error: a console
+message of level `error` whose text starts with `Encountered a script tag while rendering React
+component` is excluded; every other console error still counts. Row 21 runs again from a fresh
+navigation. No row's check or other Expected changes.

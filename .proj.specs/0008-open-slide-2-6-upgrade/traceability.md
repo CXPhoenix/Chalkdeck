@@ -186,6 +186,25 @@ ticket table below to the owner, who answered "核准".
   and the `scripts/` tests last (M8) and has a scope item (M34). E2 changes T4, so M33 compares the
   ADR with T4 as amended. No other row, AC or target text changes.
 
+## Ruling during T-0010 (2026-12-13): the next-themes console message
+
+T-0010's row 21 (M36) found one console message of level `error` on the dev home page:
+`Encountered a script tag while rendering React component. Scripts inside React components are never
+executed when rendering on the client. …`. Its source: upstream `app/main.tsx:1`, `:10` wraps the
+dev UI in `next-themes`'s `ThemeProvider`, and `next-themes@0.4.6` renders its theme script with
+React's `createElement("script", { dangerouslySetInnerHTML … })`, which React 19 reports in
+development builds. It appears on every dev UI page and does not depend on either switch or on any
+deck. B0's lockfile has the same `next-themes@0.4.6` with React 19.3.0, so 2.2.0 likely logged it
+too; that was not observed.
+
+The parent put three options to the repository owner: A, exclude that one message from the console
+error rule; B, judge it a failure and stop T-0010; C, first compare 2.2.0's source. The owner
+answered "採用 A".
+
+**Console error, amended.** The definition above stands, with one more exclusion: a console message
+of level `error` whose text starts with `Encountered a script tag while rendering React component`.
+Any other console error still counts. No other definition, row, AC or target text changes.
+
 ## Target texts
 
 Every file below uses LF line endings and ends with one newline.
