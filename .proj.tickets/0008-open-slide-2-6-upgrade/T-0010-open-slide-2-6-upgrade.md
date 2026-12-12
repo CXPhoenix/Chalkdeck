@@ -2,7 +2,7 @@
 id: T-0010
 title: Upgrade open-slide to 2.6.0 with the agent panel and in-app update switched off
 epic: 0008-open-slide-2-6-upgrade
-status: processing
+status: review
 blocked_by: []
 ---
 
@@ -210,3 +210,806 @@ The ruling, its evidence and the amended console-error definition are in `tracea
 message of level `error` whose text starts with `Encountered a script tag while rendering React
 component` is excluded; every other console error still counts. Row 21 runs again from a fresh
 navigation. No row's check or other Expected changes.
+
+### 2026-12-13 — Work done (W1, W2)
+
+- W1 `478dd65`: `pnpm add @open-slide/core@2.6.0` on Node 22.22.3 / pnpm 11.14.0 wrote `^2.6.0`
+  itself; exit 0, no "Ignored build scripts" warning. `scripts.dev` set per T2; `open-slide.config.ts`
+  written from T1's fenced block in `traceability.md`. One commit with the three files.
+- W2 `0792117`: `pnpm sync:skills` reported `create-theme (updated)` and the other four unchanged.
+  The update is upstream's: the theme demo's "2–3 pages" limit becomes one page per layout,
+  matching 2.6.0's Themes gallery. `.claude/skills/` symlinks untouched.
+- No dev server was running before W1 (`pgrep -fl open-slide` printed nothing).
+
+### 2026-12-13 — Measured results (replaces the coverage report table, R3)
+
+All rows ran on HEAD `0792117` (rows 1–20) or `4fd2130` (rows 21–36; `4fd2130` changes only this
+ticket and `traceability.md` after `0792117`). Toolchain: Node 22.22.3, pnpm 11.14.0, agent-browser
+0.29.1 (Chromium 150, headless), 1440×900, fresh profile per origin, English set through the
+language switcher on each origin first. Scratch copies lived outside the repository; every command
+in them ran as one invocation starting `cd <tmp> &&`, with the `git rev-parse --show-toplevel` guard
+before the control runs and the filter script.
+
+| # | Matrix | Measured | Result |
+|---|---|---|---|
+| 1 | M1 | `^2.6.0` | pass |
+| 2 | M13 | `OPEN_SLIDE_MANAGED_CORE=1 open-slide dev` | pass |
+| 3 | M2 | JSON equal after dropping the two keys: True; raw equal after substituting the two values: True | pass |
+| 4 | M3 | core 2.2.0 → 2.6.0; react, react-dom, @types/react, @types/react-dom 19.3.0 at B0 and HEAD | pass |
+| 5 | M3b | exit 0, no output | pass |
+| 6 | M35 | first commit touching `package.json` is `478dd65`: `open-slide.config.ts`, `package.json`, `pnpm-lock.yaml` | pass |
+| 7 | M9 | byte-identical to T1; LF; one final newline | pass |
+| 8 | M6 | five symlinks to `../../.agents/skills/<n>` | pass |
+| 9 | M7 | `MIT License`; copyright line found once; notices diff exit 0 | pass |
+| 10 | M10 | `200`, `{"enabled":false,"packageManager":"","providers":[]}` | pass |
+| 11 | M18 | dev server with `OSD_BASE=/x/` exported: `GET /` → `200` (`/x/` also answered 200, not judged) | pass |
+| 12 | M4 | switch copy: Node v22.22.3, pnpm 11.14.0, `pnpm install --frozen-lockfile` exit 0, no ignored-builds warning (0 matches) | pass |
+| 13 | M5 | `0 added, 0 updated, 5 unchanged` | pass |
+| 14 | M11 | both `404`, `{"error":"agent panel disabled"}` | pass |
+| 15 | M15 (1) | control run: `{"current":"2.6.0","latest":"2.6.0","outdated":false}` — valid | pass |
+| 16 | M14 | `200`, `{"current":"2.6.0","latest":null,"outdated":false}` | pass |
+| 17 | M16 | `409`, `{"error":"open-slide is updated by the app that runs it."}`; `git status --porcelain` empty | pass |
+| 18 | M15 (2) | control run: `latest":"2.6.0"` — valid; switch copy removed | pass |
+| 19 | M19 | base copy: `/x/` build → 4 root-relative attributes, all `/x/…`; unset → 4, none `/x/`; copy removed | pass |
+| 20 | M20 | `pnpm build` exit 0 (Vite's >500 kB chunk notice only) | pass |
+| — | switch gate | rows 10, 14–18 passed before row 21 | met |
+| 21 | M36 | first run failed on the next-themes console message (Comment above); rerun under the amended rule: decks `/s/ctf-competition-practice`, `/s/fhsh-isiphs-demo`, `/s/getting-started`; 0 error elements, 0 console errors (1 excluded), 0 failed requests | pass |
+| 22 | M21 | pages 1→N in order, 0 error elements on every page, no console error: ctf-competition-practice **110**, fhsh-isiphs-demo **8**, getting-started **13** | pass |
+| 23 | M22 | gallery lists the theme with 6 palette swatches outside its preview; viewer pages 01/03→03/03, 0 error elements; no console error | pass |
+| 24 | M23 | Present entered fullscreen; 142 right-arrow presses to `110 / 110 … Last slide`, `data-osd-step="pending"` count 0; Escape left fullscreen; no console error | pass |
+| 25 | M30 | stored frame counts 110 / 8 / 13, equal to row 22; no console error | pass |
+| 26 | M12 | panel text holds `The agent panel is disabled in open-slide.config.ts.`; buttons inside: only `Close agent panel`; 0 text inputs; no provider names; closed afterwards (button 0×0, toolbar `aria-pressed=false`) | pass |
+| 27 | M24 | scaffold copy: `pnpm new:deck m24-check` created the deck; page 1/5 renders (`M24 Check`); no console error | pass |
+| 28 | M32 | `const broken = ;` → one `[data-osd-slide-error]` ("This slide doesn't compile…"); restored byte-identical, reloaded: page 1/5 renders, no console error; copy removed | pass |
+| 29 | M27 | public copy: filter kept 1 (`kept=1`), excluded the two private decks; `ls` → `slides/ctf-competition-practice/`; public title in `dist/assets/ctf-competition-practice-*.js`; each private title: no file (exit 1) | pass |
+| 30 | M25 | `/`, `/s/ctf-competition-practice` and its embed render with no console error; embed `01 / 110` → `02 / 110` on right arrow | pass |
+| 31 | M26 | both private embeds after 10 s: `Slide not found: <id>`; neither private title | pass |
+| 32 | M31 | `/themes` and `/themes/fhsh-isiphs-universal` render, no console error, no private title; the theme page shows `slides/fhsh-isiphs-demo/index.tsx` (accepted, S3); copy removed | pass |
+| 33 | M29 | `git diff <B0> HEAD -- slides/` and `git status --porcelain -- slides/` print nothing | pass |
+| 34 | M37 | `git worktree list` shows none of the four scratch copies | pass |
+| 35 | M34 | 13 paths, all allowed | pass |
+| 36 | M8 | `verify-project.py` PASS, exit 0; `scripts/` unit tests: 346 run, OK | pass |
+
+**Not measured.** Typechecking: the repository has `tsconfig.json` but no TypeScript compiler or
+typecheck script, and none was added; `agent?: OpenSlideAgentConfig` with `enabled?: boolean` was
+confirmed by reading 2.6.0's `dist/config-*.d.ts`. The real print dialog and PDF file (out of scope).
+
+**Harness notes (no row changed).** Row 25's first attempt tried to click the command-menu button and
+option by name; on deck pages the button is not exposed and the option was covered by the dialog
+overlay, so `window.print` was never reached (stored count `null`, a harness failure, not a result).
+The recorded run opens the command menu with ⌘K, types `Export as PDF`, and presses Enter. Row 22's
+saved output omits the per-page lines that read `error-elements=0`; the summary line per deck states
+the count of pages with error elements (none).
+
+### 2026-12-13 — Evidence
+
+Scripts and the first commands' outputs are kept below; local paths are replaced by `<tmp>` and
+`~`. HTTP outputs are full `curl -sS -i` responses as quoted in the table; they are reproduced in
+full here.
+
+**Script** (`rows1_9.py`)
+
+````python
+# Rows 1-9 of T-0010's test plan. Run from the working checkout root with Node 22 on PATH.
+import json, re, subprocess
+
+B0 = "a43482af0b264121b645748d6fb948f7b171605a"
+
+
+def sh(*a, check=True):
+    r = subprocess.run(a, capture_output=True, text=True)
+    if check and r.returncode:
+        raise SystemExit(f"{a} -> {r.returncode}\n{r.stderr}")
+    return r
+
+
+def show(rev, path):
+    return sh("git", "show", f"{rev}:{path}").stdout
+
+
+print("row 1 (M1):", sh("node", "-p", "require('./package.json').dependencies['@open-slide/core']").stdout.strip())
+print("row 2 (M13):", sh("node", "-p", "require('./package.json').scripts.dev").stdout.strip())
+
+old_raw, new_raw = show(B0, "package.json"), show("HEAD", "package.json")
+old, new = json.loads(old_raw), json.loads(new_raw)
+for d in (old, new):
+    d["scripts"].pop("dev"); d["dependencies"].pop("@open-slide/core")
+subst = old_raw.replace('"dev": "open-slide dev"', '"dev": "OPEN_SLIDE_MANAGED_CORE=1 open-slide dev"', 1) \
+               .replace('"@open-slide/core": "^2.2.0"', '"@open-slide/core": "^2.6.0"', 1)
+print("row 3 (M2): json-equal-after-drop =", old == new, "; raw-equal-after-substitution =", subst == new_raw)
+
+
+def importers(text):
+    block = text.split("\nimporters:\n", 1)[1].split("\n\npackages:", 1)[0]
+    block = block.split("\n  .:\n", 1)[1]
+    out = {}
+    for m in re.finditer(r"\n      '?([@\w/.-]+)'?:\n        specifier: (\S+)\n        version: (\S+)", "\n" + block):
+        out[m.group(1)] = m.group(3).split("(", 1)[0]
+    return out
+
+
+names = ["@open-slide/core", "react", "react-dom", "@types/react", "@types/react-dom"]
+a, b = importers(show(B0, "pnpm-lock.yaml")), importers(show("HEAD", "pnpm-lock.yaml"))
+for n in names:
+    print(f"row 4 (M3): {n}: B0={a.get(n)} HEAD={b.get(n)}")
+
+r = sh("git", "diff", "--exit-code", B0, "HEAD", "--", "pnpm-workspace.yaml", check=False)
+print("row 5 (M3b): exit", r.returncode, "output", repr(r.stdout))
+
+first = sh("git", "log", "--reverse", "--format=%H", f"{B0}..HEAD", "--", "package.json").stdout.split()[0]
+print("row 6 (M35):", sh("git", "show", "--stat", "--format=%H %s", first).stdout.strip())
+
+tr = open(".proj.specs/0008-open-slide-2-6-upgrade/traceability.md", encoding="utf-8").read()
+t1 = tr.split("### T1 — `open-slide.config.ts`", 1)[1].split("```ts\n", 1)[1].split("\n```\n", 1)[0] + "\n"
+cfg = open("open-slide.config.ts", "rb").read()
+print("row 7 (M9): identical =", cfg == t1.encode("utf-8"), "; CRLF =", b"\r" in cfg, "; ends with one LF =", cfg.endswith(b"\n") and not cfg.endswith(b"\n\n"))
+
+for n in ["apply-comments", "create-slide", "create-theme", "current-slide", "slide-authoring"]:
+    r = sh("sh", "-c", f"test -L .claude/skills/{n} && readlink .claude/skills/{n}", check=False)
+    print(f"row 8 (M6): {n}: exit {r.returncode} -> {r.stdout.strip()}")
+
+lic = open("node_modules/@open-slide/core/LICENSE", encoding="utf-8").read()
+print("row 9 (M7): line1 =", repr(lic.splitlines()[0]), "; copyright matches =", lic.count("Copyright (c) 2026 Yiwei Ho"))
+r = sh("git", "diff", "--exit-code", B0, "HEAD", "--", "THIRD_PARTY_NOTICES.md", check=False)
+print("row 9 (M7): notices diff exit", r.returncode, "output", repr(r.stdout))
+````
+
+**Script** (`row19.py`)
+
+````python
+# Row 19 (M19): root-relative src/href attributes of dist/index.html. Arg: expected prefix mode "x" or "unset".
+import re, sys
+html = open("dist/index.html", encoding="utf-8").read()
+vals = re.findall(r'\b(?:src|href)\s*=\s*"([^"]*)"', html) + re.findall(r"\b(?:src|href)\s*=\s*'([^']*)'", html)
+rooted = [v for v in vals if v.startswith("/")]
+print("root-relative attributes:", rooted)
+if sys.argv[1] == "x":
+    ok = bool(rooted) and all(v.startswith("/x/") for v in rooted)
+else:
+    ok = bool(rooted) and not any(v.startswith("/x/") for v in rooted)
+print("PASS" if ok else "FAIL")
+````
+
+**Script** (`ab.py`)
+
+````python
+# Browser-harness helper for T-0010 (agent-browser 0.29.1, Chromium).
+# Usage: python3 ab.py reset            -> clear console, page errors, network log
+#        python3 ab.py judge [label]    -> print the "renders" / console-error verdict since the last reset
+# Console error (traceability): console messages of type error, uncaught page exceptions, and requests
+# that failed or answered >= 400, except requests to exactly /__agent/sessions answering 404, and (ruling A)
+# console errors whose text starts with the next-themes script message.
+import json, os, subprocess, sys
+from urllib.parse import urlsplit
+
+AB = os.environ["AB"]
+
+
+def ab(*a):
+    r = subprocess.run([AB, *a], capture_output=True, text=True)
+    return r.stdout
+
+
+def j(*a):
+    out = ab(*a, "--json")
+    return json.loads(out)["data"]
+
+
+cmd = sys.argv[1]
+if cmd == "reset":
+    ab("console", "--clear"); ab("errors", "--clear"); ab("network", "requests", "--clear")
+    print("reset")
+    sys.exit(0)
+
+label = sys.argv[2] if len(sys.argv) > 2 else ""
+NT = "Encountered a script tag while rendering React component"  # ruling A, 2026-12-13
+allmsgs = [m for m in j("console")["messages"] if m.get("type") == "error"]
+msgs = [m for m in allmsgs if not m.get("text", "").startswith(NT)]
+nt_excluded = len(allmsgs) - len(msgs)
+errs = j("errors")["errors"]
+bad, excluded = [], 0
+for q in j("network", "requests")["requests"]:
+    st = q.get("status")
+    path = urlsplit(q["url"]).path
+    if st is not None and st < 400:
+        continue
+    if st == 404 and path == "/__agent/sessions":
+        excluded += 1
+        continue
+    bad.append((q["method"], q["url"], st))
+alerts = ab("eval", "document.querySelectorAll('[data-osd-slide-error], [role=\"alert\"]').length").strip()
+print(f"[{label}] url={ab('get', 'url').strip()} error-elements={alerts} console-errors={len(msgs)} "
+      f"page-errors={len(errs)} failed-requests={len(bad)} excluded-agent-sessions-404={excluded} excluded-next-themes={nt_excluded}")
+for m in msgs: print("  console:", m.get("text", "")[:300])
+for e in errs: print("  pageerror:", json.dumps(e)[:300])
+for b in bad: print("  request:", b)
+ok = alerts == "0" and not msgs and not errs and not bad
+print(f"[{label}] {'RENDERS/NO-CONSOLE-ERROR' if ok else 'FAIL'}")
+````
+
+**Script** (`walk.py`)
+
+````python
+# Walk a deck (traceability "Walk a deck"): editor view, page 1, ArrowRight until the last page.
+# Usage: python3 walk.py <deck-id>. Prints each page shown, the error-element count on it, and the verdict.
+import os, re, subprocess, sys, time
+
+AB = os.environ["AB"]
+SP = os.path.dirname(os.path.abspath(__file__))
+
+
+def ab(*a):
+    return subprocess.run([AB, *a], capture_output=True, text=True).stdout.strip()
+
+
+def page():
+    t = ab("eval", "(()=>{const b=[...document.querySelectorAll('button')].map(x=>x.innerText.trim()).find(s=>/^Notes\\s+page \\d+\\/\\d+$/.test(s));return b||'none'})()")
+    m = re.search(r"(\d+)/(\d+)", t)
+    return (int(m.group(1)), int(m.group(2))) if m else (None, None)
+
+
+def errs():
+    return ab("eval", "document.querySelectorAll('[data-osd-slide-error], [role=\"alert\"]').length")
+
+
+deck = sys.argv[1]
+subprocess.run(["python3", "-I", f"{SP}/ab.py", "reset"], capture_output=True)
+ab("open", f"http://localhost:5173/s/{deck}")
+ab("wait", "--load", "networkidle")
+time.sleep(1.5)
+ab("eval", "document.activeElement && document.activeElement.blur(), 1")
+seen, bad = [], []
+cur, total = page()
+print(f"{deck}: start page {cur}/{total}")
+for _ in range(400):
+    e = errs()
+    seen.append(cur)
+    print(f"  page {cur}/{total} error-elements={e}")
+    if e != "0":
+        bad.append(cur)
+    if cur == total:
+        break
+    ab("press", "ArrowRight")
+    time.sleep(0.6)
+    nxt, total = page()
+    if nxt == cur:
+        print("  did not advance; stopping")
+        break
+    cur = nxt
+print(f"{deck}: pages displayed={len(seen)} distinct={len(set(seen))} sequential={seen == list(range(1, len(seen) + 1))} pages-with-error-elements={bad}")
+print(subprocess.run(["python3", "-I", f"{SP}/ab.py", "judge", f"walk-{deck}"], capture_output=True, text=True).stdout)
+````
+
+**Script** (`present.py`)
+
+````python
+# Row 24 (M23): present mode on ctf-competition-practice. Enter, ArrowRight until the state stops
+# changing (URL, pending-step count, visible slide text), check no [data-osd-step="pending"], Escape.
+import os, subprocess, time
+
+AB = os.environ["AB"]
+SP = os.path.dirname(os.path.abspath(__file__))
+
+
+def ab(*a):
+    return subprocess.run([AB, *a], capture_output=True, text=True).stdout.strip()
+
+
+STATE = ("JSON.stringify({u:location.href,fs:!!document.fullscreenElement,"
+         "pending:document.querySelectorAll('[data-osd-step=\"pending\"]').length,"
+         "steps:document.querySelectorAll('[data-osd-step]').length,"
+         "t:document.body.innerText.replace(/\\s+/g,' ').slice(0,160)})")
+
+subprocess.run(["python3", "-I", f"{SP}/ab.py", "reset"], capture_output=True)
+ab("open", "http://localhost:5173/s/ctf-competition-practice")
+ab("wait", "--load", "networkidle"); time.sleep(1.5)
+print("before:", ab("get", "url"))
+ab("find", "role", "button", "click", "--name", "Present", "--exact")
+time.sleep(2)
+print("entered:", ab("eval", STATE)[:300])
+prev, same, presses = None, 0, 0
+while presses < 2000:
+    s = ab("eval", STATE)
+    if s == prev:
+        same += 1
+        if same >= 3:
+            break
+    else:
+        same = 0
+    prev = s
+    ab("press", "ArrowRight"); presses += 1
+    time.sleep(0.25)
+print(f"presses={presses}; final state:", prev[:400])
+ab("press", "Escape"); time.sleep(1.5)
+print("after Escape:", ab("eval", STATE)[:300])
+print(subprocess.run(["python3", "-I", f"{SP}/ab.py", "judge", "row24-present"], capture_output=True, text=True).stdout)
+````
+
+**Script** (`pdf.py`)
+
+````python
+# Row 25 (M30): Export as PDF from the command menu, with window.print replaced beforehand by a
+# function that stores the print-frame count and dispatches afterprint. Usage: python3 pdf.py <deck> <pages>
+# The command menu is opened with Meta+k, filtered by typing "Export as PDF", and the option run with Enter.
+import os, subprocess, sys, time
+
+AB = os.environ["AB"]
+SP = os.path.dirname(os.path.abspath(__file__))
+deck, pages = sys.argv[1], int(sys.argv[2])
+
+
+def ab(*a):
+    return subprocess.run([AB, *a], capture_output=True, text=True).stdout.strip()
+
+
+HOOK = ("window.__m30=null;window.print=function(){window.__m30=document.querySelectorAll("
+        "'#os-print-root .os-print-frame').length;window.dispatchEvent(new Event('afterprint'));};'hooked'")
+subprocess.run(["python3", "-I", f"{SP}/ab.py", "reset"], capture_output=True)
+ab("open", f"http://localhost:5173/s/{deck}")
+ab("wait", "--load", "networkidle"); time.sleep(1.5)
+print("hook:", ab("eval", HOOK))
+ab("eval", "document.activeElement && document.activeElement.blur(), 1")
+ab("press", "Meta+k"); time.sleep(0.8)
+ab("keyboard", "type", "Export as PDF"); time.sleep(0.5)
+print("menu:", [l.strip() for l in ab("snapshot", "-i", "-c").splitlines() if "option" in l or "combobox" in l][:3])
+ab("press", "Enter")
+val = "null"
+for _ in range(240):
+    time.sleep(0.5)
+    val = ab("eval", "String(window.__m30)").strip('"')
+    if val != "null":
+        break
+print(f"{deck}: stored frame count={val}, page count from row 22={pages}, equal={val == str(pages)}")
+print(subprocess.run(["python3", "-I", f"{SP}/ab.py", "judge", f"row25-{deck}"], capture_output=True, text=True).stdout)
+````
+
+**Script** (`filter.sh`)
+
+````bash
+LIST=deploy/public-decks.txt
+allow=$(grep -vE '^[[:space:]]*#|^[[:space:]]*$' "$LIST" 2>/dev/null | tr -d '\r' | sed 's/[[:space:]]//g' || true)
+kept=0
+for d in slides/*/; do
+  [ -d "$d" ] || continue
+  id=$(basename "$d")
+  if printf '%s\n' "$allow" | grep -qx "$id"; then
+    echo "publish : $id"; kept=$((kept+1))
+  else
+    echo "exclude : $id"; rm -rf "$d"
+  fi
+done
+echo "kept=$kept" >> "$GITHUB_OUTPUT"
+echo "→ $kept deck(s) will be published"
+````
+
+**Output** (`rows1_9.out`)
+
+````
+row 1 (M1): ^2.6.0
+row 2 (M13): OPEN_SLIDE_MANAGED_CORE=1 open-slide dev
+row 3 (M2): json-equal-after-drop = True ; raw-equal-after-substitution = True
+row 4 (M3): @open-slide/core: B0=2.2.0 HEAD=2.6.0
+row 4 (M3): react: B0=19.3.0 HEAD=19.3.0
+row 4 (M3): react-dom: B0=19.3.0 HEAD=19.3.0
+row 4 (M3): @types/react: B0=19.3.0 HEAD=19.3.0
+row 4 (M3): @types/react-dom: B0=19.3.0 HEAD=19.3.0
+row 5 (M3b): exit 0 output ''
+row 6 (M35): 478dd65db5937df0fd01acacdd522d8315bf3ff5 🏗️ build: 升級 @open-slide/core 至 2.6.0，關閉 agent panel 與 app 內更新
+
+ open-slide.config.ts |    5 +
+ package.json         |    4 +-
+ pnpm-lock.yaml       | 2625 ++++----------------------------------------------
+ 3 files changed, 196 insertions(+), 2438 deletions(-)
+row 7 (M9): identical = True ; CRLF = False ; ends with one LF = True
+row 8 (M6): apply-comments: exit 0 -> ../../.agents/skills/apply-comments
+row 8 (M6): create-slide: exit 0 -> ../../.agents/skills/create-slide
+row 8 (M6): create-theme: exit 0 -> ../../.agents/skills/create-theme
+row 8 (M6): current-slide: exit 0 -> ../../.agents/skills/current-slide
+row 8 (M6): slide-authoring: exit 0 -> ../../.agents/skills/slide-authoring
+row 9 (M7): line1 = 'MIT License' ; copyright matches = 1
+row 9 (M7): notices diff exit 0 output ''
+````
+
+**Output** (`row10.out`)
+
+````
+HTTP/1.1 200 OK
+Vary: Origin
+cache-control: no-store
+content-type: application/json
+Date: Sat, 12 Dec 2026 16:08:57 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Content-Length: 52
+
+{"enabled":false,"packageManager":"","providers":[]}
+````
+
+**Output** (`row11.out`)
+
+````
+HTTP/1.1 200 OK
+Vary: Origin
+Content-Type: text/html
+Cache-Control: no-cache
+Etag: W/"684-c3ofMfw5Jh8dbccsK8lVYp1N8ww"
+Date: Sat, 12 Dec 2026 16:09:09 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Content-Length: 1668
+
+<!doctype html>
+<html lang="en">
+````
+
+**Output** (`row12.out`)
+
+````
+v22.22.3
+11.14.0
+✓ Lockfile passes supply-chain policies (verified 1m ago)
+Lockfile is up to date, resolution step is skipped
+Packages: +122
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+dependencies:
++ @open-slide/core 2.6.0
++ react 19.3.0
++ react-dom 19.3.0
+
+devDependencies:
++ @types/react 19.3.0
++ @types/react-dom 19.3.0
+
+Done in 1.3s using pnpm v11.14.0
+exit 0
+````
+
+**Output** (`row13.out`)
+
+````
+Dry run — no files written:
+  = apply-comments (unchanged)
+  = create-slide (unchanged)
+  = create-theme (unchanged)
+  = current-slide (unchanged)
+  = slide-authoring (unchanged)
+
+0 added, 0 updated, 5 unchanged.
+````
+
+**Output** (`row14.out`)
+
+````
+HTTP/1.1 404 Not Found
+Vary: Origin
+content-type: application/json
+Date: Sat, 12 Dec 2026 16:09:30 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Content-Length: 32
+
+{"error":"agent panel disabled"}
+----
+HTTP/1.1 404 Not Found
+Vary: Origin
+content-type: application/json
+Date: Sat, 12 Dec 2026 16:09:30 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Content-Length: 32
+
+{"error":"agent panel disabled"}
+````
+
+**Output** (`row15.out`)
+
+````
+HTTP/1.1 200 OK
+Vary: Origin
+cache-control: no-store
+content-type: application/json
+Date: Sat, 12 Dec 2026 16:09:39 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Content-Length: 53
+
+{"current":"2.6.0","latest":"2.6.0","outdated":false}
+````
+
+**Output** (`row16.out`)
+
+````
+HTTP/1.1 200 OK
+Vary: Origin
+cache-control: no-store
+content-type: application/json
+Date: Sat, 12 Dec 2026 16:09:46 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Content-Length: 50
+
+{"current":"2.6.0","latest":null,"outdated":false}
+````
+
+**Output** (`row17.out`)
+
+````
+HTTP/1.1 409 Conflict
+Vary: Origin
+content-type: application/json
+Date: Sat, 12 Dec 2026 16:09:46 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Content-Length: 58
+
+{"error":"open-slide is updated by the app that runs it."}
+---- git status
+(end)
+````
+
+**Output** (`row18.out`)
+
+````
+HTTP/1.1 200 OK
+Vary: Origin
+cache-control: no-store
+content-type: application/json
+Date: Sat, 12 Dec 2026 16:09:54 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Content-Length: 53
+
+{"current":"2.6.0","latest":"2.6.0","outdated":false}
+````
+
+**Output** (`row19.out`)
+
+````
+build /x/ exit 0
+root-relative attributes: ['/x/assets/favicon-CiLACtJO.ico', '/x/assets/favicon-29jEF2vw.svg', '/x/assets/index-DAMldUjb.js', '/x/assets/index-CcAiwsTq.css']
+PASS
+build unset exit 0
+root-relative attributes: ['/assets/favicon-CiLACtJO.ico', '/assets/favicon-29jEF2vw.svg', '/assets/index-C2cOJFk1.js', '/assets/index-D-DcAwdy.css']
+PASS
+````
+
+**Output** (`row20.out`)
+
+````
+row 20 exit 0
+````
+
+**Output** (`row21.out`)
+
+````
+[row21-home] url=http://localhost:5173/ error-elements=0 console-errors=1 page-errors=0 failed-requests=0 excluded-agent-sessions-404=0
+  console: Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozilla.org/en-US/docs/Web/HTML/Element/template).
+[row21-home] FAIL
+deck links:
+"[\"/s/ctf-competition-practice\",\"/s/fhsh-isiphs-demo\",\"/s/getting-started\"]"
+````
+
+**Output** (`row21b.out`)
+
+````
+[row21-home] url=http://localhost:5173/ error-elements=0 console-errors=0 page-errors=0 failed-requests=0 excluded-agent-sessions-404=0 excluded-next-themes=1
+[row21-home] RENDERS/NO-CONSOLE-ERROR
+deck links:
+"[\"/s/ctf-competition-practice\",\"/s/fhsh-isiphs-demo\",\"/s/getting-started\"]"
+````
+
+**Output** (`row22.out`)
+
+````
+ctf-competition-practice: start page 1/110
+ctf-competition-practice: pages displayed=110 distinct=110 sequential=True pages-with-error-elements=[]
+[walk-ctf-competition-practice] url=http://localhost:5173/s/ctf-competition-practice?p=110 error-elements=0 console-errors=0 page-errors=0 failed-requests=0 excluded-agent-sessions-404=2 excluded-next-themes=1
+[walk-ctf-competition-practice] RENDERS/NO-CONSOLE-ERROR
+
+fhsh-isiphs-demo: start page 1/8
+fhsh-isiphs-demo: pages displayed=8 distinct=8 sequential=True pages-with-error-elements=[]
+[walk-fhsh-isiphs-demo] url=http://localhost:5173/s/fhsh-isiphs-demo?p=8 error-elements=0 console-errors=0 page-errors=0 failed-requests=0 excluded-agent-sessions-404=2 excluded-next-themes=1
+[walk-fhsh-isiphs-demo] RENDERS/NO-CONSOLE-ERROR
+
+getting-started: start page 1/13
+getting-started: pages displayed=13 distinct=13 sequential=True pages-with-error-elements=[]
+[walk-getting-started] url=http://localhost:5173/s/getting-started?p=13 error-elements=0 console-errors=0 page-errors=0 failed-requests=0 excluded-agent-sessions-404=2 excluded-next-themes=1
+[walk-getting-started] RENDERS/NO-CONSOLE-ERROR
+````
+
+**Output** (`row23.out`)
+
+````
+[row23-gallery] url=http://localhost:5173/themes error-elements=0 console-errors=0 page-errors=0 failed-requests=0 excluded-agent-sessions-404=0 excluded-next-themes=1
+[row23-gallery] RENDERS/NO-CONSOLE-ERROR
+step 1: "01/03 err=0 h=FHSH AiSP × ISIP.hs Universal Theme"
+step 2: "02/03 err=0 h=內容版型 Default（藍 · 等級 1） 字體 edukai 楷體 · Noto Sans TC"
+step 3: "03/03 err=0 h=章節分隔 Section ISIP.hs · 等級 2（橘框）"
+step 4: "03/03 err=0 h=章節分隔 Section ISIP.hs · 等級 2（橘框）"
+[row23-viewer] url=http://localhost:5173/themes/fhsh-isiphs-universal error-elements=0 console-errors=0 page-errors=0 failed-requests=0 excluded-agent-sessions-404=0 excluded-next-themes=1
+[row23-viewer] RENDERS/NO-CONSOLE-ERROR
+````
+
+**Output** (`row24.out`)
+
+````
+before: http://localhost:5173/s/ctf-competition-practice
+entered: "{\"u\":\"http://localhost:5173/s/ctf-competition-practice\",\"fs\":true,\"pending\":0,\"steps\":0,\"t\":\"資安競賽實務 從攻擊走向防禦攻擊 01 / 110 00:01\"}"
+presses=142; final state: "{\"u\":\"http://localhost:5173/s/ctf-competition-practice?p=110\",\"fs\":true,\"pending\":0,\"steps\":0,\"t\":\"謝謝聆聽 Q & A Last slide · Press Esc to exit 110 / 110 00:42\"}"
+after Escape: "{\"u\":\"http://localhost:5173/s/ctf-competition-practice?p=110\",\"fs\":false,\"pending\":0,\"steps\":6,\"t\":\"Slides Assets 資安競賽實務 — ISIP.hs 種子師資研習 Agent A Design D Format Present PAGES 110 96 3/4 counter 不是 0，是 1 ⚠ initial_counter = 1 （不是 RFC 8439 預設的 0） solver 端用 ciph\"}"
+[row24-present] url=http://localhost:5173/s/ctf-competition-practice?p=110 error-elements=0 console-errors=0 page-errors=0 failed-requests=0 excluded-agent-sessions-404=2 excluded-next-themes=1
+[row24-present] RENDERS/NO-CONSOLE-ERROR
+````
+
+**Output** (`row25.out`)
+
+````
+hook: "hooked"
+menu: ['- combobox "Commands" [expanded=true, ref=e5]: Export as PDF', '- option "Export as PDF" [selected, ref=e8]']
+ctf-competition-practice: stored frame count=110, page count from row 22=110, equal=True
+[row25-ctf-competition-practice] url=http://localhost:5173/s/ctf-competition-practice error-elements=0 console-errors=0 page-errors=0 failed-requests=0 excluded-agent-sessions-404=2 excluded-next-themes=1
+[row25-ctf-competition-practice] RENDERS/NO-CONSOLE-ERROR
+
+hook: "hooked"
+menu: ['- combobox "Commands" [expanded=true, ref=e5]: Export as PDF', '- option "Export as PDF" [selected, ref=e8]']
+fhsh-isiphs-demo: stored frame count=8, page count from row 22=8, equal=True
+[row25-fhsh-isiphs-demo] url=http://localhost:5173/s/fhsh-isiphs-demo error-elements=0 console-errors=0 page-errors=0 failed-requests=0 excluded-agent-sessions-404=2 excluded-next-themes=1
+[row25-fhsh-isiphs-demo] RENDERS/NO-CONSOLE-ERROR
+
+hook: "hooked"
+menu: ['- combobox "Commands" [expanded=true, ref=e5]: Export as PDF', '- option "Export as PDF" [selected, ref=e8]']
+getting-started: stored frame count=13, page count from row 22=13, equal=True
+[row25-getting-started] url=http://localhost:5173/s/getting-started error-elements=0 console-errors=0 page-errors=0 failed-requests=0 excluded-agent-sessions-404=2 excluded-next-themes=1
+[row25-getting-started] RENDERS/NO-CONSOLE-ERROR
+````
+
+**Output** (`row26.out`)
+
+````
+"{\"text\":\"Agent\\nAGENT\\nConnect an agent\\n\\nDrive your coding agent from here instead of a terminal. Agents installed on this machine connect automatically and reuse their sign-in.\\n\\nThe agent panel is disabled in open-slide.config.ts.\",\"notice\":true,\"connectButtons\":0,\"buttons\":[\"Close agent panel\"],\"textInputs\":0,\"providerNames\":[]}"
+✓ Done
+panel open after close: true
+[row26-agent-panel] url=http://localhost:5173/s/getting-started error-elements=0 console-errors=0 page-errors=0 failed-requests=0 excluded-agent-sessions-404=2 excluded-next-themes=1
+[row26-agent-panel] RENDERS/NO-CONSOLE-ERROR
+close buttons visible: "0x0@0"
+toolbar: "false/null/null"
+0
+````
+
+**Output** (`row27.out`)
+
+````
+page: "Notes
+page 1/5"
+slide headings: "M24 Check | 副標題"
+[row27-m24] url=http://localhost:5173/s/m24-check error-elements=0 console-errors=0 page-errors=0 failed-requests=0 excluded-agent-sessions-404=2 excluded-next-themes=1
+[row27-m24] RENDERS/NO-CONSOLE-ERROR
+````
+
+**Output** (`row28.out`)
+
+````
+import edukaiWoff2 from '@assets/fhsh-isiphs/fonts/edukai-fixed.woff2';
+const broken = ;
+
+broken: [data-osd-slide-error] count=1
+error text: "This slide doesn't compile Showing the last working version until the error is fixed. Details Copy fix prompt"
+restored
+after reload: "Notes
+page 1/5" headings: "M24 Check | 副標題"
+[row28-after-fix] url=http://localhost:5173/s/m24-check error-elements=0 console-errors=0 page-errors=0 failed-requests=0 excluded-agent-sessions-404=2 excluded-next-themes=1
+[row28-after-fix] RENDERS/NO-CONSOLE-ERROR
+?? slides/m24-check/
+````
+
+**Output** (`row29.out`)
+
+````
+publish : ctf-competition-practice
+exclude : fhsh-isiphs-demo
+exclude : getting-started
+→ 1 deck(s) will be published
+filter exit 0
+kept=1
+build exit 0
+404 copied
+--- row 29 (M27)
+slides/ctf-competition-practice/
+grep '資安競賽實務 — ISIP.hs 種子師資研習':
+dist/assets/ctf-competition-practice-wA319dHE.js
+  (exit 0)
+grep 'FHSH AiSP × ISIP.hs — 範例 deck':
+  (exit 1)
+grep 'Getting started with open-slide':
+  (exit 1)
+````
+
+**Output** (`row30.out`)
+
+````
+/ headings: "open-slide | open-slide | Slides"
+[row30/] url=http://localhost:4173/ error-elements=0 console-errors=0 page-errors=0 failed-requests=0 excluded-agent-sessions-404=0 excluded-next-themes=0
+[row30/] RENDERS/NO-CONSOLE-ERROR
+/s/ctf-competition-practice headings: "資安競賽實務 — ISIP.hs 種子師資研習 | 資安競賽實務 | 從攻擊走向防禦攻擊"
+[row30/s/ctf-competition-practice] url=http://localhost:4173/s/ctf-competition-practice error-elements=0 console-errors=0 page-errors=0 failed-requests=0 excluded-agent-sessions-404=0 excluded-next-themes=0
+[row30/s/ctf-competition-practice] RENDERS/NO-CONSOLE-ERROR
+before: "{\"u\":\"http://localhost:4173/s/ctf-competition-practice/embed\",\"t\":\"資安競賽實務 從攻擊走向防禦攻擊 01 / 110\"}"
+after ArrowRight: "{\"u\":\"http://localhost:4173/s/ctf-competition-practice/embed\",\"t\":\"自我介紹 陳 晉 北區資安教學資源師培中心副主任 高中職資安推廣中心講師 復興高中資訊科技代理教師 國防管理學院資管系 CTF 教練 2 / 110 02 / 110\"}"
+[row30-embed] url=http://localhost:4173/s/ctf-competition-practice/embed error-elements=0 console-errors=0 page-errors=0 failed-requests=0 excluded-agent-sessions-404=0 excluded-next-themes=0
+[row30-embed] RENDERS/NO-CONSOLE-ERROR
+````
+
+**Output** (`row31.out`)
+
+````
+fhsh-isiphs-demo: url=http://localhost:4173/s/fhsh-isiphs-demo/embed text="Slide not found: fhsh-isiphs-demo" 
+  contains FHSH AiSP × ISIP.hs — 範例 deck: 0
+  contains Getting started with open-slide: 0
+getting-started: url=http://localhost:4173/s/getting-started/embed text="Slide not found: getting-started" 
+  contains FHSH AiSP × ISIP.hs — 範例 deck: 0
+  contains Getting started with open-slide: 0
+````
+
+**Output** (`row32.out`)
+
+````
+/themes: headings="open-slide | open-slide | Themes | FHSH AiSP × ISIP.hs"
+  contains FHSH AiSP × ISIP.hs — 範例 deck: 0
+  contains Getting started with open-slide: 0
+  contains slides/fhsh-isiphs-demo/index.tsx: 0
+[row32/themes] url=http://localhost:4173/themes error-elements=0 console-errors=0 page-errors=0 failed-requests=0 excluded-agent-sessions-404=0 excluded-next-themes=0
+[row32/themes] RENDERS/NO-CONSOLE-ERROR
+/themes/fhsh-isiphs-universal: headings="open-slide | open-slide | FHSH AiSP × ISIP.hs Universal | FHSH AiSP × ISIP.hs"
+  contains FHSH AiSP × ISIP.hs — 範例 deck: 0
+  contains Getting started with open-slide: 0
+  contains slides/fhsh-isiphs-demo/index.tsx: 1
+[row32/themes/fhsh-isiphs-universal] url=http://localhost:4173/themes/fhsh-isiphs-universal error-elements=0 console-errors=0 page-errors=0 failed-requests=0 excluded-agent-sessions-404=0 excluded-next-themes=0
+[row32/themes/fhsh-isiphs-universal] RENDERS/NO-CONSOLE-ERROR
+````
+
+**Output** (`row33_36.out`)
+
+````
+HEAD 4fd21309fe04285a0ee8cd765c0eb13606c179ed
+--- row 33 (M29)
+diff exit 0
+status done
+--- row 34 (M37)
+0
+~/dev/chalkdeck                                                                                   520e75b [chore/adopt-harness-agile]
+<tmp> 521d7d0 [tickets/T-0002/vendor-style-skills] prunable
+~/dev/chalkdeck/.claude/worktrees/stoic-bell-0e3ae9                                               bea9696 [tickets/T-0009/docs-only-ticket-process]
+~/dev/chalkdeck/.claude/worktrees/wonderful-tereshkova-c32119                                     a43482a [claude/wonderful-tereshkova-c32119]
+~/dev/chalkdeck/.worktrees/epic-0005                                                              717cdbc [specs/0005-license-reference-check]
+~/dev/chalkdeck/.worktrees/epic-0005-closeout                                                     1fceb55 [specs/0005-license-reference-check-closeout]
+~/dev/chalkdeck/.worktrees/epic-0006                                                              1471ad9 [specs/0006-docs-only-ticket-process]
+~/dev/chalkdeck/.worktrees/epic-0006-closeout                                                     1bce2ad [specs/0006-docs-only-ticket-process-closeout]
+~/dev/chalkdeck/.worktrees/epic-0008                                                              6a689e7 [specs/0008-open-slide-2-6-upgrade]
+~/dev/chalkdeck/.worktrees/T-0007                                                                 99b62fd [tickets/T-0007/provenance-license-references]
+~/dev/chalkdeck/.worktrees/T-0008                                                                 e28a662 [tickets/T-0008/notices-grammar-and-deck-track]
+~/dev/chalkdeck/.worktrees/T-0010                                                                 4fd2130 [tickets/T-0010/open-slide-2-6-upgrade]
+--- row 35 (M34)
+allowed .agents/skills/create-theme/SKILL.md
+allowed .proj.specs/0008-open-slide-2-6-upgrade/grill.md
+allowed .proj.specs/0008-open-slide-2-6-upgrade/review/prompt.md
+allowed .proj.specs/0008-open-slide-2-6-upgrade/review/round-1.md
+allowed .proj.specs/0008-open-slide-2-6-upgrade/review/round-2.md
+allowed .proj.specs/0008-open-slide-2-6-upgrade/spec.en.md
+allowed .proj.specs/0008-open-slide-2-6-upgrade/spec.zh-TW.md
+allowed .proj.specs/0008-open-slide-2-6-upgrade/traceability.md
+allowed .proj.tickets/0008-open-slide-2-6-upgrade/T-0010-open-slide-2-6-upgrade.md
+allowed .proj.tickets/0008-open-slide-2-6-upgrade/T-0011-open-slide-upgrade-docs.md
+allowed open-slide.config.ts
+allowed package.json
+allowed pnpm-lock.yaml
+all allowed: True
+--- row 36 (M8)
+PASS: shared instructions, 45 skills across Claude/Codex trees, invocation policies, helper assets, native role configs, the glossary convention and license references
+Static/offline checks only; confirm discovery in fresh Claude Code and Codex sessions.
+verify exit 
+Ran 346 tests in 9.882s
+
+OK
+verify-project exit 0
+````
