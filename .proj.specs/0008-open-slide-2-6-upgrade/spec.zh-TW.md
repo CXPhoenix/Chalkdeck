@@ -1,11 +1,11 @@
 ---
 synced_from: spec.en.md
-synced_from_sha: 8a60079702c74bd7b686e136ce576723a2da0e49
+synced_from_sha: 7386211979ef036ce34f16fcb9e7a844b788f961
 ---
 
 # Spec 0008：升級 open-slide 至 2.6.0，並關閉 agent panel 與 app 內更新
 
-本文件是 `spec.en.md` revision 3 的稽核用翻譯，以英文版為準。發現錯誤時，先改英文版，再重新產生這份翻譯。
+本文件是 `spec.en.md` revision 4 的稽核用翻譯，以英文版為準。發現錯誤時，先改英文版，再重新產生這份翻譯。
 
 本 spec 不重複的內容放在 `traceability.md`：
 
@@ -16,6 +16,8 @@ synced_from_sha: 8a60079702c74bd7b686e136ce576723a2da0e49
 repo 擁有者的回答原文記在 `grill.md`；第 3 階段的裁決記在 `review/round-1.md`（R1–R4）與 `review/round-2.md`（S1–S4）。
 
 Revision 3 套用 S1–S3 與第 2 輪的 parent 修正。依 S4，本版自審後不再送審；`traceability.md` 末尾列出第 1、2 輪每項 finding 的處置。
+
+Revision 4 套用 2026-12-12 的 stage 4 裁決：本 epic 分兩張票落地，只含 T3、T4、T5 的那張是純文件票。與 revision 3 相同，本版自審後不再送審；裁決記在 `traceability.md` 的「Stage-4 ruling」一節。
 
 ## 問題陳述
 
@@ -65,10 +67,10 @@ repo 目前用的是 `@open-slide/core` 2.2.0，上游已出到 2.6.0。repo 擁
 ## 測試決策
 
 - **本 epic 覆寫 red step 與 coverage report table（owner 裁決 R3）。**
-  - 行為屬於依賴，只由兩個檔案設定，沒有 unit seam，也就沒有 red step。這些 ticket 屬於 code ticket。
-  - hard rule 2、workflow stage 5 和 `/implement` 的其餘規定照常適用，包括 epic 0006 屆時落地的內容：test plan table 要由 repo 擁有者核准，並依這些規則記錄核准，才能跑第一個檢查；表中列出矩陣列、surface、harness 與預期結果。
+  - 行為屬於依賴，只由兩個檔案設定，沒有 unit seam，也就沒有 red step。含 T1、T2 的那張票是 code ticket；只含 T3、T4、T5 的那張票是純文件票（`docs_only: true`、`verbatim: true`），照核准的驗收 checklist 執行，不適用這項覆寫（stage 4 裁決）。
+  - hard rule 2、workflow stage 5 和 `/implement` 的其餘規定照常適用於 code ticket，包括 epic 0006 屆時落地的內容：test plan table 要由 repo 擁有者核准，並依這些規則記錄核准，才能跑第一個檢查；表中列出矩陣列、surface、harness 與預期結果。
   - 以跑完列出的檢查取代 red → green 循環；以「實測結果表」（每列一行）取代 coverage report table。
-  - 這項覆寫只適用於本 epic 的 ticket，不構成先例（T4）。
+  - 這項覆寫只適用於本 epic 的 code ticket，不構成先例（T4）。
 - 每個檢查都在矩陣指定的 surface 上跑：檔案、Git、CLI、對 dev server 的 HTTP，或瀏覽器。harness 定義在 `traceability.md`，並記錄在 T4。
 - `latest: null` 只有夾在兩次有效 control run 之間才算數；私有 deck 標題的搜尋只有在公開 deck 標題搜尋成功時才算數。開關失效時可能安裝套件或刪檔的檢查，都在各自的 scratch copy 裡跑，並帶 cwd 防護；工作 checkout 裡的瀏覽器檢查要等 switch gate 通過。
 - 回歸：`python3 scripts/verify-project.py` 和 `scripts/` 的 unit test 在最終 HEAD 上通過（M8）。

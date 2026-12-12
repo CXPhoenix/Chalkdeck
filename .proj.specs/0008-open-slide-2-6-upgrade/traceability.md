@@ -8,6 +8,8 @@ Revision 3 applies S1–S3 and the parent fixes for round 2. Under S4 it is self
 reviewed again. Row IDs are kept stable: a changed row keeps its ID, M17 stays withdrawn, new rows
 start at M34. The disposition of every round-1 and round-2 finding is in the last two sections.
 
+Revision 4 adds the stage-4 ruling (2026-12-12) and amends T4 under it; see "Stage-4 ruling".
+
 Glossary terms used here (`GLOSSARY.md`): Repository owner, Deck, Public deck, Allowlist, Theme,
 Template work, Delivered deck.
 
@@ -150,6 +152,40 @@ opens; the owner accepted it as this epic's B0 on 2026-12-12 ("Accept").
   full by this spec, so a ticket carrying only them could be `docs_only: true` and `verbatim: true`.
   The breakdown is decided at stage 4.
 
+## Stage-4 ruling (2026-12-12)
+
+Question put to the repository owner through the question tool: break the epic into A, one code
+ticket carrying T1–T5 and every matrix row; or B, a code ticket for T1, T2, the lockfile and the
+managed skills, plus a `docs_only: true`, `verbatim: true` ticket for T3–T5 blocked by it, which
+needs the spec's "These tickets are code tickets" and T4's "their test plan tables" amended. The
+parent recommended A. The owner answered "B：兩張票". The parent then put amendments E1–E4 and the
+ticket table below to the owner, who answered "核准".
+
+- **E1.** `spec.en.md`, Testing Decisions: the ticket that carries T1 and T2 is a code ticket; the
+  ticket that carries only T3–T5 is documentation-only and outside the override; the override
+  applies to the code ticket only.
+- **E2.** T4's third bullet speaks of one code ticket and one documentation-only ticket.
+- **E3.** This section.
+- **E4.** `spec.zh-TW.md` follows E1. The spec becomes revision 4, self-checked and not reviewed
+  again, as S4 allowed for revision 3.
+
+| Ticket | Kind | Blocked by | Carries | Rows | ACs |
+|---|---|---|---|---|---|
+| T-0010 | code | — | T1, T2, the lockfile, `pnpm sync:skills` | M1–M27, M29–M32, M34–M37 | AC1–AC7, AC9 |
+| T-0011 | `docs_only: true`, `verbatim: true` | T-0010 | T3, T4, T5 | M28, M33; M8 and M34 on its own final HEAD | AC8; AC2's M8 and AC9's M34 |
+
+- M8 and M34 run in each ticket on that ticket's final HEAD. The allowed paths do not change; each
+  ticket's Deliverable narrows them.
+- M28's "nothing else changes" and T5's placement are judged against B0, as before. T-0010 changes
+  neither `AGENTS.md` nor `docs/README.md`, so T-0011's B gives the same regions.
+- Accepted consequence: from T-0010's landing until T-0011's, T1's comment names an `AGENTS.md`
+  section ("Updating open-slide") that does not exist yet, and T3's upgrade and restart rules are
+  not yet written. The owner chose B with this stated.
+- Self-check of the amendments: E1 keeps every approval rule of R3 and names the one ticket the
+  exemption covers; the documentation-only checklist of workflow stage 5 already runs the verifier
+  and the `scripts/` tests last (M8) and has a scope item (M34). E2 changes T4, so M33 compares the
+  ADR with T4 as amended. No other row, AC or target text changes.
+
 ## Target texts
 
 Every file below uses LF line endings and ends with one newline.
@@ -283,10 +319,12 @@ the change; this record keeps the decisions a later upgrade has to respect.
   newer version and refuses the install with 409. Because it is undocumented, the written rule in
   `AGENTS.md` that open-slide is upgraded only through an epic is the fallback when it stops
   working.
-- **Epic 0008's tickets ran without a red step.** The owner exempted them from the red → green loop
-  and from the coverage report table, because the behaviour belongs to a dependency and has no unit
-  seam; their test plan tables were still approved before any check ran. The exemption is that
-  epic's alone and is not a precedent: another epic needs its own ruling.
+- **Epic 0008's code ticket ran without a red step.** The owner exempted it from the red → green
+  loop and from the coverage report table, because the behaviour belongs to a dependency and has
+  no unit seam; its test plan table was still approved before any check ran. The epic's
+  documentation, this record included, landed in a separate documentation-only ticket under an
+  approved acceptance checklist. The exemption is that epic's alone and is not a precedent:
+  another epic needs its own ruling.
 
 ## Rejected
 

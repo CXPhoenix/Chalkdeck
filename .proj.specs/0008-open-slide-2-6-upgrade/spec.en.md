@@ -1,7 +1,7 @@
 ---
 epic: 0008-open-slide-2-6-upgrade
 status: draft
-revision: 3
+revision: 4
 ---
 
 # Spec 0008 — Upgrade open-slide to 2.6.0 with the agent panel and in-app update switched off
@@ -15,6 +15,10 @@ and `review/round-2.md` (S1–S4).
 
 Revision 3 applies S1–S3 and the parent fixes for round 2. Under S4 it is self-checked and not
 reviewed again; `traceability.md` ends with the disposition of every round-1 and round-2 finding.
+
+Revision 4 applies the stage-4 ruling of 2026-12-12: the epic lands in two tickets, and the
+ticket that carries only T3, T4 and T5 is documentation-only. Like revision 3 it is self-checked
+and not reviewed again; `traceability.md` records the ruling under "Stage-4 ruling".
 
 ## Problem Statement
 
@@ -113,13 +117,16 @@ error panel, both switches, and that the public build serves only the public dec
 
 - **The red step and the coverage report table are overridden for this epic (owner ruling R3).**
   The behaviour belongs to a dependency and is configured by two files, so there is no unit seam
-  and no red step. These tickets are code tickets. Everything else in hard rule 2, workflow stage 5
-  and `/implement` still applies, including whatever epic 0006 lands: the test plan table is
+  and no red step. The ticket that carries T1 and T2 is a code ticket. The ticket that carries only
+  T3, T4 and T5 is documentation-only (`docs_only: true`, `verbatim: true`) and follows its
+  approved acceptance checklist, so this override does not apply to it (stage-4 ruling).
+  Everything else in hard rule 2, workflow stage 5 and `/implement` still applies to the code
+  ticket, including whatever epic 0006 lands: the test plan table is
   approved by the repository owner, with the approval recorded as those rules require, before the
   first check runs; it lists matrix rows with their surface, harness and expected result. In place
   of the red → green loop the ticket runs the listed checks, and in place of the coverage report
   table it records a table of measured results, one line per row. The override applies to this
-  epic's tickets only and is not a precedent (T4).
+  epic's code ticket only and is not a precedent (T4).
 - Each check runs on the surface the matrix names: a file, Git, a CLI, HTTP against the dev
   server, or the browser. The harnesses are defined in `traceability.md` and recorded in T4.
 - `latest: null` counts only between two valid control runs, and the private-title search counts
