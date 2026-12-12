@@ -15,6 +15,10 @@ The request: "針對專案的主架構 https://github.com/open-slide/open-slide 
 | 2.3.0 adds an in-app agent panel driving a local Claude Code or Codex | release notes 2.3.0 (#567) |
 | 2.4.0 adds permission modes Supervised / Accept edits / Auto / Full access, Auto by default | release notes 2.4.0 (#648) |
 | 2.5.0 adds an embed player at `/s/<slide-id>/embed` and a one-click in-app update | release notes 2.5.0 (#656, #558) |
+
+Correction (stage 3, round 1, finding 3-5): the one-click update is older than 2.5.0. It was added
+in 1.12.0 (#230) and 2.2.0 already ships it; 2.5.0 reworked it into a sidebar card with release
+notes and a restart. The owner's Q3 decision does not depend on the version that added it.
 | 2.6.0 drops the 2–3 page limit on theme demos | release notes 2.6.0 (#668) |
 
 ## Round 1

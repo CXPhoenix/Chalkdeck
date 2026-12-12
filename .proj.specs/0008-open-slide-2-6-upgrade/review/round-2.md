@@ -134,12 +134,14 @@ Put to the repository owner through the question tool; the owner's choices are q
 - **S3 — the public `/themes` page is intended** (4-8). Owner: "Accept as intended
   (Recommended)". The theme page shows the path `slides/fhsh-isiphs-demo/index.tsx` and no deck
   content, as at B0; revision 3 records this as the owner's ruling rather than the author's.
-## Parent proposal, awaiting the owner's confirmation
+## Parent proposal, confirmed by the owner
 
 - **S4 — revision 3, no third round.** As in epics 0005 and 0006 (their Ruling S4): revision 3
   applies S1–S3 and the parent fixes, is self-checked, and is not reviewed again. With S1 and S2 no
   P0 remains, so the stage-3 gate is met. `spec.zh-TW.md` is produced from revision 3 for the
   owner's audit; tickets wait for R2 (epic 0006's T-0009 on `main`).
+
+Owner's confirmation of S4: "Confirm S4" (2026-12-12, after S1–S3).
 
 Revision 3 handles the remaining P1s as parent fixes and lists the disposition of every round-2
 finding in `traceability.md`.
