@@ -135,8 +135,8 @@ prints nothing.
 **`AGENTS.md`.** Epic 0006 (T-0009) changed two places: pipeline row 5 and hard rule 2. The region
 T3 replaces, from `### Updating open-slide skills` to the end of the file, is byte-identical at both
 commits, so T3 still applies as written and AC8's "nothing else in it changes" is judged against
-B0 `a43482a`. Per the B0 definition, this change goes to the repository owner before a ticket
-opens.
+B0 `a43482a`. Per the B0 definition, this change went to the repository owner before a ticket
+opens; the owner accepted it as this epic's B0 on 2026-12-12 ("Accept").
 
 **Rules epic 0006 added that bear on this epic's tickets** (not spec changes):
 
