@@ -77,7 +77,7 @@ never write to them, and carry any still-binding requirement into a new `.proj.s
 | 2 | Write the spec | `/to-spec` | spec **and** traceability matrix exist |
 | 3 | Adversarial review | 4 subagents, ≤2 rounds | zero P0 findings |
 | 4 | Break into tickets | `/to-tickets` | user approves the breakdown |
-| 5 | Implement | `/implement` + `/tdd` | test plan table approved, then red → green |
+| 5 | Implement | `/implement` + `/tdd`; a checklist for a documentation-only ticket | test plan table approved, then red → green; or the checklist approved, then every item not marked `(stage 8)` passes |
 | 6 | Review the change | `/code-review` | direction and requirement confirmed |
 | 7 | Security review | `/security-review` | findings triaged and resolved |
 | 8 | End-to-end | see workflow doc | behaviour verified against the real surface |
@@ -96,9 +96,11 @@ upstream examples; use the existing configuration without asking to set it up ag
    Ticket branches start from `main` and land on `main`; the old `template` branch is retired
    ([ADR-0005](docs/adr/0005-retire-template-branch.md)). Deck content work has no ticket and uses
    `decks/<deck-id>` instead, landing through a PR.
-2. **Two tables gate a ticket's tests.** A **test plan table** before the first test is written, which
-   the user approves; a **coverage report table** when the ticket closes. Between them, `/tdd` governs
-   the loop: one seam, one test, one minimal implementation per cycle.
+2. **Two tables gate a ticket's tests.** A **test plan table**, which the repository owner approves
+   explicitly before the first test is written or any file other than the ticket file changes; a
+   **coverage report table** before stage 6. Between them, `/tdd` governs the loop: one row, one
+   test, one minimal implementation per cycle. A documentation-only ticket uses one approved
+   acceptance checklist instead; see the workflow doc.
 3. **Adversarial review runs a frozen prompt.** Round 2 replays round 1's prompt verbatim; only the
    spec version changes. Two rounds is the ceiling. P0 findings surviving round 2 mean the epic is
    too large: split it and restart at stage 1.

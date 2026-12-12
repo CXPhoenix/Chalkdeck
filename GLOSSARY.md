@@ -69,3 +69,10 @@ _Avoid_: slide edit, content change
 A change to anything shared across decks: themes, scripts, global assets, deploy configuration,
 skills, or project configuration.
 _Avoid_: framework work, infra work
+
+**Documentation-only ticket** (純文件票):
+A ticket that changes only prose written for people and agents to read, even where a script checks
+that prose's form: not code, configuration, the part of a file a script reads as settings or data,
+a skill's instructions, or a deck. It is marked as one when the epic is broken into tickets, and
+the mark changes later only with the repository owner's approval.
+_Avoid_: docs ticket, prose ticket

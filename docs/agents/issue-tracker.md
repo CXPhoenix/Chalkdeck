@@ -68,6 +68,23 @@ Tickets are single-file and English-primary, with the one Traditional Chinese se
 user's audit. They change too often for a parallel translated file to stay in sync — see
 [language.md](language.md).
 
+**Two optional frontmatter keys** mark a ticket's kind:
+
+```yaml
+docs_only: true
+verbatim: true
+```
+
+`docs_only: true` marks a documentation-only ticket (`GLOSSARY.md`). `verbatim: true`, only with
+`docs_only: true`, says the spec gives the complete text of the regions listed under the ticket's
+Deliverable. A ticket without `docs_only: true` is a code ticket. Both keys are set at stage 4,
+shown in the breakdown the repository owner approves, and that approval is recorded in each
+ticket's Comments. Write each key only as `key: true`. Any other value, or `verbatim` without
+`docs_only`, is an error: fix the breakdown before the ticket's status becomes `processing`.
+Later, adding, removing or changing a key needs the owner's approval, recorded in the ticket's
+Comments; a ticket that loses `docs_only` loses `verbatim` with it. Stages 5 and 6 of
+[workflow.md](workflow.md) say what each key changes.
+
 ## The six statuses
 
 Five are written to `status:`. One is derived.
