@@ -132,15 +132,15 @@ rule; because each file must equal its B version with only its regions applied, 
 
 | # | Acceptance criterion | How it is checked | Expected | Result |
 |---|---|---|---|---|
-| 1 | AC1 (T15, T1, T2; K, A, L, V, C, Q, S rows; T-rows; X2) | `python3 -I $S/compare.py <B> docs/agents/workflow.md` | exit 0; each of T2, T1, T15 occurs once at HEAD; the file equals B with them applied; `RESULT: PASS` | `b961748`: exit 0, `RESULT: PASS`; outcome equals Expected (output: Comment "Checklist run at b961748") |
-| 2 | AC2 (T6, T14; K15; X2) | `python3 -I $S/compare.py <B> AGENTS.md` | exit 0; T6 and T14 occur once; file equals B with them applied; `RESULT: PASS` | `b961748`: exit 0, `RESULT: PASS`; outcome equals Expected (output: Comment "Checklist run at b961748") |
-| 3 | AC3 (T8, T9; X2) | `python3 -I $S/compare.py <B> docs/agents/issue-tracker.md GLOSSARY.md` | exit 0; T8 and T9 occur once; each file equals B with its text applied; `RESULT: PASS` | `b961748`: exit 0, `RESULT: PASS`; outcome equals Expected (output: Comment "Checklist run at b961748") |
-| 4 | AC4 (T13; X2) | `python3 -I $S/compare.py <B> .proj.specs/OPEN-QUESTIONS.md` | exit 0; next unused numbers at B are `[9, 10]`, equal to T13's; file equals B with T13 appended; `RESULT: PASS` | `b961748`: exit 0, `RESULT: PASS`; outcome equals Expected (output: Comment "Checklist run at b961748") |
-| 5 | AC6 (X5) | `sh $S/drift.sh <B>` | exit 0; all five files `equal`; `RESULT: no drift` | `b961748`: exit 0, `RESULT: no drift`; outcome equals Expected (output: Comment "Checklist run at b961748") |
-| 6 | AC6 (X3) | `sh $S/base.sh <B>` | exit 0; the first commit changes only the ticket file; its first added Comment is the Base B record naming `<B>`; `RESULT: PASS` | `b961748`: exit 0, `RESULT: PASS`; outcome equals Expected (output: Comment "Checklist run at b961748") |
-| 7 | AC6 (X1, Q5) | `sh $S/scope.sh <B>` | exit 0; every file `allowed`; `RESULT: PASS` | `b961748`: exit 0, `RESULT: PASS`; outcome equals Expected (output: Comment "Checklist run at b961748") |
-| 8 | AC6 (X6), AC7 (Z1) | `sh $S/ticket.sh` | exit 0; T-0009 is the epic's only ticket; both keys `true`; each of the eight texts listed once under Deliverable; the Z1 Comment with "核准，一張票" present; `RESULT: PASS` | `b961748`: exit 0, `RESULT: PASS`; outcome equals Expected (output: Comment "Checklist run at b961748") |
-| 9 | AC6 (X4; Q7) | `sh $S/checks.sh` (revision 2: `python3` as `sh` finds it; no skill files change, so no skill tests) | `verify-project.py` and `check_style_skills.py` exit 0; unittest prints exactly the failure lines it printed at B, `FAIL: test_deeply_nested_baseline_is_a_baseline_line (test_check_style_skills.Round2Test.test_deeply_nested_baseline_is_a_baseline_line)`, `FAIL: test_i1_deep_nesting (test_verify_project.ProvenanceInputTest.test_i1_deep_nesting)` and `FAILED (failures=2)`, and any further failure line fails the item; `git status --short` prints nothing; `RESULT: PASS` | `b961748`, revision 1 (old Expected, kept in "Row 9 change approval"): exit 0, `RESULT: PASS` |
+| 1 | AC1 (T15, T1, T2; K, A, L, V, C, Q, S rows; T-rows; X2) | `python3 -I $S/compare.py <B> docs/agents/workflow.md` | exit 0; each of T2, T1, T15 occurs once at HEAD; the file equals B with them applied; `RESULT: PASS` | `b961748`: exit 0, `RESULT: PASS`; outcome equals Expected (output: Comment "Checklist run at b961748"); `315d61d`: exit 0, `RESULT: PASS`; outcome equals Expected (Comment "Checklist run at 315d61d") |
+| 2 | AC2 (T6, T14; K15; X2) | `python3 -I $S/compare.py <B> AGENTS.md` | exit 0; T6 and T14 occur once; file equals B with them applied; `RESULT: PASS` | `b961748`: exit 0, `RESULT: PASS`; outcome equals Expected (output: Comment "Checklist run at b961748"); `315d61d`: exit 0, `RESULT: PASS`; outcome equals Expected (Comment "Checklist run at 315d61d") |
+| 3 | AC3 (T8, T9; X2) | `python3 -I $S/compare.py <B> docs/agents/issue-tracker.md GLOSSARY.md` | exit 0; T8 and T9 occur once; each file equals B with its text applied; `RESULT: PASS` | `b961748`: exit 0, `RESULT: PASS`; outcome equals Expected (output: Comment "Checklist run at b961748"); `315d61d`: exit 0, `RESULT: PASS`; outcome equals Expected (Comment "Checklist run at 315d61d") |
+| 4 | AC4 (T13; X2) | `python3 -I $S/compare.py <B> .proj.specs/OPEN-QUESTIONS.md` | exit 0; next unused numbers at B are `[9, 10]`, equal to T13's; file equals B with T13 appended; `RESULT: PASS` | `b961748`: exit 0, `RESULT: PASS`; outcome equals Expected (output: Comment "Checklist run at b961748"); `315d61d`: exit 0, `RESULT: PASS`; outcome equals Expected (Comment "Checklist run at 315d61d") |
+| 5 | AC6 (X5) | `sh $S/drift.sh <B>` | exit 0; all five files `equal`; `RESULT: no drift` | `b961748`: exit 0, `RESULT: no drift`; outcome equals Expected (output: Comment "Checklist run at b961748"); `315d61d`: exit 0, `RESULT: no drift`; outcome equals Expected (Comment "Checklist run at 315d61d") |
+| 6 | AC6 (X3) | `sh $S/base.sh <B>` | exit 0; the first commit changes only the ticket file; its first added Comment is the Base B record naming `<B>`; `RESULT: PASS` | `b961748`: exit 0, `RESULT: PASS`; outcome equals Expected (output: Comment "Checklist run at b961748"); `315d61d`: exit 0, `RESULT: PASS`; outcome equals Expected (Comment "Checklist run at 315d61d") |
+| 7 | AC6 (X1, Q5) | `sh $S/scope.sh <B>` | exit 0; every file `allowed`; `RESULT: PASS` | `b961748`: exit 0, `RESULT: PASS`; outcome equals Expected (output: Comment "Checklist run at b961748"); `315d61d`: exit 0, `RESULT: PASS`; outcome equals Expected (Comment "Checklist run at 315d61d") |
+| 8 | AC6 (X6), AC7 (Z1) | `sh $S/ticket.sh` | exit 0; T-0009 is the epic's only ticket; both keys `true`; each of the eight texts listed once under Deliverable; the Z1 Comment with "核准，一張票" present; `RESULT: PASS` | `b961748`: exit 0, `RESULT: PASS`; outcome equals Expected (output: Comment "Checklist run at b961748"); `315d61d`: exit 0, `RESULT: PASS`; outcome equals Expected (Comment "Checklist run at 315d61d") |
+| 9 | AC6 (X4; Q7) | `sh $S/checks.sh` (revision 2: `python3` as `sh` finds it; no skill files change, so no skill tests) | `verify-project.py` and `check_style_skills.py` exit 0; unittest prints exactly the failure lines it printed at B, `FAIL: test_deeply_nested_baseline_is_a_baseline_line (test_check_style_skills.Round2Test.test_deeply_nested_baseline_is_a_baseline_line)`, `FAIL: test_i1_deep_nesting (test_verify_project.ProvenanceInputTest.test_i1_deep_nesting)` and `FAILED (failures=2)`, and any further failure line fails the item; `git status --short` prints nothing; `RESULT: PASS` | `b961748`, revision 1 (old Expected, kept in "Row 9 change approval"): exit 0, `RESULT: PASS`; `315d61d`: exit 0, `RESULT: PASS`; outcome equals Expected (Comment "Checklist run at 315d61d") |
 | 10 | AC5 (E1) `(stage 8)` | built-in browser pane (an accepted native browser tool, stage 8): `navigate` to `https://github.com/CXPhoenix/Chalkdeck/blob/tickets/T-0009/docs-only-ticket-process/<file>` for each of the five files, then `read_page` (accessibility tree) and `get_page_text`; for each relative link a landed text adds, `navigate` to its target | each page shows rendered Markdown, not raw text or an error; T1's three tables and the Pipeline table are tables with their header cells in the accessibility tree; T8's YAML is a code block; the links `issue-tracker.md` (T1, T15), `OPEN-QUESTIONS.md` (T1), ADR-0006 (T1) and `workflow.md` (T8) open file pages; each landed region's page text recorded | |
 
 Item 5 already ran at B (Comment above); it reruns with the others. Item 9's interpreter: see the
@@ -635,7 +635,7 @@ ticket or open question, outside this ticket's scope.
 Row 9 before the change, with its old Expected:
 
 ```text
-| 9 | AC6 (X4; Q7) | `sh $S/checks.sh` (Python 3.13.11 pinned; no skill files change, so no skill tests) | exit 0 from all three checks; `git status --short` prints nothing; `RESULT: PASS` | `b961748`: exit 0, `RESULT: PASS`; outcome equals Expected (output: Comment "Checklist run at b961748") |
+| 9 | AC6 (X4; Q7) | `sh $S/checks.sh` (Python 3.13.11 pinned; no skill files change, so no skill tests) | exit 0 from all three checks; `git status --short` prints nothing; `RESULT: PASS` | `b961748`: exit 0, `RESULT: PASS`; outcome equals Expected (output: Comment "Checklist run at b961748"); `315d61d`: exit 0, `RESULT: PASS`; outcome equals Expected (Comment "Checklist run at 315d61d") |
 ```
 
 `checks.sh` revision 2 (revision 1 stays in the script sources above):
@@ -672,6 +672,105 @@ Static/offline checks only; confirm discovery in fresh Claude Code and Codex ses
 FAIL: test_deeply_nested_baseline_is_a_baseline_line (test_check_style_skills.Round2Test.test_deeply_nested_baseline_is_a_baseline_line)
 FAIL: test_i1_deep_nesting (test_verify_project.ProvenanceInputTest.test_i1_deep_nesting)
 Ran 346 tests in 13.847s
+FAILED (failures=2)
+PASS: 5 style skills match the baseline generated from d1c8857
+exit: verify-project 0; unittest 1 (failure lines as-at-B); check_style_skills 0
+git status --short: []
+RESULT: PASS
+exit=0
+```
+
+### 2026-12-12 — Checklist run at `315d61d`
+
+Items 1–9 ran in order at `315d61d63e13abdac6b052b0b6b5426ccf37c855`, after the approved change to
+row 9, with `git status --short` empty. The surface is the committed Git tree, through the CLI.
+Every outcome equals its Expected, all on one commit, so the checklist is the ticket's coverage
+report (C3); later commits that change only this file count as the same commit. Item 10 is
+`(stage 8)`.
+
+```text
+### 1
+B 71a9bab85f2fafbf67c019395a299c5225903302; HEAD 315d61d63e13abdac6b052b0b6b5426ccf37c855
+target texts read from .proj.specs/0006-docs-only-ticket-process/traceability.md at B: ['T1', 'T2', 'T6', 'T8', 'T9', 'T13', 'T14', 'T15']
+  docs/agents/workflow.md T2: occurs 1 time(s) at HEAD
+  docs/agents/workflow.md T1: occurs 1 time(s) at HEAD
+  docs/agents/workflow.md T15: occurs 1 time(s) at HEAD
+  docs/agents/workflow.md: HEAD equals B with T2+T1+T15 applied: True
+RESULT: PASS
+exit=0
+### 2
+B 71a9bab85f2fafbf67c019395a299c5225903302; HEAD 315d61d63e13abdac6b052b0b6b5426ccf37c855
+target texts read from .proj.specs/0006-docs-only-ticket-process/traceability.md at B: ['T1', 'T2', 'T6', 'T8', 'T9', 'T13', 'T14', 'T15']
+  AGENTS.md T6: occurs 1 time(s) at HEAD
+  AGENTS.md T14: occurs 1 time(s) at HEAD
+  AGENTS.md: HEAD equals B with T6+T14 applied: True
+RESULT: PASS
+exit=0
+### 3
+B 71a9bab85f2fafbf67c019395a299c5225903302; HEAD 315d61d63e13abdac6b052b0b6b5426ccf37c855
+target texts read from .proj.specs/0006-docs-only-ticket-process/traceability.md at B: ['T1', 'T2', 'T6', 'T8', 'T9', 'T13', 'T14', 'T15']
+  docs/agents/issue-tracker.md T8: occurs 1 time(s) at HEAD
+  docs/agents/issue-tracker.md: HEAD equals B with T8 applied: True
+  GLOSSARY.md T9: occurs 1 time(s) at HEAD
+  GLOSSARY.md: HEAD equals B with T9 applied: True
+RESULT: PASS
+exit=0
+### 4
+B 71a9bab85f2fafbf67c019395a299c5225903302; HEAD 315d61d63e13abdac6b052b0b6b5426ccf37c855
+target texts read from .proj.specs/0006-docs-only-ticket-process/traceability.md at B: ['T1', 'T2', 'T6', 'T8', 'T9', 'T13', 'T14', 'T15']
+  OQ numbers at B: max 8; T13 numbers [9, 10]; next unused [9, 10]
+  .proj.specs/OPEN-QUESTIONS.md T13: occurs 1 time(s) at HEAD
+  .proj.specs/OPEN-QUESTIONS.md: HEAD equals B with T13 applied: True
+RESULT: PASS
+exit=0
+### 5
+B 71a9bab85f2fafbf67c019395a299c5225903302; B0 32a51620afcdffce920459ab662d7f42173b7217
+  docs/agents/workflow.md  B 6a45617dd02976f26751379e3890ef4b977184c3  B0 6a45617dd02976f26751379e3890ef4b977184c3  equal
+  AGENTS.md  B c04e92edab27ed6e9aeddaa3688ec0567a72ba0b  B0 c04e92edab27ed6e9aeddaa3688ec0567a72ba0b  equal
+  docs/agents/issue-tracker.md  B 5e2c709675d1bad8a374602b2fa0f15ed0b05363  B0 5e2c709675d1bad8a374602b2fa0f15ed0b05363  equal
+  GLOSSARY.md  B 5ac50228b7d10f7c27decf44b7e69953fcb4dd26  B0 5ac50228b7d10f7c27decf44b7e69953fcb4dd26  equal
+  .proj.specs/OPEN-QUESTIONS.md  B 2d34a63c100aece7617544bb9c6e28c2cf02c177  B0 2d34a63c100aece7617544bb9c6e28c2cf02c177  equal
+RESULT: no drift
+exit=0
+### 6
+B 71a9bab85f2fafbf67c019395a299c5225903302; merge-base with HEAD 71a9bab85f2fafbf67c019395a299c5225903302; first commit bd8db607bbdb32e85d13bd1918b224ecd1081f8f
+  first commit files: .proj.tickets/0006-docs-only-ticket-process/T-0009-docs-only-ticket-process.md
+  first Comment added: +### 2026-12-12 — Base B, drift check and checks at B
+  B line names 71a9bab85f2fafbf67c019395a299c5225903302: yes
+RESULT: PASS
+exit=0
+### 7
+git diff 71a9bab85f2fafbf67c019395a299c5225903302...HEAD --name-only (HEAD 315d61d63e13abdac6b052b0b6b5426ccf37c855):
+  .proj.specs/OPEN-QUESTIONS.md  allowed
+  .proj.tickets/0006-docs-only-ticket-process/T-0009-docs-only-ticket-process.md  allowed
+  AGENTS.md  allowed
+  GLOSSARY.md  allowed
+  docs/agents/issue-tracker.md  allowed
+  docs/agents/workflow.md  allowed
+RESULT: PASS
+exit=0
+### 8
+HEAD 315d61d63e13abdac6b052b0b6b5426ccf37c855
+  epic tickets: .proj.tickets/0006-docs-only-ticket-process/T-0009-docs-only-ticket-process.md
+  keys: docs_only: true, verbatim: true
+  Deliverable lists T1: 1
+  Deliverable lists T2: 1
+  Deliverable lists T6: 1
+  Deliverable lists T8: 1
+  Deliverable lists T9: 1
+  Deliverable lists T13: 1
+  Deliverable lists T14: 1
+  Deliverable lists T15: 1
+  Z1 approval Comment with the owner's words: present
+RESULT: PASS
+exit=0
+### 9
+HEAD 315d61d63e13abdac6b052b0b6b5426ccf37c855; /opt/homebrew/bin/python3; Python 3.14.3
+PASS: shared instructions, 45 skills across Claude/Codex trees, invocation policies, helper assets, native role configs, the glossary convention and license references
+Static/offline checks only; confirm discovery in fresh Claude Code and Codex sessions.
+FAIL: test_deeply_nested_baseline_is_a_baseline_line (test_check_style_skills.Round2Test.test_deeply_nested_baseline_is_a_baseline_line)
+FAIL: test_i1_deep_nesting (test_verify_project.ProvenanceInputTest.test_i1_deep_nesting)
+Ran 346 tests in 15.156s
 FAILED (failures=2)
 PASS: 5 style skills match the baseline generated from d1c8857
 exit: verify-project 0; unittest 1 (failure lines as-at-B); check_style_skills 0
