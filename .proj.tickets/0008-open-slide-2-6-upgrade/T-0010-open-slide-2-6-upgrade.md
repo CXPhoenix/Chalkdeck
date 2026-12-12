@@ -11,7 +11,7 @@ blocked_by: []
 The repository runs `@open-slide/core` 2.2.0. Version 2.6.0 brings the error panel, export fixes
 and the new Themes gallery, but also an agent panel that can change any file from the dev UI and a
 one-click update that can cross a major version, both outside the review either delivery track
-requires. Spec `.proj.specs/0008-open-slide-2-6-upgrade/spec.en.md` (revision 4) and its
+requires. Spec `.proj.specs/0008-open-slide-2-6-upgrade/spec.en.md` (revision 6) and its
 `traceability.md` define the change; this ticket lands the upgrade and both switches and verifies
 them. The documentation (T3–T5) lands in T-0011, after this ticket ("Stage-4 ruling").
 
@@ -2743,3 +2743,89 @@ exit
 $ python3 -m unittest discover -s scripts -p 'test_*.py' > /dev/null 2>&1; echo exit $?
 exit 0
 ````
+
+### 2026-12-13 — Stage 6 round 2 and plan A
+
+The second stage-6 review (both axes, on `e1ff969..72f7ca4`) found no defect in the change and found
+the remediation's records weaker than the rules. Medium findings: the three approvals during T-0010
+("採用 A", "照方案進行", "修正後重跑") were recorded without the commit that holds what was approved,
+and the changed checks of rows 22, 24, 26 and 27 were never written into this table; the driver
+source recorded as "as run in run 3" differs from the file that ran (the path masking applied to the
+record rewrote one regular expression into invalid Python; the file that ran is unchanged); row 24
+checked a global reveal count; run 3 reused a browser session name whose run-2 session was never
+closed, so a fresh profile is not shown; row 26's accessibility-tree check had no positive control;
+rows 30 and 32 did not assert slide content; rows 12–20 had no recorded commands for the control
+runs. Low findings included wording in revision 5, the self-check row, the Definitions entry not
+carrying the rule, this ticket's Context naming revision 4, and local environment details and slide
+text in the evidence.
+
+The parent put plan A to the repository owner: write the amended rows into this table and the driver
+into `.proj.specs/0008-open-slide-2-6-upgrade/reports/T-0010/`, commit them, and have the owner
+approve that commit before anything runs; run rows 10–34 once with that driver, including the switch
+and base copies; correct the wording findings; run M8 and M34 last on the final HEAD. The question
+was: "要採用方案 A 嗎？" The owner answered: "採用方案 A". The wording corrections are in the commit
+that adds this Comment (traceability and spec revision 6, this ticket's Context).
+
+### 2026-12-13 — Test plan table, revision 2 (rows 10–34; awaiting the repository owner's approval)
+
+Rows 1–9 stand as approved and recorded. Rows 10–34 below replace their earlier Check column and
+make each Expected explicit; every Expected keeps the meaning of the approved table and of its
+matrix row. Rows 35–36 run afterwards as approved, on the final HEAD under the rule in
+`traceability.md` ("Ruling during T-0010"), with row 35 also checking this ticket's own scope.
+
+**Harness.** All of rows 10–34 run in one invocation of
+`.proj.specs/0008-open-slide-2-6-upgrade/reports/T-0010/driver.py` (sha256
+`88047342cabffe827712d27475575e5e6dd310ff979273ff1363a1702d3f6280`), on the committed, clean
+ticket branch, as `python3 -I driver.py <repo> <tmp>` with `<tmp>` an empty directory outside the
+repository, Node 22.22.3 / pnpm 11.14.0 and agent-browser 0.29.1. The file that runs is the committed
+file; its sha256 is printed first in the output and must equal the value above. The driver:
+
+- prints every shell command exactly as run, with stdout and stderr in one stream and its exit code;
+  every command in a scratch copy is one invocation starting `cd "<tmp>/<copy>" &&`, and the control
+  runs and the filter add the `test "$(git rev-parse --show-toplevel)" = "<tmp>/<copy>" &&` guard in
+  the same invocation;
+- starts and stops every server itself, prints the caller's `OPEN_SLIDE_MANAGED_CORE` and `OSD_BASE`
+  and the startup output, reads the port from it, and after stopping checks the port refuses;
+- opens each origin (dev `:5173`, scaffold copy `:5180`, preview) in its own agent-browser session:
+  it first closes any session of that name, launches with a new empty profile directory and shows the
+  browser wrote into it, sets 1440×900, picks English in the language menu and reads back the menu's
+  checked item, and stops if either is not as set;
+- treats an agent-browser command that exits non-zero, an `eval` that does not return JSON, a missing
+  page indicator, or a state that does not settle within 9 s as a stop;
+- stops at the first check that differs from Expected, stops its servers and sessions, and exits 1.
+
+Its output is written to `reports/T-0010/run.log` with local paths replaced by `<repo>`, `<tmp>` and
+`~`; the log prints no slide text and lists no worktree other than the scratch copies.
+
+| # | Matrix | Check (driver) | Expected |
+|---|---|---|---|
+| 10 | M10 | working checkout, `pnpm dev`; `GET /__agent/status` | `200`; JSON `enabled: false`, `providers: []` |
+| 11 | M18 | working checkout, `pnpm dev` with `OSD_BASE=/x/` in the caller only; `GET /` | `200`; full body recorded |
+| 12 | M4 | switch copy: `node -v && pnpm -v && pnpm install --frozen-lockfile` | Node 22.x, pnpm 11; exit 0; no `Ignored build scripts` |
+| 13 | M5 | switch copy: `pnpm exec open-slide sync:skills --dry-run` | the five managed skills `(unchanged)`; `0 added, 0 updated, 5 unchanged` |
+| 14 | M11 | switch copy, `pnpm dev`: `GET /__agent/sessions`; `POST /__agent/install` `{"provider":"claude"}` | each `404`, `{"error":"agent panel disabled"}` |
+| 15 | M15 (1) | switch copy, guarded `env -u OPEN_SLIDE_MANAGED_CORE pnpm exec open-slide dev`; `GET /__update-check` | `200`; `latest` a version string |
+| 16 | M14 | switch copy, `pnpm dev`; `GET /__update-check` | `200`; `latest: null`, `outdated: false` |
+| 17 | M16 | same server; `POST /__update-package`; then `git status --porcelain` in the copy | `409`; status empty |
+| 18 | M15 (2) | control run again, after row 17; copy removed afterwards | as row 15. Rows 15 and 18 both valid, or AC4 is not judged |
+| 19 | M19 | base copy: install; `OSD_BASE=/x/ pnpm build`, then `pnpm build`; root-relative `src`/`href` of `dist/index.html` | at least one; all start with `/x/`, then none does |
+| 20 | M20 | working checkout: `pnpm build` | exit 0 |
+| — | switch gate | rows 10, 14–18 passed in this run | otherwise rows 21–26 do not run |
+| 21 | M36 | dev: `/`; links of the form `/s/<id>` | exactly the three decks; no error element; no console error |
+| 22 | M21 | walk each deck; on every page: `Notes page N/M`, `<main>` size, text length, media count | pages 1..M in order, each once; on every page `<main>` has a non-zero size and text or media, and no error element; no console error per deck. Page counts kept for row 25 |
+| 23 | M22 | `/themes` card; then walk `/themes/fhsh-isiphs-universal` | card listed with ≥1 swatch outside its preview; viewer pages 01..NN in order, each with preview text and no error element; no console error |
+| 24 | M23 | present mode on `ctf-competition-practice`; right arrow until three presses change nothing; state = fullscreen, URL `p`, player counters (all equal), counts of `revealed`/`pending` steps; a state is taken when two samples 0.3 s apart agree | enters fullscreen on page 1; a press on the same page raises `revealed` and lowers `pending`; a press that changes page moves one page forward and leaves the old page with `pending` 0; at least one page is entered with pending steps (positive control) and each such page gets at least one reveal; ends on M/M with URL `p` = M and `pending` 0; Escape leaves fullscreen; no console error |
+| 25 | M30 | per deck: replace `window.print` as M30 states; ⌘K, type `Export as PDF`, check it is the selected option, Enter | stored frame count equals row 22's page count; no console error |
+| 26 | M12 | `getting-started` page 1: accessibility tree before opening; open the agent toolbar button; tree and panel; close; tree and close-button box | before: tree non-empty without the panel; open: tree holds `Connect an agent` and `Close agent panel` (positive control); panel holds `The agent panel is disabled in open-slide.config.ts.`, no `Connect` button, no provider name, no input; after closing: tree non-empty without either string, close button not visible; no console error |
+| 27 | M24 | scaffold copy: install; `pnpm new:deck m24-check`; `pnpm dev --port 5180`; page 1 | page 1 shows its slide (as row 22); no console error |
+| 28 | M32 | insert `const broken = ;` after the last import; then restore the file and reload | `[data-osd-slide-error]` appears; sha256 identical after restoring; page 1 shows its slide; no console error; copy removed |
+| 29 | M27 | public copy: install; guarded filter under `bash -eo pipefail` with `GITHUB_OUTPUT`; `OSD_BASE=/ pnpm build`; `cp`; `ls -d slides/*/`; `grep -rF -l` per title | only `slides/ctf-competition-practice/`; public title found (control); each private title: exit 1, no file |
+| 30 | M25 | preview: `/` links; `/s/ctf-competition-practice` slide; its embed, counters before and after the right arrow | links exactly the public deck; the deck shows its slide; embed on page 1, then page 2 of the same total; no console error on each |
+| 31 | M26 | `/s/<private>/embed` for both, text read 10 s after load | neither private title |
+| 32 | M31 | `/themes`; `/themes/fhsh-isiphs-universal` | `/themes` lists the theme card, no private title; the theme page has preview text and names the public deck (control), no private title; the path `slides/fhsh-isiphs-demo/index.tsx` may show (S3); no console error on each |
+| 33 | M29 | `git diff <B0> HEAD -- slides/`; `git status --porcelain -- slides/` | both empty |
+| 34 | M37 | `git worktree list --porcelain` | no worktree under `<tmp>` |
+
+Rows 35–36 as approved, with one addition to row 35: `git diff --name-only <B> HEAD` lists only this
+ticket's Deliverable files (`package.json`, `pnpm-lock.yaml`, `open-slide.config.ts`, files under the
+five managed skills, this ticket file, and files under `.proj.specs/0008-open-slide-2-6-upgrade/`).

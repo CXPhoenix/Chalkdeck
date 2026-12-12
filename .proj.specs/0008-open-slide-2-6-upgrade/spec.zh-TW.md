@@ -1,11 +1,11 @@
 ---
 synced_from: spec.en.md
-synced_from_sha: b4f286547538bf9d0e258a615eec78094dd33ab8
+synced_from_sha: 1cf16800b44a68217bc2b39f75333620659ca6b0
 ---
 
 # Spec 0008：升級 open-slide 至 2.6.0，並關閉 agent panel 與 app 內更新
 
-本文件是 `spec.en.md` revision 5 的稽核用翻譯，以英文版為準。發現錯誤時，先改英文版，再重新產生這份翻譯。
+本文件是 `spec.en.md` revision 6 的稽核用翻譯，以英文版為準。發現錯誤時，先改英文版，再重新產生這份翻譯。
 
 本 spec 不重複的內容放在 `traceability.md`：
 
@@ -19,7 +19,7 @@ Revision 3 套用 S1–S3 與第 2 輪的 parent 修正。依 S4，本版自審�
 
 Revision 4 套用 2026-12-12 的 stage 4 裁決：本 epic 分兩張票落地，只含 T3、T4、T5 的那張是純文件票。與 revision 3 相同，本版自審後不再送審；裁決記在 `traceability.md` 的「Stage-4 ruling」一節。
 
-Revision 5 不改任何需求：`traceability.md` 記錄 T-0010 執行中（2026-12-13）的兩項裁決，收窄 console error 的判定方式，並明定 M8、M34 在哪個 commit 上跑。
+Revision 5、6 不改本文件的任何 AC。它們在 `traceability.md` 記錄 T-0010 執行中（2026-12-13）的三項裁決：console error 規則新增一項排除，針對一則 React 開發模式警告，每次全新導覽最多排除一則，經由 Renders 影響 AC6、AC7；M8、M34 最後在已 commit 的 HEAD 上跑；票上修訂過的檢查以 commit 中的文字取得核准。
 
 ## 問題陳述
 

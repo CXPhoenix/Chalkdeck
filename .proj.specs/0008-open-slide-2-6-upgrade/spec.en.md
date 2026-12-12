@@ -1,7 +1,7 @@
 ---
 epic: 0008-open-slide-2-6-upgrade
 status: draft
-revision: 5
+revision: 6
 ---
 
 # Spec 0008 — Upgrade open-slide to 2.6.0 with the agent panel and in-app update switched off
@@ -20,8 +20,10 @@ Revision 4 applies the stage-4 ruling of 2026-12-12: the epic lands in two ticke
 ticket that carries only T3, T4 and T5 is documentation-only. Like revision 3 it is self-checked
 and not reviewed again; `traceability.md` records the ruling under "Stage-4 ruling".
 
-Revision 5 changes no requirement: `traceability.md` records two rulings made during T-0010
-(2026-12-13) that narrow how a console error is judged and fix when M8 and M34 run.
+Revisions 5 and 6 change no AC in this file. In `traceability.md` they record three rulings made
+during T-0010 (2026-12-13): the console-error rule gains one exclusion for a React development
+warning, at most once per fresh navigation, which bears on AC6 and AC7 through Renders; M8 and
+M34 run last on a committed HEAD; and the ticket's amended checks are approved as committed text.
 
 ## Problem Statement
 
