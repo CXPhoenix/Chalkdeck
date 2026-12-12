@@ -635,7 +635,7 @@ ticket or open question, outside this ticket's scope.
 Row 9 before the change, with its old Expected:
 
 ```text
-| 9 | AC6 (X4; Q7) | `sh $S/checks.sh` (Python 3.13.11 pinned; no skill files change, so no skill tests) | exit 0 from all three checks; `git status --short` prints nothing; `RESULT: PASS` | `b961748`: exit 0, `RESULT: PASS`; outcome equals Expected (output: Comment "Checklist run at b961748"); `315d61d`: exit 0, `RESULT: PASS`; outcome equals Expected (Comment "Checklist run at 315d61d") |
+| 9 | AC6 (X4; Q7) | `sh $S/checks.sh` (Python 3.13.11 pinned; no skill files change, so no skill tests) | exit 0 from all three checks; `git status --short` prints nothing; `RESULT: PASS` | `b961748`: exit 0, `RESULT: PASS`; outcome equals Expected (output: Comment "Checklist run at b961748") |
 ```
 
 `checks.sh` revision 2 (revision 1 stays in the script sources above):
