@@ -116,7 +116,7 @@ B = `fde3940bc6fd734a6a914df9e072c6788bb272c4` (`origin/main` after PR #18). The
 `a43482af0b264121b645748d6fb948f7b171605a`; every file this ticket touches is identical at B0 and B
 (`git diff --stat a43482a fde3940` lists only `.proj.specs/0008-…` and `.proj.tickets/0008-…`).
 
-### 2026-12-13 — Test plan table (draft, awaiting the repository owner's approval)
+### 2026-12-13 — Test plan table
 
 Under R3 there is no red step and no mutation column: each row is one check, run once in the order
 below, and its result goes into the measured-results table that replaces the coverage report table.
@@ -184,3 +184,11 @@ placeholders here.
 repository owner before anything else runs; rows 9, 12 and 29 name their own stop. If the agent
 switch fails (rows 10, 14 or 26), the upgrade does not land until the owner decides. A scripted
 check's source and full output go into the record.
+
+### 2026-12-13 — Test plan table approval
+
+The table above, as committed in `ab099ea`, was put to the repository owner in the conversation with
+the question "要照這份 test plan table 核准 T-0010 嗎？". The owner answered: "核准".
+
+Only the heading of the table's Comment changed after approval (the word "draft" removed); no row
+changed.
