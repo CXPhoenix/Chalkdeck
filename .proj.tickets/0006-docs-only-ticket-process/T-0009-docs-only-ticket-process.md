@@ -121,3 +121,254 @@ tests already fail at B: `test_i1_deep_nesting` (`test_verify_project.py`) and
 `test_deeply_nested_baseline_is_a_baseline_line` (`test_check_style_skills.py`). Both expect
 100,000-deep JSON nesting to fail to parse, and Python 3.14's `json` parses it. This ticket does
 not change those tests; the finding is reported to the owner with the checklist.
+
+### 2026-12-12 — Acceptance checklist (draft, awaiting the owner's approval)
+
+The form is T1's. `<B>` is `71a9bab85f2fafbf67c019395a299c5225903302`; `$S` is the folder holding
+the scripts below, kept outside the repository. Every item runs from the repository root on a
+committed tree. Items 1–4 compare exactly, character for character, which implies the spec's Match
+rule; because each file must equal its B version with only its regions applied, they also check X2
+(every changed line belongs to a region) and "nothing else changes".
+
+| # | Acceptance criterion | How it is checked | Expected | Result |
+|---|---|---|---|---|
+| 1 | AC1 (T15, T1, T2; K, A, L, V, C, Q, S rows; T-rows; X2) | `python3 -I $S/compare.py <B> docs/agents/workflow.md` | exit 0; each of T2, T1, T15 occurs once at HEAD; the file equals B with them applied; `RESULT: PASS` | |
+| 2 | AC2 (T6, T14; K15; X2) | `python3 -I $S/compare.py <B> AGENTS.md` | exit 0; T6 and T14 occur once; file equals B with them applied; `RESULT: PASS` | |
+| 3 | AC3 (T8, T9; X2) | `python3 -I $S/compare.py <B> docs/agents/issue-tracker.md GLOSSARY.md` | exit 0; T8 and T9 occur once; each file equals B with its text applied; `RESULT: PASS` | |
+| 4 | AC4 (T13; X2) | `python3 -I $S/compare.py <B> .proj.specs/OPEN-QUESTIONS.md` | exit 0; next unused numbers at B are `[9, 10]`, equal to T13's; file equals B with T13 appended; `RESULT: PASS` | |
+| 5 | AC6 (X5) | `sh $S/drift.sh <B>` | exit 0; all five files `equal`; `RESULT: no drift` | |
+| 6 | AC6 (X3) | `sh $S/base.sh <B>` | exit 0; the first commit changes only the ticket file; its first added Comment is the Base B record naming `<B>`; `RESULT: PASS` | |
+| 7 | AC6 (X1, Q5) | `sh $S/scope.sh <B>` | exit 0; every file `allowed`; `RESULT: PASS` | |
+| 8 | AC6 (X6), AC7 (Z1) | `sh $S/ticket.sh` | exit 0; T-0009 is the epic's only ticket; both keys `true`; each of the eight texts listed once under Deliverable; the Z1 Comment with "核准，一張票" present; `RESULT: PASS` | |
+| 9 | AC6 (X4; Q7) | `sh $S/checks.sh` (Python 3.13.11 pinned; no skill files change, so no skill tests) | exit 0 from all three checks; `git status --short` prints nothing; `RESULT: PASS` | |
+| 10 | AC5 (E1) `(stage 8)` | built-in browser pane (an accepted native browser tool, stage 8): `navigate` to `https://github.com/CXPhoenix/Chalkdeck/blob/tickets/T-0009/docs-only-ticket-process/<file>` for each of the five files, then `read_page` (accessibility tree) and `get_page_text`; for each relative link a landed text adds, `navigate` to its target | each page shows rendered Markdown, not raw text or an error; T1's three tables and the Pipeline table are tables with their header cells in the accessibility tree; T8's YAML is a code block; the links `issue-tracker.md` (T1, T15), `OPEN-QUESTIONS.md` (T1), ADR-0006 (T1) and `workflow.md` (T8) open file pages; each landed region's page text recorded | |
+
+Item 5 already ran at B (Comment above); it reruns with the others. Item 9's interpreter: see the
+Python 3.14 note in the Comment above.
+
+**Script sources.**
+
+`compare.py`:
+
+```python
+"""T-0009 region comparison (AC1-AC4, T-rows, X2).
+
+Usage: python3 -I compare.py <B> <file>...   (run from the repository root)
+
+Reads the target texts from traceability.md as it stands at B (the spec on
+`main` at the ticket's B, S6), builds each file's expected content from the
+file at B by replacing or inserting exactly the regions the texts name, and
+compares it with the file at HEAD. Equality is exact, character for
+character, which implies the spec's Match rule; it also proves that nothing
+outside the regions changed (X2). Reads committed trees only.
+"""
+import re
+import subprocess
+import sys
+
+SPEC = ".proj.specs/0006-docs-only-ticket-process/traceability.md"
+
+
+def show(rev, path):
+    return subprocess.run(["git", "show", f"{rev}:{path}"], check=True,
+                          capture_output=True, text=True).stdout
+
+
+def texts(spec):
+    out = {}
+    for m in re.finditer(r"^\*\*(T\d+), [^\n]*\n(?:[^\n]*\n)*?\n````markdown\n(.*?)\n````\n",
+                         spec, re.M | re.S):
+        out[m.group(1)] = m.group(2)
+    return out
+
+
+def para_span(lines, start):
+    """Index range [start, end) of the paragraph beginning at line `start`."""
+    end = start
+    while end < len(lines) and lines[end].strip():
+        end += 1
+    return start, end
+
+
+def find_one(lines, pred, what, lo=0, hi=None):
+    hi = len(lines) if hi is None else hi
+    hits = [i for i in range(lo, hi) if pred(lines[i])]
+    if len(hits) != 1:
+        raise SystemExit(f"anchor {what!r}: {len(hits)} hits at B, expected 1")
+    return hits[0]
+
+
+def replace(lines, a, b, text):
+    return lines[:a] + text.split("\n") + lines[b:]
+
+
+def insert_after(lines, end, text):
+    # end: index just past the anchor paragraph; one blank line before the block,
+    # and one after it, before the existing blank line + next content.
+    return lines[:end] + [""] + text.split("\n") + lines[end:]
+
+
+def build(path, base, T):
+    assert base.endswith("\n") and not base.endswith("\n\n"), "B file must end in one newline"
+    L = base[:-1].split("\n")
+    applied = []
+    if path == "docs/agents/workflow.md":
+        s4 = find_one(L, lambda x: x == "## Stage 4 — Break into tickets", "stage 4 heading")
+        s5 = find_one(L, lambda x: x == "## Stage 5 — Implement", "stage 5 heading")
+        s6 = find_one(L, lambda x: x == "## Stage 6 — Review the change", "stage 6 heading")
+        s7 = find_one(L, lambda x: x == "## Stage 7 — Security review", "stage 7 heading")
+        # Work bottom-up so earlier indices stay valid.
+        r = find_one(L, lambda x: x.startswith("Run `/code-review`."), "Run /code-review", s6, s7)
+        L = insert_after(L, para_span(L, r)[1], T["T2"]); applied.append("T2")
+        g5 = find_one(L, lambda x: x.startswith("**Gate:**"), "stage 5 gate", s5, s6)
+        L = replace(L, s5, para_span(L, g5)[1], T["T1"]); applied.append("T1")
+        g4 = find_one(L, lambda x: x.startswith("**Gate:**"), "stage 4 gate", s4, s5)
+        L = replace(L, g4, para_span(L, g4)[1], T["T15"]); applied.append("T15")
+    elif path == "AGENTS.md":
+        h = find_one(L, lambda x: x == "## Hard rules", "Hard rules heading")
+        i2 = find_one(L, lambda x: x.startswith("2. **Two tables gate"), "hard rule 2", h)
+        i3 = find_one(L, lambda x: x.startswith("3. "), "hard rule 3", i2)
+        L = replace(L, i2, i3, T["T6"]); applied.append("T6")
+        p = find_one(L, lambda x: x.startswith("| 5 | Implement |"), "pipeline row 5")
+        L = replace(L, p, p + 1, T["T14"]); applied.append("T14")
+    elif path == "docs/agents/issue-tracker.md":
+        a = find_one(L, lambda x: x.startswith("Tickets are single-file and English-primary"), "tickets para")
+        L = insert_after(L, para_span(L, a)[1], T["T8"]); applied.append("T8")
+    elif path == "GLOSSARY.md":
+        w = find_one(L, lambda x: x == "## Work", "Work heading")
+        a = find_one(L, lambda x: x.startswith("**Template work**"), "Template work entry", w)
+        end = para_span(L, a)[1]
+        if end != len(L):
+            L = insert_after(L, end, T["T9"])
+        else:  # inserted block ends the file
+            L = L + [""] + T["T9"].split("\n")
+        applied.append("T9")
+    elif path == ".proj.specs/OPEN-QUESTIONS.md":
+        nums = [int(n) for n in re.findall(r"^## OQ-(\d+) ", base, re.M)]
+        want = [max(nums) + 1, max(nums) + 2]
+        got = [int(n) for n in re.findall(r"^## OQ-(\d+) ", T["T13"], re.M)]
+        print(f"  OQ numbers at B: max {max(nums)}; T13 numbers {got}; next unused {want}")
+        if got != want:
+            raise SystemExit("T13 must be renumbered under the Drift definition")
+        L = L + [""] + T["T13"].split("\n"); applied.append("T13")
+    else:
+        raise SystemExit(f"no regions for {path}")
+    return "\n".join(L) + "\n", applied
+
+
+def main():
+    b, files = sys.argv[1], sys.argv[2:]
+    T = texts(show(b, SPEC))
+    print(f"B {b}; HEAD {subprocess.run(['git','rev-parse','HEAD'],capture_output=True,text=True).stdout.strip()}")
+    print(f"target texts read from {SPEC} at B: {sorted(T, key=lambda k: int(k[1:]))}")
+    ok = True
+    for f in files:
+        exp, applied = build(f, show(b, f), T)
+        head = show("HEAD", f)
+        for t in applied:
+            n = head.count(T[t])
+            print(f"  {f} {t}: occurs {n} time(s) at HEAD")
+            ok &= n == 1
+        same = head == exp
+        print(f"  {f}: HEAD equals B with {'+'.join(applied)} applied: {same}")
+        if not same:
+            import difflib
+            sys.stdout.writelines(difflib.unified_diff(exp.splitlines(True), head.splitlines(True),
+                                                       "expected", "HEAD"))
+        ok &= same
+    print("RESULT:", "PASS" if ok else "FAIL")
+    sys.exit(0 if ok else 1)
+
+
+main()
+```
+
+`drift.sh`:
+
+```sh
+#!/bin/sh
+# T-0009 drift check (X5). Usage: sh drift.sh <B>   (from the repository root)
+# No drift when each landed file's blob is equal at B and B0; then every region,
+# and every paragraph an inserted region follows, is equal too.
+B0=32a51620afcdffce920459ab662d7f42173b7217
+B=$1; rc=0
+echo "B $(git rev-parse "$B"); B0 $B0"
+for f in docs/agents/workflow.md AGENTS.md docs/agents/issue-tracker.md GLOSSARY.md .proj.specs/OPEN-QUESTIONS.md; do
+  x=$(git rev-parse "$B:$f"); y=$(git rev-parse "$B0:$f")
+  if [ "$x" = "$y" ]; then r=equal; else r=DIFFERENT; rc=1; fi
+  echo "  $f  B $x  B0 $y  $r"
+done
+[ $rc = 0 ] && echo "RESULT: no drift" || echo "RESULT: blob differs; check the region by hand and stop"
+exit $rc
+```
+
+`base.sh`:
+
+```sh
+#!/bin/sh
+# T-0009 base (X3). Usage: sh base.sh <B>
+# The branch's first commit changes only the ticket file, and the first Comment
+# it adds is the B record naming <B>.
+B=$1; T=.proj.tickets/0006-docs-only-ticket-process/T-0009-docs-only-ticket-process.md
+first=$(git rev-list --reverse "$B"..HEAD | head -1)
+echo "B $B; merge-base with HEAD $(git merge-base "$B" HEAD); first commit $first"
+files=$(git diff-tree --no-commit-id --name-only -r "$first"); echo "  first commit files: $files"
+h=$(git diff "$B" "$first" -- "$T" | grep '^+### ' | head -1); echo "  first Comment added: $h"
+git diff "$B" "$first" -- "$T" | grep -q "^+B: \`$B\`" && bl=yes || bl=no; echo "  B line names $B: $bl"
+[ "$(git merge-base "$B" HEAD)" = "$B" ] && [ "$files" = "$T" ] && echo "$h" | grep -q 'Base B' && [ $bl = yes ] \
+  && { echo "RESULT: PASS"; exit 0; }; echo "RESULT: FAIL"; exit 1
+```
+
+`scope.sh`:
+
+```sh
+#!/bin/sh
+# T-0009 scope (X1, Q5). Usage: sh scope.sh <B>
+B=$1; rc=0
+echo "git diff $B...HEAD --name-only (HEAD $(git rev-parse HEAD)):"
+for f in $(git diff "$B"...HEAD --name-only); do
+  case "$f" in
+    docs/agents/workflow.md|AGENTS.md|docs/agents/issue-tracker.md|GLOSSARY.md|.proj.specs/OPEN-QUESTIONS.md|\
+    .proj.tickets/0006-docs-only-ticket-process/T-0009-docs-only-ticket-process.md|\
+    .proj.specs/0006-docs-only-ticket-process/review/*|.proj.specs/0006-docs-only-ticket-process/reports/*) echo "  $f  allowed";;
+    *) echo "  $f  OUT OF SCOPE"; rc=1;;
+  esac
+done
+[ $rc = 0 ] && echo "RESULT: PASS" || echo "RESULT: FAIL"; exit $rc
+```
+
+`ticket.sh`:
+
+```sh
+#!/bin/sh
+# T-0009 ticket checks (X6, AC7). Usage: sh ticket.sh   (from the repository root)
+T=.proj.tickets/0006-docs-only-ticket-process/T-0009-docs-only-ticket-process.md; rc=0
+echo "HEAD $(git rev-parse HEAD)"
+l=$(git ls-tree --name-only HEAD .proj.tickets/0006-docs-only-ticket-process/); echo "  epic tickets: $l"
+[ "$l" = "$T" ] || rc=1
+git show HEAD:$T | grep -qx 'docs_only: true' && git show HEAD:$T | grep -qx 'verbatim: true' && echo "  keys: docs_only: true, verbatim: true" || { echo "  keys: MISSING"; rc=1; }
+d=$(git show HEAD:$T | awk '/^## Deliverable/{f=1;next} /^## /{f=0} f')
+for t in T1 T2 T6 T8 T9 T13 T14 T15; do
+  n=$(printf '%s\n' "$d" | grep -o "\b$t\b" | wc -l | tr -d ' '); echo "  Deliverable lists $t: $n"; [ "$n" = 1 ] || rc=1
+done
+git show HEAD:$T | grep -q '^### 2026-11-09 — Stage 4 breakdown approval (Z1)$' && git show HEAD:$T | grep -q '^The owner answered: "核准，一張票"\.$' \
+  && echo "  Z1 approval Comment with the owner's words: present" || { echo "  Z1 approval: MISSING"; rc=1; }
+[ $rc = 0 ] && echo "RESULT: PASS" || echo "RESULT: FAIL"; exit $rc
+```
+
+`checks.sh`:
+
+```sh
+#!/bin/sh
+# T-0009 final checks (X4, Q7). Usage: sh checks.sh   (from the repository root)
+PY=${PY:-/Users/phoenix/.uv.python.global/.venv/bin/python3.13}
+echo "HEAD $(git rev-parse HEAD); $($PY --version)"
+$PY scripts/verify-project.py; a=$?
+u=$($PY -m unittest discover -s scripts -p 'test_*.py' 2>&1); b=$?; printf '%s\n' "$u" | tail -3
+$PY scripts/check_style_skills.py; c=$?
+s=$(git status --short)
+echo "exit: verify-project $a; unittest $b; check_style_skills $c"
+echo "git status --short: [${s}]"
+[ $a = 0 ] && [ $b = 0 ] && [ $c = 0 ] && [ -z "$s" ] && echo "RESULT: PASS" && exit 0
+echo "RESULT: FAIL"; exit 1
+```
