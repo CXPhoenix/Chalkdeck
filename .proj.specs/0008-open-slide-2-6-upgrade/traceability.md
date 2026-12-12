@@ -10,6 +10,9 @@ start at M34. The disposition of every round-1 and round-2 finding is in the las
 
 Revision 4 adds the stage-4 ruling (2026-12-12) and amends T4 under it; see "Stage-4 ruling".
 
+Revision 5 adds the two rulings made during T-0010 (2026-12-13) and one self-check row; see
+"Ruling during T-0010". No requirement, row, AC or target text changes.
+
 Glossary terms used here (`GLOSSARY.md`): Repository owner, Deck, Public deck, Allowlist, Theme,
 Template work, Delivered deck.
 
@@ -204,6 +207,20 @@ answered "採用 A".
 **Console error, amended.** The definition above stands, with one more exclusion: a console message
 of level `error` whose text starts with `Encountered a script tag while rendering React component`.
 Any other console error still counts. No other definition, row, AC or target text changes.
+
+**Second ruling (T-0010 stage 6, 2026-12-13): the exclusion narrowed.** Both stage-6 reviewers
+found the exclusion above wider than the owner's question ("this one next-themes console error"):
+React prints the same text for any component that renders a `<script>`. The parent proposed a
+remediation plan of five points for T-0010 and the owner answered "照方案進行". The two points that
+bear on this file:
+
+- **Console error, as narrowed.** From each fresh navigation, at most **one** console message of
+  level `error` whose text starts with `Encountered a script tag while rendering React component` is excluded. A second such message
+  in the same observation window counts as a console error, as does every other console error.
+  This replaces the amended definition above.
+- **Final HEAD for M8 and M34 in a code ticket of this epic.** M8 and M34 run on a commit `C` after
+  every other record is committed; a later commit that changes only the ticket file counts as `C`,
+  as workflow stage 5 already allows for a documentation-only checklist.
 
 ## Target texts
 
@@ -439,6 +456,7 @@ row that runs only in a scratch copy, with its group; "G" marks a row behind the
 | S1 wording in every text that describes the panel | the Agent switch definition, M12, T1, T3, T4 and the spec say the panel shows a disabled notice and no way to connect; none says "only" |
 | New guarantees vs existing rules | T3 changes one word of B0's license paragraph and says so; T2 leaves `build` without the switch (M19); "Do not touch `package.json`, `open-slide.config.ts`" is a slide-authoring rule and this is template work; the test-gate override is narrowed to the red step and the coverage table and keeps every approval rule (spec, R3); T4 is numbered 0010 because 0009 is held, and T5 is placed by number |
 | Every row names its surface | file, Git, CLI, HTTP, or browser, in the Surface column |
+| Console-error exclusions vs the rule (revision 5) | two exclusions: exactly `/__agent/sessions` answering 404, any number; and at most one console error per fresh navigation starting with the next-themes text. Neither covers a page exception, a failed request to another path, or any other console error; neither depends on a switch, so the switch rows keep their meaning |
 
 ## Disposition of round-1 findings
 

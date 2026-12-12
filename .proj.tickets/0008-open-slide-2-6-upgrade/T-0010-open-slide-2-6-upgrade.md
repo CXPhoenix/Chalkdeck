@@ -93,6 +93,8 @@ expected result) is written into this file at stage 5 and approved before any ot
 
 這張票沒有 red step，也沒有 coverage report table（R3），但 test plan table 仍要你明確核准後才開始。`AGENTS.md` 段落、ADR-0010 和索引行在 T-0011。正文以英文為準。
 
+做完之後的補充（2026-12-13）：瀏覽器檢查時，每次全新導覽最多排除一則 next-themes 的 console error（第二則照樣算失敗），這是你核准的裁決。stage 6 的 review 發現紀錄證據不足，因此第 10–11、21–34 列用一支有紀錄的 driver 重跑；M8、M34 最後在只剩票檔會再變動的 commit 上跑。
+
 ## Comments
 
 ### 2026-12-12 — Stage 4 breakdown approval
@@ -1013,3 +1015,44 @@ Ran 346 tests in 9.882s
 OK
 verify-project exit 0
 ````
+
+### 2026-12-13 — Stage 6 findings and the remediation ruling
+
+Stage 6 ran `/code-review` on B `fde3940` … HEAD `e1ff969` with two independent `harness-reviewer`
+passes (Standards, Spec). Neither found a defect in the change itself (T1, T2, the lockfile, M35,
+allowed paths and the vendored skill were confirmed). Both found the evidence in this ticket
+weaker than the definitions require, and two places where the parent did not follow the stop rules:
+
+- Row 25's first attempt returned `null`, not the Expected count; the parent classed it as a harness
+  failure and re-ran with another trigger instead of stopping.
+- Row 26's probe printed `panel open after close: true`; the parent judged the panel closed from
+  other signals (button 0×0, `aria-pressed=false`) instead of stopping.
+
+The parent put a five-point plan to the repository owner: (1) narrow the next-themes exclusion to at
+most one message per fresh navigation, recorded as a row change; (2) re-run rows 21–32 with one
+recorded driver that sets viewport, language and a fresh profile per origin, runs the scaffold copy
+on another port, and records the driver's source, the servers' startup output, install output and
+full HTTP bodies; (3) strengthen rows 22, 24 and 26 — every walked page positively shows slide
+content, present mode records each press's step state so stepped pages are seen going from
+`pending` to `revealed`, and the agent panel's closing is judged by visibility and the
+accessibility tree — with no Expected changed; (4) correct the wording and scope findings and bump
+the traceability revision; (5) run M8 and M34 last on a committed HEAD, with a later commit that
+changes only this ticket file counting as that HEAD. The question was: "要照這 5 點補救方案進行嗎？"
+The owner answered: "照方案進行".
+
+The narrowed definition and the final-HEAD rule are in `traceability.md` (revision 5), "Ruling during
+T-0010", in the commit that adds this Comment. Rows 10 and 11 are re-run too, to record their full
+bodies and startup output; rows 12–20 stand.
+
+**Corrections to earlier records in this ticket** (the earlier text is kept as written):
+
+- The B record's parenthesis should read: the files T1 and T2 replace or edit (`open-slide.config.ts`,
+  `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`) are identical at B0 and B; the
+  `git diff --stat a43482a fde3940` list holds only epic 0008's spec and ticket files.
+- The row-change Comment said the first ruling changed how rows 21–28 judge a console error; the
+  definition it amended is global, so rows 30–32 used it as well (each excluded 0 messages there).
+- The Evidence preface said HTTP outputs were reproduced in full; row 11's body was cut to two lines.
+  The re-run below records full bodies.
+- Rows 1–9 ran as one Python script equivalent to the approved commands (row 6 printed `%H %s`
+  instead of `%H`; row 9 counted the copyright line in Python instead of `grep -F`); outcomes do not
+  depend on the difference.

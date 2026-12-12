@@ -1,7 +1,7 @@
 ---
 epic: 0008-open-slide-2-6-upgrade
 status: draft
-revision: 4
+revision: 5
 ---
 
 # Spec 0008 — Upgrade open-slide to 2.6.0 with the agent panel and in-app update switched off
@@ -19,6 +19,9 @@ reviewed again; `traceability.md` ends with the disposition of every round-1 and
 Revision 4 applies the stage-4 ruling of 2026-12-12: the epic lands in two tickets, and the
 ticket that carries only T3, T4 and T5 is documentation-only. Like revision 3 it is self-checked
 and not reviewed again; `traceability.md` records the ruling under "Stage-4 ruling".
+
+Revision 5 changes no requirement: `traceability.md` records two rulings made during T-0010
+(2026-12-13) that narrow how a console error is judged and fix when M8 and M34 run.
 
 ## Problem Statement
 

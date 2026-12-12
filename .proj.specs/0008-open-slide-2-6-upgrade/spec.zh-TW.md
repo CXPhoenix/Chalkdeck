@@ -1,11 +1,11 @@
 ---
 synced_from: spec.en.md
-synced_from_sha: 7386211979ef036ce34f16fcb9e7a844b788f961
+synced_from_sha: b4f286547538bf9d0e258a615eec78094dd33ab8
 ---
 
 # Spec 0008：升級 open-slide 至 2.6.0，並關閉 agent panel 與 app 內更新
 
-本文件是 `spec.en.md` revision 4 的稽核用翻譯，以英文版為準。發現錯誤時，先改英文版，再重新產生這份翻譯。
+本文件是 `spec.en.md` revision 5 的稽核用翻譯，以英文版為準。發現錯誤時，先改英文版，再重新產生這份翻譯。
 
 本 spec 不重複的內容放在 `traceability.md`：
 
@@ -18,6 +18,8 @@ repo 擁有者的回答原文記在 `grill.md`；第 3 階段的裁決記在 `re
 Revision 3 套用 S1–S3 與第 2 輪的 parent 修正。依 S4，本版自審後不再送審；`traceability.md` 末尾列出第 1、2 輪每項 finding 的處置。
 
 Revision 4 套用 2026-12-12 的 stage 4 裁決：本 epic 分兩張票落地，只含 T3、T4、T5 的那張是純文件票。與 revision 3 相同，本版自審後不再送審；裁決記在 `traceability.md` 的「Stage-4 ruling」一節。
+
+Revision 5 不改任何需求：`traceability.md` 記錄 T-0010 執行中（2026-12-13）的兩項裁決，收窄 console error 的判定方式，並明定 M8、M34 在哪個 commit 上跑。
 
 ## 問題陳述
 
