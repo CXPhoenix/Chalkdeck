@@ -2,7 +2,7 @@
 id: T-0011
 title: Write the open-slide upgrade rules and ADR-0010
 epic: 0008-open-slide-2-6-upgrade
-status: review
+status: done
 blocked_by: [T-0010]
 docs_only: true
 verbatim: true
@@ -645,3 +645,40 @@ follows the section; neither is an acceptance criterion of this ticket.
 
 Still to do at stage 9 (obligation 2): land with a merge commit, then run item 2's command once on
 `main` and record that the ADR's adding commit still has the date `2026-12-13`.
+
+### 2026-12-13 — Landed
+
+PR #21 merged into `main` at 2026-12-13T06:05:21Z as merge commit
+`57b617f5f2806120cdcb22c849d2be12cac722c4`, head `b98a57c`, confirmed with `gh pr view 21`. The
+repository owner asked "合併 PR #21"; the parent used a merge commit, as obligation 2 requires and as
+for PRs #15–#20. The tree of `57b617f` equals `b98a57c`'s (`git diff` prints nothing). `status` is
+now `done`.
+
+**Obligation 2, item 2 on `main`.** In a scratch worktree detached at `57b617f` (removed afterwards),
+`git log --diff-filter=A --format='%h %cs %s' -- docs/adr/0010-open-slide-upgrade-switches.md` printed
+`c7b5907 2026-12-13 📝 docs: 寫入 open-slide 升級規則與 ADR-0010`, and `compare.py` (the source recorded
+above) printed, exit 0:
+
+````
+B 49e78fa5f8a03a65db47db3f3d963ad79b1b5ddc; HEAD 57b617f5f2806120cdcb22c849d2be12cac722c4
+targets from .proj.specs/0008-open-slide-2-6-upgrade/traceability.md at B: T3 3773 chars, T4 3348 chars, T5 '- [ADR-0010](adr/0010-open-slide-upgrade-switches.md)：open-slide 停用 agent panel 與 app 內更新，以 HTTP 與 throwaway worktree 驗證。\n'
+item 1 (M28, T3): AGENTS.md
+  text before the region unchanged from B (13770 chars): True
+  region from '### Updating open-slide' to the end equals T3: True
+  AGENTS.md: LF only and exactly one final newline -> True
+item 2 (M33, T4): docs/adr/0010-open-slide-upgrade-switches.md
+  commit date of the commit that adds the file: ['2026-12-13']
+  file equals T4 with {ADR_DATE} = that date: True
+  docs/adr/0010-open-slide-upgrade-switches.md: LF only and exactly one final newline -> True
+item 3 (M33, T5): docs/README.md
+  highest-numbered ADR line below 0010 at B: line 43: '- [ADR-0008](adr/0008-verifier-license-reference-contract.md)：verifier 只做檔案系統檢查，notices 的連結須符合窄文法。'
+  README equals B's with T5's line inserted directly after it, nothing else changed: True
+  docs/README.md: LF only and exactly one final newline -> True
+all verbatim regions match: True
+````
+
+This change is on its own branch, `specs/0008-open-slide-2-6-upgrade-t0011-landed` (from `57b617f`), at
+the owner's request ("開分支標記 done"), as T-0010's was. Both tickets of epic 0008 have landed; the
+epic close-out follows `docs/agents/workflow.md` ("Epic close-out"). Open for the repository owner,
+not part of this ticket: the later spec amendment for SEC-01 and SEC-04 (`review/security-T-0011.md`,
+"Owner 分類") and the SEC-02 follow-ups (`review/security-T-0010.md`).
