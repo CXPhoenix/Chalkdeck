@@ -3223,3 +3223,67 @@ an external publication and needs the owner's go-ahead; SEC-02 in epic 0008's cl
 analysis; whether to add a warning to AGENTS.md or ADR-0010, which needs a spec change; an optional
 curl test in a scratch copy) are listed in the report's "Owner 分類". No finding is confirmed, so
 stage 7 has nothing to fix. Rows 35–36 run next on the commit that adds this record.
+
+### 2026-12-13 — Rows 35–36 on the final HEAD (`621d63e`)
+
+Stage 7 added `review/security-T-0010.md`, so rows 35–36 ran again, on `621d63e` with
+`git status --porcelain` empty, after every other record was committed. Same script as recorded under
+"Rows 35–36 on the final HEAD (`9326f88`)", run as `python3 -I <script>` from the repository root
+(exit 0). The commit that adds this Comment changes only this ticket file and counts as `621d63e`.
+
+| # | Matrix | Measured | Result |
+|---|---|---|---|
+| 35 | M34 | `<B0>..HEAD`: 17 paths, all epic allowed paths; `<B>..HEAD`: 12 paths, all within this ticket's Deliverable | pass |
+| 36 | M8 | `verify-project.py` PASS, exit 0; `scripts/` unit tests OK, exit 0 | pass |
+
+**Output (complete)**
+
+````
+HEAD 621d63e9954c63dded8dfb2f001eec7705606b0a
+git status --porcelain: ''
+$ git diff --name-only <B0> HEAD
+  allowed     .agents/skills/create-theme/SKILL.md
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/grill.md
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/reports/T-0010/driver.py
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/reports/T-0010/run.log
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/reports/T-0010/run4-stopped.log
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/review/prompt.md
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/review/round-1.md
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/review/round-2.md
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/review/security-T-0010.md
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/spec.en.md
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/spec.zh-TW.md
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/traceability.md
+  allowed     .proj.tickets/0008-open-slide-2-6-upgrade/T-0010-open-slide-2-6-upgrade.md
+  allowed     .proj.tickets/0008-open-slide-2-6-upgrade/T-0011-open-slide-upgrade-docs.md
+  allowed     open-slide.config.ts
+  allowed     package.json
+  allowed     pnpm-lock.yaml
+row 35 (M34) epic allowed paths, B0..HEAD: 17 paths, 0 not allowed -> PASS
+$ git diff --name-only <B> HEAD
+  allowed     .agents/skills/create-theme/SKILL.md
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/reports/T-0010/driver.py
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/reports/T-0010/run.log
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/reports/T-0010/run4-stopped.log
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/review/security-T-0010.md
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/spec.en.md
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/spec.zh-TW.md
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/traceability.md
+  allowed     .proj.tickets/0008-open-slide-2-6-upgrade/T-0010-open-slide-2-6-upgrade.md
+  allowed     open-slide.config.ts
+  allowed     package.json
+  allowed     pnpm-lock.yaml
+row 35 this ticket's Deliverable, B..HEAD: 12 paths, 0 not allowed -> PASS
+$ python3 scripts/verify-project.py
+PASS: shared instructions, 45 skills across Claude/Codex trees, invocation policies, helper assets, native role configs, the glossary convention and license references
+Static/offline checks only; confirm discovery in fresh Claude Code and Codex sessions.
+(exit 0)
+$ python3 -m unittest discover -s scripts -p test_*.py
+..........................................................................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 346 tests in 9.862s
+
+OK
+(exit 0)
+row 36 (M8) and row 35: PASS
+````
