@@ -2,7 +2,7 @@
 id: T-0010
 title: Upgrade open-slide to 2.6.0 with the agent panel and in-app update switched off
 epic: 0008-open-slide-2-6-upgrade
-status: review
+status: done
 blocked_by: []
 ---
 
@@ -3314,3 +3314,20 @@ rows 35–36 (Git and CLI on the final HEAD `621d63e`). Not verified on any surf
 file that the operating system's print dialog writes (M30 stops at the print call), PPTX and HTML
 export, Windows, and the open-slide desktop app. Known limitations K1–K17 (accepted) bound how
 strongly some browser rows show their result.
+
+### 2026-12-13 — Landed
+
+PR #19 merged into `main` at 2026-12-13T05:08:55Z as merge commit
+`3ea241e59f84061456d6cddd20328c31c96b7ca6`, head `5d903ac`, confirmed with `gh pr view 19`. The
+repository owner asked "合併 PR #19" without naming a method; the parent used a merge commit, as for
+PRs #15–#18, which keeps the commits this ticket's approvals and records cite. The tree of
+`3ea241e` equals `5d903ac`'s (`git diff` prints nothing). `status` is now `done`.
+
+This change is on its own branch, `specs/0008-open-slide-2-6-upgrade-t0010-landed` (from `3ea241e`),
+at the owner's request ("開分支標記 done"): T-0011 is documentation-only and its scope item does not
+allow this file, epic 0008's close-out has not started, and hard rule 1 gives T-0010 one ticket
+branch, already used.
+
+T-0011 is no longer blocked. Open for the repository owner, not part of this ticket: the SEC-02
+follow-ups in `review/security-T-0010.md` ("Owner 分類"). After pulling `3ea241e`, stop every
+running `pnpm dev`, run `pnpm install --frozen-lockfile`, and start it with `pnpm dev`.
