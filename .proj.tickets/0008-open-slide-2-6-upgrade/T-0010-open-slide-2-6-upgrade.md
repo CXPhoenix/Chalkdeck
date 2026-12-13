@@ -2869,3 +2869,57 @@ Commit holding the approved driver: `279e393ff2a6414a5eb3117ae27d3f0aab96b959` (
 `e8f7c36956df0a175cf99edc02db22223a3fa9b1179b46c2770e25c9e9919757`). Question put to the
 repository owner: "要核准 `279e393` 的 driver v5 嗎？" The owner answered: "核准". The test plan
 table, revision 2, approved at `e0b9c32`, is unchanged.
+
+### 2026-12-13 — Run 5 (driver v5): rows 10–34 measured
+
+Run 5 ran the committed driver v5 on HEAD `636587f` (clean), with `<tmp>` empty and no open-slide
+process before the run. Its first output line prints the driver's sha256,
+`e8f7c36956df0a175cf99edc02db22223a3fa9b1179b46c2770e25c9e9919757`, equal to the approved value;
+the same line still says "driver v4", a version string in `main()` that v5 did not update (the file
+is v5). Result: 347 checks PASS, 0 FAIL, in 314 s; every server stopped with its port refusing
+afterwards (9 of 9); no scratch copy left.
+
+Evidence (in `.proj.specs/0008-open-slide-2-6-upgrade/reports/T-0010/`):
+
+- `driver.py` — v5, sha256 `e8f7c369…9757`, the file that ran;
+- `run.log` — run 5's complete output, sha256
+  `e873d05c9621a580822667b0cb8f0e74d6fd148028850868baa62208b8ff8225`, 1307 lines; the results below
+  come from it;
+- `run4-stopped.log` — run 4's output (driver v4, stopped before row 27), sha256
+  `0d7b4a4980a38971e657e912f2cc4deab34582b25f0da9bd0229c6427218e334`, kept as a record; no row is
+  judged from it.
+
+| # | Matrix | Measured (run 5) | Result |
+|---|---|---|---|
+| 10 | M10 | `200`, `{"enabled":false,"packageManager":"","providers":[]}`; caller env had neither variable; port 5173 from startup output | pass |
+| 11 | M18 | caller `OSD_BASE=/x/` only; `GET /` → `200`, full body logged | pass |
+| 12 | M4 | switch copy: `v22.22.3`, `11.14.0`, frozen install exit 0, no `Ignored build scripts` | pass |
+| 13 | M5 | five managed skills `(unchanged)`; `0 added, 0 updated, 5 unchanged` | pass |
+| 14 | M11 | both requests `404`, `{"error":"agent panel disabled"}` | pass |
+| 15 | M15 (1) | guarded control run: `latest` a version string — valid | pass |
+| 16 | M14 | `200`, `latest: null`, `outdated: false` | pass |
+| 17 | M16 | `409`; switch copy `git status --porcelain` empty | pass |
+| 18 | M15 (2) | guarded control run: valid; switch copy removed | pass |
+| 19 | M19 | base copy: `/x/` build, every root-relative attribute starts with `/x/`; unset, none does; copy removed | pass |
+| 20 | M20 | working checkout `pnpm build` exit 0 | pass |
+| — | switch gate | rows 10, 14–18 passed before row 21 (logged) | met |
+| 21 | M36 | links exactly the three decks; no error element; no console error | pass |
+| 22 | M21 | pages in order, each once, each with `<main>` sized and holding text or media, no error element: 110 / 8 / 13; no console error | pass |
+| 23 | M22 | card listed, 6 swatches outside the preview; viewer 01→03, each with preview text; no console error | pass |
+| 24 | M23 | fullscreen on page 1; 141 presses; pages entered with pending steps {6: 6, 7: 5, 13: 9, 14: 4, 18: 4, 19: 1}, each revealed by as many presses as it had steps; every page change one forward with the old page at pending 0; final 110/110, URL `p=110`, pending 0; Escape left fullscreen; no console error | pass |
+| 25 | M30 | `Export as PDF` selected each time; print frames 110 / 8 / 13 equal row 22; no console error | pass |
+| 26 | M12 | tree before: no panel; open: `Connect an agent` and `Close agent panel` in the tree; panel: disabled notice, only `Close agent panel`, 0 inputs, no provider; after closing: neither string in a non-empty tree, close button not visible; no console error | pass |
+| 27 | M24 | scaffold copy on `:5180`, its own fresh session; page 1 of `m24-check` shows its slide; no console error | pass |
+| 28 | M32 | `[data-osd-slide-error]` appeared; sha256 identical after restoring; page 1 shows its slide after reload; no console error; copy removed | pass |
+| 29 | M27 | guarded filter `kept=1`; only `slides/ctf-competition-practice/`; public title found; both private titles exit 1 | pass |
+| 30 | M25 | public home links only the public deck; the deck shows its slide; embed (1, 110) → (2, 110); no console error on each | pass |
+| 31 | M26 | both private embeds, 10.0 s after load: `Slide not found: <id>` | pass |
+| 32 | M31 | `/themes` lists the card, no private title; theme page has preview text and the public deck title, no private title; no console error on each | pass |
+| 33 | M29 | both commands empty | pass |
+| 34 | M37 | 12 worktrees, none under `<tmp>` | pass |
+
+On every origin the harness preconditions held and are logged: the session name absent before
+launch, launch with the new profile (no `--profile ignored`), language menu `["English"]`, viewport
+`1440x900`. The next-themes message was seen once in 13 observation windows and not in 5; never
+twice. These results replace every earlier result of rows 10–34; rows 1–9 stand as recorded; rows
+35–36 run next on the commit that adds this record.

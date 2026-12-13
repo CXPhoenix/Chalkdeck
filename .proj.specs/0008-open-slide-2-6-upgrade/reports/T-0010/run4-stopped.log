@@ -1,0 +1,1114 @@
+T-0010 driver v4; driver sha256 88047342cabffe827712d27475575e5e6dd310ff979273ff1363a1702d3f6280; repo HEAD 56529c0364ca393ac9e8e1582fb8520ad3f6efd1
+$ cd "<repo>" && git status --porcelain && node -v && pnpm -v
+v22.22.3
+11.14.0
+(exit 0)
+agent-browser: agent-browser 0.29.1
+open-slide processes before the run: none
+--- start dev server, working checkout: $ cd "<repo>" && pnpm dev   [caller env: OPEN_SLIDE_MANAGED_CORE=<unset>, OSD_BASE=<unset>]
+startup output:
+$ OPEN_SLIDE_MANAGED_CORE=1 open-slide dev
+
+   open-slide   v2.6.0  ready in 364 ms
+
+  ┃  Local    http://localhost:5173/
+  ┃  Network  use --host to expose
+port read from startup output: 5173
+$ curl -sS -i 'http://localhost:5173/__agent/status'  (exit 0)
+HTTP/1.1 200 OK
+Vary: Origin
+cache-control: no-store
+content-type: application/json
+Date: Sun, 13 Dec 2026 02:33:57 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Content-Length: 52
+
+{"enabled":false,"packageManager":"","providers":[]}
+[row 10] PASS: M10 GET /__agent/status: 200, enabled false, providers []
+--- stopped dev server, working checkout (exit 0); port 5173 refuses connections: True
+--- start dev server, working checkout, OSD_BASE=/x/ in the caller: $ cd "<repo>" && pnpm dev   [caller env: OPEN_SLIDE_MANAGED_CORE=<unset>, OSD_BASE=/x/]
+startup output:
+$ OPEN_SLIDE_MANAGED_CORE=1 open-slide dev
+
+   open-slide   v2.6.0  ready in 265 ms
+
+  ┃  Local    http://localhost:5173/
+  ┃  Network  use --host to expose
+port read from startup output: 5173
+$ curl -sS -i 'http://localhost:5173/'  (exit 0)
+HTTP/1.1 200 OK
+Vary: Origin
+Content-Type: text/html
+Cache-Control: no-cache
+Etag: W/"684-c3ofMfw5Jh8dbccsK8lVYp1N8ww"
+Date: Sun, 13 Dec 2026 02:33:59 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Content-Length: 1668
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <script type="module">import { injectIntoGlobalHook } from "/@react-refresh";
+injectIntoGlobalHook(window);
+window.$RefreshReg$ = () => {};
+window.$RefreshSig$ = () => (type) => type;</script>
+
+    <script type="module" src="/@vite/client"></script>
+
+    <meta charset="UTF-8" />
+    <link rel="icon" href="./favicon.ico" sizes="32x32" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>open-slide</title>
+    <style>
+      html {
+        background-color: oklch(0.99 0 0);
+      }
+      html.dark {
+        background-color: oklch(0.145 0 0);
+      }
+      html[data-translucent] {
+        background-color: transparent;
+      }
+    </style>
+    <script>
+      // Apply the stored theme before first paint; next-themes only runs
+      // after the bundle loads, which flashes white for dark-mode users.
+      let stored = null;
+      try {
+        stored = localStorage.getItem('theme');
+      } catch (_) {}
+      const dark =
+        stored === 'dark' ||
+        (stored !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('dark', dark);
+      document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+      if (window.openSlideDesktop) {
+        document.documentElement.dataset.shell = 'desktop';
+        if (window.openSlideDesktop.translucent) document.documentElement.dataset.translucent = '';
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>
+[row 11] PASS: M18 GET / answers 200 with OSD_BASE=/x/ set in the calling shell
+--- stopped dev server, working checkout, OSD_BASE=/x/ in the caller (exit 0); port 5173 refuses connections: True
+$ cd "<repo>" && git worktree add --detach "<tmp>/t0010-switch-copy" HEAD
+準備工作區（分離開頭指標 56529c0）
+HEAD 現在位於 56529c0 📝 docs: 記錄 owner 核准 T-0010 test plan 修訂 2 與 driver v4
+(exit 0)
+$ cd "<tmp>/t0010-switch-copy" && node -v && pnpm -v && pnpm install --frozen-lockfile
+v22.22.3
+11.14.0
+✓ Lockfile passes supply-chain policies (verified 10h ago)
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +122
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 122, reused 122, downloaded 0, added 121
+Progress: resolved 122, reused 122, downloaded 0, added 122, done
+
+dependencies:
++ @open-slide/core 2.6.0
++ react 19.3.0
++ react-dom 19.3.0
+
+devDependencies:
++ @types/react 19.3.0
++ @types/react-dom 19.3.0
+
+Done in 1.5s using pnpm v11.14.0
+(exit 0)
+[row 12] PASS: M4 Node 22.x, pnpm 11, frozen install exit 0, no 'Ignored build scripts'
+$ cd "<tmp>/t0010-switch-copy" && pnpm exec open-slide sync:skills --dry-run
+Dry run — no files written:
+  = apply-comments (unchanged)
+  = create-slide (unchanged)
+  = create-theme (unchanged)
+  = current-slide (unchanged)
+  = slide-authoring (unchanged)
+
+0 added, 0 updated, 5 unchanged.
+(exit 0)
+[row 13] PASS: M5 the five managed skills unchanged
+--- start dev server, switch copy: $ cd "<tmp>/t0010-switch-copy" && pnpm dev   [caller env: OPEN_SLIDE_MANAGED_CORE=<unset>, OSD_BASE=<unset>]
+startup output:
+$ OPEN_SLIDE_MANAGED_CORE=1 open-slide dev
+
+   open-slide   v2.6.0  ready in 278 ms
+
+  ┃  Local    http://localhost:5173/
+  ┃  Network  use --host to expose
+port read from startup output: 5173
+$ curl -sS -i 'http://localhost:5173/__agent/sessions'  (exit 0)
+HTTP/1.1 404 Not Found
+Vary: Origin
+content-type: application/json
+Date: Sun, 13 Dec 2026 02:34:04 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Content-Length: 32
+
+{"error":"agent panel disabled"}
+[row 14] PASS: M11 GET /__agent/sessions: 404, agent panel disabled
+$ curl -sS -i -X POST -H 'Content-Type: application/json' -d '{"provider":"claude"}' 'http://localhost:5173/__agent/install'  (exit 0)
+HTTP/1.1 404 Not Found
+Vary: Origin
+content-type: application/json
+Date: Sun, 13 Dec 2026 02:34:04 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Content-Length: 32
+
+{"error":"agent panel disabled"}
+[row 14] PASS: M11 POST /__agent/install: 404, agent panel disabled
+--- stopped dev server, switch copy (exit 0); port 5173 refuses connections: True
+--- start control run 1 (before M14), switch copy: $ cd "<tmp>/t0010-switch-copy" && test "$(git rev-parse --show-toplevel)" = "<tmp>/t0010-switch-copy" && exec env -u OPEN_SLIDE_MANAGED_CORE pnpm exec open-slide dev   [caller env: OPEN_SLIDE_MANAGED_CORE=<unset>, OSD_BASE=<unset>]
+startup output:
+
+   open-slide   v2.6.0  ready in 251 ms
+
+  ┃  Local    http://localhost:5173/
+  ┃  Network  use --host to expose
+port read from startup output: 5173
+$ curl -sS -i 'http://localhost:5173/__update-check'  (exit 0)
+HTTP/1.1 200 OK
+Vary: Origin
+cache-control: no-store
+content-type: application/json
+Date: Sun, 13 Dec 2026 02:34:06 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Content-Length: 53
+
+{"current":"2.6.0","latest":"2.6.0","outdated":false}
+[row 15] PASS: M15 control run 1 (before M14) valid: latest is a version string ('2.6.0')
+--- stopped control run 1 (before M14), switch copy (exit -2); port 5173 refuses connections: True
+--- start dev server, switch copy: $ cd "<tmp>/t0010-switch-copy" && pnpm dev   [caller env: OPEN_SLIDE_MANAGED_CORE=<unset>, OSD_BASE=<unset>]
+startup output:
+$ OPEN_SLIDE_MANAGED_CORE=1 open-slide dev
+
+   open-slide   v2.6.0  ready in 254 ms
+
+  ┃  Local    http://localhost:5173/
+  ┃  Network  use --host to expose
+port read from startup output: 5173
+$ curl -sS -i 'http://localhost:5173/__update-check'  (exit 0)
+HTTP/1.1 200 OK
+Vary: Origin
+cache-control: no-store
+content-type: application/json
+Date: Sun, 13 Dec 2026 02:34:07 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Content-Length: 50
+
+{"current":"2.6.0","latest":null,"outdated":false}
+[row 16] PASS: M14 latest null, outdated false
+$ curl -sS -i -X POST 'http://localhost:5173/__update-package'  (exit 0)
+HTTP/1.1 409 Conflict
+Vary: Origin
+content-type: application/json
+Date: Sun, 13 Dec 2026 02:34:07 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Content-Length: 58
+
+{"error":"open-slide is updated by the app that runs it."}
+[row 17] PASS: M16 POST /__update-package answers 409
+$ cd "<tmp>/t0010-switch-copy" && git status --porcelain
+(no output)
+(exit 0)
+[row 17] PASS: M16 the switch copy is unchanged
+--- stopped dev server, switch copy (exit 0); port 5173 refuses connections: True
+--- start control run 2 (after M16), switch copy: $ cd "<tmp>/t0010-switch-copy" && test "$(git rev-parse --show-toplevel)" = "<tmp>/t0010-switch-copy" && exec env -u OPEN_SLIDE_MANAGED_CORE pnpm exec open-slide dev   [caller env: OPEN_SLIDE_MANAGED_CORE=<unset>, OSD_BASE=<unset>]
+startup output:
+
+   open-slide   v2.6.0  ready in 261 ms
+
+  ┃  Local    http://localhost:5173/
+  ┃  Network  use --host to expose
+port read from startup output: 5173
+$ curl -sS -i 'http://localhost:5173/__update-check'  (exit 0)
+HTTP/1.1 200 OK
+Vary: Origin
+cache-control: no-store
+content-type: application/json
+Date: Sun, 13 Dec 2026 02:34:09 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Content-Length: 53
+
+{"current":"2.6.0","latest":"2.6.0","outdated":false}
+[row 18] PASS: M15 control run 2 (after M16) valid: latest is a version string ('2.6.0')
+--- stopped control run 2 (after M16), switch copy (exit -2); port 5173 refuses connections: True
+$ cd "<repo>" && git worktree remove --force "<tmp>/t0010-switch-copy"
+(no output)
+(exit 0)
+$ cd "<repo>" && git worktree add --detach "<tmp>/t0010-base-copy" HEAD
+準備工作區（分離開頭指標 56529c0）
+HEAD 現在位於 56529c0 📝 docs: 記錄 owner 核准 T-0010 test plan 修訂 2 與 driver v4
+(exit 0)
+$ cd "<tmp>/t0010-base-copy" && pnpm install --frozen-lockfile
+✓ Lockfile passes supply-chain policies (verified 10h ago)
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +122
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 122, reused 122, downloaded 0, added 122, done
+
+dependencies:
++ @open-slide/core 2.6.0
++ react 19.3.0
++ react-dom 19.3.0
+
+devDependencies:
++ @types/react 19.3.0
++ @types/react-dom 19.3.0
+
+Done in 1.2s using pnpm v11.14.0
+(exit 0)
+$ cd "<tmp>/t0010-base-copy" && OSD_BASE=/x/ pnpm build
+$ open-slide build
+
+   open-slide   v2.6.0  building for production
+
+transforming...
+[plugin rolldown:vite-resolve] Module "node:path" has been externalized for browser compatibility, imported by "<tmp>/t0010-base-copy/node_modules/.pnpm/@open-slide+core@2.6.0_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@19.3.0_jiti@2.7.0/node_modules/@open-slide/core/src/agent/provider.ts". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+✓ 2568 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                    1.46 kB │ gzip:   0.72 kB
+dist/assets/favicon-29jEF2vw.svg                                   2.41 kB │ gzip:   0.67 kB
+dist/assets/favicon-CiLACtJO.ico                                   4.11 kB
+dist/assets/geist-cyrillic-ext-wght-normal-DjL33-gN.woff2          7.42 kB
+dist/assets/geist-vietnamese-wght-normal-6IgcOCM7.woff2            8.00 kB
+dist/assets/geist-cyrillic-wght-normal-BEAKL7Jp.woff2             15.08 kB
+dist/assets/geist-latin-ext-wght-normal-DC-KSUi6.woff2            16.51 kB
+dist/assets/geist-latin-wght-normal-BgDaEnEv.woff2                29.40 kB
+dist/assets/logo-DdX84ZgP.png                                     71.51 kB
+dist/assets/slogon-mIsOLxd2.svg                                  109.62 kB │ gzip:  32.13 kB
+dist/assets/logo-DhCFaStB.png                                    127.93 kB
+dist/assets/webchall-master-CC1DmjiL.zip                         173.72 kB
+dist/assets/section-img-CD1k1bsR.png                             175.03 kB
+dist/assets/bluechall-master-DCNQBDxd.zip                        238.01 kB
+dist/assets/shot-1-dc-verify-DAgNcp39.jpeg                       634.96 kB
+dist/assets/slogon-C8iuGsWJ.svg                                1,226.99 kB │ gzip: 850.59 kB
+dist/assets/cyberrange-2026-DhX67i45.png                       1,256.62 kB
+dist/assets/788abeb3-37ac-4f36-9018-dae67dffe210-BZEKEYbj.png  1,477.99 kB
+dist/assets/section-img-M_Pz5qan.png                           2,510.15 kB
+dist/assets/edukai-fixed-CIymzGWo.woff2                        8,714.07 kB
+dist/assets/index-CcAiwsTq.css                                   158.39 kB │ gzip:  24.71 kB
+dist/assets/color-Dq3izdny.js                                      0.83 kB │ gzip:   0.52 kB
+dist/assets/render-P8vjUqEF.js                                     1.55 kB │ gzip:   0.86 kB
+dist/assets/images-DihK06Ox.js                                     1.81 kB │ gzip:   0.86 kB
+dist/assets/raster-DfsH0n33.js                                     2.90 kB │ gzip:   1.47 kB
+dist/assets/fhsh-isiphs-universal.demo-BFu8r9UM.js                 6.58 kB │ gzip:   2.46 kB
+dist/assets/fhsh-isiphs-demo-ivqijXnm.js                           8.02 kB │ gzip:   2.79 kB
+dist/assets/es-VynS4n7b.js                                        13.22 kB │ gzip:   5.19 kB
+dist/assets/ooxml-DzMWwfnn.js                                     19.27 kB │ gzip:   5.69 kB
+dist/assets/measure-Dqs7Usiv.js                                   23.13 kB │ gzip:   9.29 kB
+dist/assets/browser-DyoEb6bh.js                                   31.74 kB │ gzip:  12.18 kB
+dist/assets/getting-started-nBYp5tWq.js                           67.83 kB │ gzip:  14.52 kB
+dist/assets/ctf-competition-practice-kPYDlZdA.js                  72.71 kB │ gzip:  21.35 kB
+dist/assets/edukai-fixed-p_-8V7uX.js                             123.16 kB │ gzip:  35.15 kB
+dist/assets/index-DAMldUjb.js                                  1,409.54 kB │ gzip: 424.03 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 698ms
+(exit 0)
+root-relative src/href in dist/index.html (OSD_BASE=/x/): ['/x/assets/favicon-CiLACtJO.ico', '/x/assets/favicon-29jEF2vw.svg', '/x/assets/index-DAMldUjb.js', '/x/assets/index-CcAiwsTq.css']
+[row 19] PASS: M19 attributes all start with /x/
+$ cd "<tmp>/t0010-base-copy" && pnpm build
+$ open-slide build
+
+   open-slide   v2.6.0  building for production
+
+transforming...
+[plugin rolldown:vite-resolve] Module "node:path" has been externalized for browser compatibility, imported by "<tmp>/t0010-base-copy/node_modules/.pnpm/@open-slide+core@2.6.0_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@19.3.0_jiti@2.7.0/node_modules/@open-slide/core/src/agent/provider.ts". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+✓ 2568 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                    1.45 kB │ gzip:   0.72 kB
+dist/assets/favicon-29jEF2vw.svg                                   2.41 kB │ gzip:   0.67 kB
+dist/assets/favicon-CiLACtJO.ico                                   4.11 kB
+dist/assets/geist-cyrillic-ext-wght-normal-DjL33-gN.woff2          7.42 kB
+dist/assets/geist-vietnamese-wght-normal-6IgcOCM7.woff2            8.00 kB
+dist/assets/geist-cyrillic-wght-normal-BEAKL7Jp.woff2             15.08 kB
+dist/assets/geist-latin-ext-wght-normal-DC-KSUi6.woff2            16.51 kB
+dist/assets/geist-latin-wght-normal-BgDaEnEv.woff2                29.40 kB
+dist/assets/logo-DdX84ZgP.png                                     71.51 kB
+dist/assets/slogon-mIsOLxd2.svg                                  109.62 kB │ gzip:  32.13 kB
+dist/assets/logo-DhCFaStB.png                                    127.93 kB
+dist/assets/webchall-master-CC1DmjiL.zip                         173.72 kB
+dist/assets/section-img-CD1k1bsR.png                             175.03 kB
+dist/assets/bluechall-master-DCNQBDxd.zip                        238.01 kB
+dist/assets/shot-1-dc-verify-DAgNcp39.jpeg                       634.96 kB
+dist/assets/slogon-C8iuGsWJ.svg                                1,226.99 kB │ gzip: 850.59 kB
+dist/assets/cyberrange-2026-DhX67i45.png                       1,256.62 kB
+dist/assets/788abeb3-37ac-4f36-9018-dae67dffe210-BZEKEYbj.png  1,477.99 kB
+dist/assets/section-img-M_Pz5qan.png                           2,510.15 kB
+dist/assets/edukai-fixed-CIymzGWo.woff2                        8,714.07 kB
+dist/assets/index-D-DcAwdy.css                                   158.38 kB │ gzip:  24.71 kB
+dist/assets/color-x2p20Cfs.js                                      0.83 kB │ gzip:   0.51 kB
+dist/assets/render-CgzJmdYZ.js                                     1.55 kB │ gzip:   0.86 kB
+dist/assets/images-DihK06Ox.js                                     1.81 kB │ gzip:   0.86 kB
+dist/assets/raster-sR-tC-aV.js                                     2.90 kB │ gzip:   1.47 kB
+dist/assets/fhsh-isiphs-universal.demo-Dp5NIqIO.js                 6.58 kB │ gzip:   2.46 kB
+dist/assets/fhsh-isiphs-demo-_VtaKHq0.js                           8.02 kB │ gzip:   2.79 kB
+dist/assets/es-VynS4n7b.js                                        13.22 kB │ gzip:   5.19 kB
+dist/assets/ooxml-CUPQPNVU.js                                     19.27 kB │ gzip:   5.69 kB
+dist/assets/measure-B63dCrs6.js                                   23.13 kB │ gzip:   9.29 kB
+dist/assets/browser-DyoEb6bh.js                                   31.74 kB │ gzip:  12.18 kB
+dist/assets/getting-started-z5uumwtU.js                           67.83 kB │ gzip:  14.52 kB
+dist/assets/ctf-competition-practice-C5MOAB3R.js                  72.70 kB │ gzip:  21.34 kB
+dist/assets/edukai-fixed-1bTfP1oT.js                             123.15 kB │ gzip:  35.15 kB
+dist/assets/index-C2cOJFk1.js                                  1,409.52 kB │ gzip: 424.03 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 538ms
+(exit 0)
+root-relative src/href in dist/index.html (OSD_BASE unset): ['/assets/favicon-CiLACtJO.ico', '/assets/favicon-29jEF2vw.svg', '/assets/index-C2cOJFk1.js', '/assets/index-D-DcAwdy.css']
+[row 19] PASS: M19 attributes none start with /x/
+$ cd "<repo>" && git worktree remove --force "<tmp>/t0010-base-copy"
+(no output)
+(exit 0)
+$ cd "<repo>" && pnpm build
+$ open-slide build
+
+   open-slide   v2.6.0  building for production
+
+transforming...
+[plugin rolldown:vite-resolve] Module "node:path" has been externalized for browser compatibility, imported by "<repo>/node_modules/.pnpm/@open-slide+core@2.6.0_@types+react-dom@19.3.0_@types+react@19.3.0__@types+react@19.3.0_jiti@2.7.0/node_modules/@open-slide/core/src/agent/provider.ts". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+✓ 2568 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                    1.45 kB │ gzip:   0.72 kB
+dist/assets/favicon-29jEF2vw.svg                                   2.41 kB │ gzip:   0.67 kB
+dist/assets/favicon-CiLACtJO.ico                                   4.11 kB
+dist/assets/geist-cyrillic-ext-wght-normal-DjL33-gN.woff2          7.42 kB
+dist/assets/geist-vietnamese-wght-normal-6IgcOCM7.woff2            8.00 kB
+dist/assets/geist-cyrillic-wght-normal-BEAKL7Jp.woff2             15.08 kB
+dist/assets/geist-latin-ext-wght-normal-DC-KSUi6.woff2            16.51 kB
+dist/assets/geist-latin-wght-normal-BgDaEnEv.woff2                29.40 kB
+dist/assets/logo-DdX84ZgP.png                                     71.51 kB
+dist/assets/slogon-mIsOLxd2.svg                                  109.62 kB │ gzip:  32.13 kB
+dist/assets/logo-DhCFaStB.png                                    127.93 kB
+dist/assets/webchall-master-CC1DmjiL.zip                         173.72 kB
+dist/assets/section-img-CD1k1bsR.png                             175.03 kB
+dist/assets/bluechall-master-DCNQBDxd.zip                        238.01 kB
+dist/assets/shot-1-dc-verify-DAgNcp39.jpeg                       634.96 kB
+dist/assets/slogon-C8iuGsWJ.svg                                1,226.99 kB │ gzip: 850.59 kB
+dist/assets/cyberrange-2026-DhX67i45.png                       1,256.62 kB
+dist/assets/788abeb3-37ac-4f36-9018-dae67dffe210-BZEKEYbj.png  1,477.99 kB
+dist/assets/section-img-M_Pz5qan.png                           2,510.15 kB
+dist/assets/edukai-fixed-CIymzGWo.woff2                        8,714.07 kB
+dist/assets/index-D-DcAwdy.css                                   158.38 kB │ gzip:  24.71 kB
+dist/assets/color-x2p20Cfs.js                                      0.83 kB │ gzip:   0.51 kB
+dist/assets/render-CgzJmdYZ.js                                     1.55 kB │ gzip:   0.86 kB
+dist/assets/images-DihK06Ox.js                                     1.81 kB │ gzip:   0.86 kB
+dist/assets/raster-sR-tC-aV.js                                     2.90 kB │ gzip:   1.47 kB
+dist/assets/fhsh-isiphs-universal.demo-Dp5NIqIO.js                 6.58 kB │ gzip:   2.46 kB
+dist/assets/fhsh-isiphs-demo-_VtaKHq0.js                           8.02 kB │ gzip:   2.79 kB
+dist/assets/es-VynS4n7b.js                                        13.22 kB │ gzip:   5.19 kB
+dist/assets/ooxml-CUPQPNVU.js                                     19.27 kB │ gzip:   5.69 kB
+dist/assets/measure-B63dCrs6.js                                   23.13 kB │ gzip:   9.29 kB
+dist/assets/browser-DyoEb6bh.js                                   31.74 kB │ gzip:  12.18 kB
+dist/assets/getting-started-z5uumwtU.js                           67.83 kB │ gzip:  14.52 kB
+dist/assets/ctf-competition-practice-C5MOAB3R.js                  72.70 kB │ gzip:  21.34 kB
+dist/assets/edukai-fixed-1bTfP1oT.js                             123.15 kB │ gzip:  35.15 kB
+dist/assets/index-C2cOJFk1.js                                  1,409.52 kB │ gzip: 424.03 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 606ms
+(exit 0)
+[row 20] PASS: M20 pnpm build in the working checkout exits 0
+switch gate: rows 10, 14, 15, 16, 17 and 18 passed in this run
+--- start dev server, working checkout (browser rows): $ cd "<repo>" && pnpm dev   [caller env: OPEN_SLIDE_MANAGED_CORE=<unset>, OSD_BASE=<unset>]
+startup output:
+$ OPEN_SLIDE_MANAGED_CORE=1 open-slide dev
+
+   open-slide   v2.6.0  ready in 254 ms
+
+  ┃  Local    http://localhost:5173/
+  ┃  Network  use --host to expose
+port read from startup output: 5173
+--- browser t0010-dev: closed any earlier session of that name (exit 0: '✓ Browser closed')
+profile <tmp>/profile-t0010-dev: created, 0 entries before launch
+profile entries after launch: 16 (the browser writes into this directory)
+localStorage keys at first load of http://localhost:5173: ["open-slide:last-seen-version"]
+language menu checked item: ["English"]; viewport 1440x900
+home page deck links: ['/s/ctf-competition-practice', '/s/fhsh-isiphs-demo', '/s/getting-started']
+[row 21] PASS: M36 the home page lists the three decks
+[home page] url=http://localhost:5173/ error-elements=0 console-errors=0 (next-themes message seen 1, excluded 1) page-errors=0 failed-requests=0 excluded-/__agent/sessions-404=0
+[row 21] PASS: home page: no error element, no console error
+[row 22] PASS: ctf-competition-practice: the walk starts on page 1
+  ctf-competition-practice page 1/110: error-elements=0 main=840x808 text-chars=15 media=3
+[row 22] PASS: ctf-competition-practice page 1 shows its slide, no error element
+  ctf-competition-practice page 2/110: error-elements=0 main=840x808 text-chars=63 media=3
+[row 22] PASS: ctf-competition-practice page 2 shows its slide, no error element
+  ctf-competition-practice page 3/110: error-elements=0 main=840x808 text-chars=59 media=3
+[row 22] PASS: ctf-competition-practice page 3 shows its slide, no error element
+  ctf-competition-practice page 4/110: error-elements=0 main=840x808 text-chars=20 media=3
+[row 22] PASS: ctf-competition-practice page 4 shows its slide, no error element
+  ctf-competition-practice page 5/110: error-elements=0 main=840x808 text-chars=18 media=3
+[row 22] PASS: ctf-competition-practice page 5 shows its slide, no error element
+  ctf-competition-practice page 6/110: error-elements=0 main=840x808 text-chars=144 media=3
+[row 22] PASS: ctf-competition-practice page 6 shows its slide, no error element
+  ctf-competition-practice page 7/110: error-elements=0 main=840x808 text-chars=74 media=3
+[row 22] PASS: ctf-competition-practice page 7 shows its slide, no error element
+  ctf-competition-practice page 8/110: error-elements=0 main=840x808 text-chars=21 media=3
+[row 22] PASS: ctf-competition-practice page 8 shows its slide, no error element
+  ctf-competition-practice page 9/110: error-elements=0 main=840x808 text-chars=78 media=4
+[row 22] PASS: ctf-competition-practice page 9 shows its slide, no error element
+  ctf-competition-practice page 10/110: error-elements=0 main=840x808 text-chars=28 media=3
+[row 22] PASS: ctf-competition-practice page 10 shows its slide, no error element
+  ctf-competition-practice page 11/110: error-elements=0 main=840x808 text-chars=17 media=3
+[row 22] PASS: ctf-competition-practice page 11 shows its slide, no error element
+  ctf-competition-practice page 12/110: error-elements=0 main=840x808 text-chars=128 media=3
+[row 22] PASS: ctf-competition-practice page 12 shows its slide, no error element
+  ctf-competition-practice page 13/110: error-elements=0 main=840x808 text-chars=155 media=3
+[row 22] PASS: ctf-competition-practice page 13 shows its slide, no error element
+  ctf-competition-practice page 14/110: error-elements=0 main=840x808 text-chars=194 media=3
+[row 22] PASS: ctf-competition-practice page 14 shows its slide, no error element
+  ctf-competition-practice page 15/110: error-elements=0 main=840x808 text-chars=174 media=4
+[row 22] PASS: ctf-competition-practice page 15 shows its slide, no error element
+  ctf-competition-practice page 16/110: error-elements=0 main=840x808 text-chars=153 media=4
+[row 22] PASS: ctf-competition-practice page 16 shows its slide, no error element
+  ctf-competition-practice page 17/110: error-elements=0 main=840x808 text-chars=163 media=4
+[row 22] PASS: ctf-competition-practice page 17 shows its slide, no error element
+  ctf-competition-practice page 18/110: error-elements=0 main=840x808 text-chars=162 media=3
+[row 22] PASS: ctf-competition-practice page 18 shows its slide, no error element
+  ctf-competition-practice page 19/110: error-elements=0 main=840x808 text-chars=27 media=3
+[row 22] PASS: ctf-competition-practice page 19 shows its slide, no error element
+  ctf-competition-practice page 20/110: error-elements=0 main=840x808 text-chars=15 media=4
+[row 22] PASS: ctf-competition-practice page 20 shows its slide, no error element
+  ctf-competition-practice page 21/110: error-elements=0 main=840x808 text-chars=200 media=3
+[row 22] PASS: ctf-competition-practice page 21 shows its slide, no error element
+  ctf-competition-practice page 22/110: error-elements=0 main=840x808 text-chars=9 media=3
+[row 22] PASS: ctf-competition-practice page 22 shows its slide, no error element
+  ctf-competition-practice page 23/110: error-elements=0 main=840x808 text-chars=132 media=3
+[row 22] PASS: ctf-competition-practice page 23 shows its slide, no error element
+  ctf-competition-practice page 24/110: error-elements=0 main=840x808 text-chars=22 media=3
+[row 22] PASS: ctf-competition-practice page 24 shows its slide, no error element
+  ctf-competition-practice page 25/110: error-elements=0 main=840x808 text-chars=93 media=3
+[row 22] PASS: ctf-competition-practice page 25 shows its slide, no error element
+  ctf-competition-practice page 26/110: error-elements=0 main=840x808 text-chars=22 media=3
+[row 22] PASS: ctf-competition-practice page 26 shows its slide, no error element
+  ctf-competition-practice page 27/110: error-elements=0 main=840x808 text-chars=114 media=3
+[row 22] PASS: ctf-competition-practice page 27 shows its slide, no error element
+  ctf-competition-practice page 28/110: error-elements=0 main=840x808 text-chars=83 media=3
+[row 22] PASS: ctf-competition-practice page 28 shows its slide, no error element
+  ctf-competition-practice page 29/110: error-elements=0 main=840x808 text-chars=101 media=3
+[row 22] PASS: ctf-competition-practice page 29 shows its slide, no error element
+  ctf-competition-practice page 30/110: error-elements=0 main=840x808 text-chars=143 media=3
+[row 22] PASS: ctf-competition-practice page 30 shows its slide, no error element
+  ctf-competition-practice page 31/110: error-elements=0 main=840x808 text-chars=103 media=3
+[row 22] PASS: ctf-competition-practice page 31 shows its slide, no error element
+  ctf-competition-practice page 32/110: error-elements=0 main=840x808 text-chars=95 media=3
+[row 22] PASS: ctf-competition-practice page 32 shows its slide, no error element
+  ctf-competition-practice page 33/110: error-elements=0 main=840x808 text-chars=107 media=3
+[row 22] PASS: ctf-competition-practice page 33 shows its slide, no error element
+  ctf-competition-practice page 34/110: error-elements=0 main=840x808 text-chars=112 media=3
+[row 22] PASS: ctf-competition-practice page 34 shows its slide, no error element
+  ctf-competition-practice page 35/110: error-elements=0 main=840x808 text-chars=124 media=3
+[row 22] PASS: ctf-competition-practice page 35 shows its slide, no error element
+  ctf-competition-practice page 36/110: error-elements=0 main=840x808 text-chars=67 media=3
+[row 22] PASS: ctf-competition-practice page 36 shows its slide, no error element
+  ctf-competition-practice page 37/110: error-elements=0 main=840x808 text-chars=112 media=3
+[row 22] PASS: ctf-competition-practice page 37 shows its slide, no error element
+  ctf-competition-practice page 38/110: error-elements=0 main=840x808 text-chars=110 media=3
+[row 22] PASS: ctf-competition-practice page 38 shows its slide, no error element
+  ctf-competition-practice page 39/110: error-elements=0 main=840x808 text-chars=93 media=3
+[row 22] PASS: ctf-competition-practice page 39 shows its slide, no error element
+  ctf-competition-practice page 40/110: error-elements=0 main=840x808 text-chars=93 media=3
+[row 22] PASS: ctf-competition-practice page 40 shows its slide, no error element
+  ctf-competition-practice page 41/110: error-elements=0 main=840x808 text-chars=160 media=3
+[row 22] PASS: ctf-competition-practice page 41 shows its slide, no error element
+  ctf-competition-practice page 42/110: error-elements=0 main=840x808 text-chars=81 media=3
+[row 22] PASS: ctf-competition-practice page 42 shows its slide, no error element
+  ctf-competition-practice page 43/110: error-elements=0 main=840x808 text-chars=162 media=3
+[row 22] PASS: ctf-competition-practice page 43 shows its slide, no error element
+  ctf-competition-practice page 44/110: error-elements=0 main=840x808 text-chars=109 media=3
+[row 22] PASS: ctf-competition-practice page 44 shows its slide, no error element
+  ctf-competition-practice page 45/110: error-elements=0 main=840x808 text-chars=100 media=3
+[row 22] PASS: ctf-competition-practice page 45 shows its slide, no error element
+  ctf-competition-practice page 46/110: error-elements=0 main=840x808 text-chars=40 media=3
+[row 22] PASS: ctf-competition-practice page 46 shows its slide, no error element
+  ctf-competition-practice page 47/110: error-elements=0 main=840x808 text-chars=16 media=3
+[row 22] PASS: ctf-competition-practice page 47 shows its slide, no error element
+  ctf-competition-practice page 48/110: error-elements=0 main=840x808 text-chars=69 media=3
+[row 22] PASS: ctf-competition-practice page 48 shows its slide, no error element
+  ctf-competition-practice page 49/110: error-elements=0 main=840x808 text-chars=17 media=3
+[row 22] PASS: ctf-competition-practice page 49 shows its slide, no error element
+  ctf-competition-practice page 50/110: error-elements=0 main=840x808 text-chars=142 media=3
+[row 22] PASS: ctf-competition-practice page 50 shows its slide, no error element
+  ctf-competition-practice page 51/110: error-elements=0 main=840x808 text-chars=84 media=3
+[row 22] PASS: ctf-competition-practice page 51 shows its slide, no error element
+  ctf-competition-practice page 52/110: error-elements=0 main=840x808 text-chars=103 media=3
+[row 22] PASS: ctf-competition-practice page 52 shows its slide, no error element
+  ctf-competition-practice page 53/110: error-elements=0 main=840x808 text-chars=75 media=3
+[row 22] PASS: ctf-competition-practice page 53 shows its slide, no error element
+  ctf-competition-practice page 54/110: error-elements=0 main=840x808 text-chars=90 media=3
+[row 22] PASS: ctf-competition-practice page 54 shows its slide, no error element
+  ctf-competition-practice page 55/110: error-elements=0 main=840x808 text-chars=105 media=3
+[row 22] PASS: ctf-competition-practice page 55 shows its slide, no error element
+  ctf-competition-practice page 56/110: error-elements=0 main=840x808 text-chars=98 media=3
+[row 22] PASS: ctf-competition-practice page 56 shows its slide, no error element
+  ctf-competition-practice page 57/110: error-elements=0 main=840x808 text-chars=118 media=3
+[row 22] PASS: ctf-competition-practice page 57 shows its slide, no error element
+  ctf-competition-practice page 58/110: error-elements=0 main=840x808 text-chars=105 media=3
+[row 22] PASS: ctf-competition-practice page 58 shows its slide, no error element
+  ctf-competition-practice page 59/110: error-elements=0 main=840x808 text-chars=85 media=3
+[row 22] PASS: ctf-competition-practice page 59 shows its slide, no error element
+  ctf-competition-practice page 60/110: error-elements=0 main=840x808 text-chars=80 media=3
+[row 22] PASS: ctf-competition-practice page 60 shows its slide, no error element
+  ctf-competition-practice page 61/110: error-elements=0 main=840x808 text-chars=116 media=3
+[row 22] PASS: ctf-competition-practice page 61 shows its slide, no error element
+  ctf-competition-practice page 62/110: error-elements=0 main=840x808 text-chars=179 media=3
+[row 22] PASS: ctf-competition-practice page 62 shows its slide, no error element
+  ctf-competition-practice page 63/110: error-elements=0 main=840x808 text-chars=98 media=3
+[row 22] PASS: ctf-competition-practice page 63 shows its slide, no error element
+  ctf-competition-practice page 64/110: error-elements=0 main=840x808 text-chars=110 media=3
+[row 22] PASS: ctf-competition-practice page 64 shows its slide, no error element
+  ctf-competition-practice page 65/110: error-elements=0 main=840x808 text-chars=124 media=3
+[row 22] PASS: ctf-competition-practice page 65 shows its slide, no error element
+  ctf-competition-practice page 66/110: error-elements=0 main=840x808 text-chars=17 media=3
+[row 22] PASS: ctf-competition-practice page 66 shows its slide, no error element
+  ctf-competition-practice page 67/110: error-elements=0 main=840x808 text-chars=95 media=3
+[row 22] PASS: ctf-competition-practice page 67 shows its slide, no error element
+  ctf-competition-practice page 68/110: error-elements=0 main=840x808 text-chars=27 media=3
+[row 22] PASS: ctf-competition-practice page 68 shows its slide, no error element
+  ctf-competition-practice page 69/110: error-elements=0 main=840x808 text-chars=93 media=3
+[row 22] PASS: ctf-competition-practice page 69 shows its slide, no error element
+  ctf-competition-practice page 70/110: error-elements=0 main=840x808 text-chars=24 media=3
+[row 22] PASS: ctf-competition-practice page 70 shows its slide, no error element
+  ctf-competition-practice page 71/110: error-elements=0 main=840x808 text-chars=104 media=3
+[row 22] PASS: ctf-competition-practice page 71 shows its slide, no error element
+  ctf-competition-practice page 72/110: error-elements=0 main=840x808 text-chars=126 media=3
+[row 22] PASS: ctf-competition-practice page 72 shows its slide, no error element
+  ctf-competition-practice page 73/110: error-elements=0 main=840x808 text-chars=75 media=3
+[row 22] PASS: ctf-competition-practice page 73 shows its slide, no error element
+  ctf-competition-practice page 74/110: error-elements=0 main=840x808 text-chars=71 media=3
+[row 22] PASS: ctf-competition-practice page 74 shows its slide, no error element
+  ctf-competition-practice page 75/110: error-elements=0 main=840x808 text-chars=102 media=3
+[row 22] PASS: ctf-competition-practice page 75 shows its slide, no error element
+  ctf-competition-practice page 76/110: error-elements=0 main=840x808 text-chars=113 media=3
+[row 22] PASS: ctf-competition-practice page 76 shows its slide, no error element
+  ctf-competition-practice page 77/110: error-elements=0 main=840x808 text-chars=158 media=3
+[row 22] PASS: ctf-competition-practice page 77 shows its slide, no error element
+  ctf-competition-practice page 78/110: error-elements=0 main=840x808 text-chars=99 media=3
+[row 22] PASS: ctf-competition-practice page 78 shows its slide, no error element
+  ctf-competition-practice page 79/110: error-elements=0 main=840x808 text-chars=158 media=3
+[row 22] PASS: ctf-competition-practice page 79 shows its slide, no error element
+  ctf-competition-practice page 80/110: error-elements=0 main=840x808 text-chars=156 media=3
+[row 22] PASS: ctf-competition-practice page 80 shows its slide, no error element
+  ctf-competition-practice page 81/110: error-elements=0 main=840x808 text-chars=136 media=3
+[row 22] PASS: ctf-competition-practice page 81 shows its slide, no error element
+  ctf-competition-practice page 82/110: error-elements=0 main=840x808 text-chars=27 media=3
+[row 22] PASS: ctf-competition-practice page 82 shows its slide, no error element
+  ctf-competition-practice page 83/110: error-elements=0 main=840x808 text-chars=144 media=3
+[row 22] PASS: ctf-competition-practice page 83 shows its slide, no error element
+  ctf-competition-practice page 84/110: error-elements=0 main=840x808 text-chars=121 media=3
+[row 22] PASS: ctf-competition-practice page 84 shows its slide, no error element
+  ctf-competition-practice page 85/110: error-elements=0 main=840x808 text-chars=26 media=3
+[row 22] PASS: ctf-competition-practice page 85 shows its slide, no error element
+  ctf-competition-practice page 86/110: error-elements=0 main=840x808 text-chars=93 media=3
+[row 22] PASS: ctf-competition-practice page 86 shows its slide, no error element
+  ctf-competition-practice page 87/110: error-elements=0 main=840x808 text-chars=86 media=3
+[row 22] PASS: ctf-competition-practice page 87 shows its slide, no error element
+  ctf-competition-practice page 88/110: error-elements=0 main=840x808 text-chars=173 media=3
+[row 22] PASS: ctf-competition-practice page 88 shows its slide, no error element
+  ctf-competition-practice page 89/110: error-elements=0 main=840x808 text-chars=98 media=3
+[row 22] PASS: ctf-competition-practice page 89 shows its slide, no error element
+  ctf-competition-practice page 90/110: error-elements=0 main=840x808 text-chars=125 media=3
+[row 22] PASS: ctf-competition-practice page 90 shows its slide, no error element
+  ctf-competition-practice page 91/110: error-elements=0 main=840x808 text-chars=156 media=3
+[row 22] PASS: ctf-competition-practice page 91 shows its slide, no error element
+  ctf-competition-practice page 92/110: error-elements=0 main=840x808 text-chars=131 media=3
+[row 22] PASS: ctf-competition-practice page 92 shows its slide, no error element
+  ctf-competition-practice page 93/110: error-elements=0 main=840x808 text-chars=170 media=3
+[row 22] PASS: ctf-competition-practice page 93 shows its slide, no error element
+  ctf-competition-practice page 94/110: error-elements=0 main=840x808 text-chars=111 media=3
+[row 22] PASS: ctf-competition-practice page 94 shows its slide, no error element
+  ctf-competition-practice page 95/110: error-elements=0 main=840x808 text-chars=141 media=3
+[row 22] PASS: ctf-competition-practice page 95 shows its slide, no error element
+  ctf-competition-practice page 96/110: error-elements=0 main=840x808 text-chars=111 media=3
+[row 22] PASS: ctf-competition-practice page 96 shows its slide, no error element
+  ctf-competition-practice page 97/110: error-elements=0 main=840x808 text-chars=124 media=3
+[row 22] PASS: ctf-competition-practice page 97 shows its slide, no error element
+  ctf-competition-practice page 98/110: error-elements=0 main=840x808 text-chars=156 media=3
+[row 22] PASS: ctf-competition-practice page 98 shows its slide, no error element
+  ctf-competition-practice page 99/110: error-elements=0 main=840x808 text-chars=20 media=3
+[row 22] PASS: ctf-competition-practice page 99 shows its slide, no error element
+  ctf-competition-practice page 100/110: error-elements=0 main=840x808 text-chars=44 media=3
+[row 22] PASS: ctf-competition-practice page 100 shows its slide, no error element
+  ctf-competition-practice page 101/110: error-elements=0 main=840x808 text-chars=145 media=3
+[row 22] PASS: ctf-competition-practice page 101 shows its slide, no error element
+  ctf-competition-practice page 102/110: error-elements=0 main=840x808 text-chars=78 media=3
+[row 22] PASS: ctf-competition-practice page 102 shows its slide, no error element
+  ctf-competition-practice page 103/110: error-elements=0 main=840x808 text-chars=92 media=3
+[row 22] PASS: ctf-competition-practice page 103 shows its slide, no error element
+  ctf-competition-practice page 104/110: error-elements=0 main=840x808 text-chars=119 media=3
+[row 22] PASS: ctf-competition-practice page 104 shows its slide, no error element
+  ctf-competition-practice page 105/110: error-elements=0 main=840x808 text-chars=7 media=3
+[row 22] PASS: ctf-competition-practice page 105 shows its slide, no error element
+  ctf-competition-practice page 106/110: error-elements=0 main=840x808 text-chars=65 media=3
+[row 22] PASS: ctf-competition-practice page 106 shows its slide, no error element
+  ctf-competition-practice page 107/110: error-elements=0 main=840x808 text-chars=89 media=3
+[row 22] PASS: ctf-competition-practice page 107 shows its slide, no error element
+  ctf-competition-practice page 108/110: error-elements=0 main=840x808 text-chars=24 media=3
+[row 22] PASS: ctf-competition-practice page 108 shows its slide, no error element
+  ctf-competition-practice page 109/110: error-elements=0 main=840x808 text-chars=95 media=3
+[row 22] PASS: ctf-competition-practice page 109 shows its slide, no error element
+  ctf-competition-practice page 110/110: error-elements=0 main=840x808 text-chars=7 media=3
+[row 22] PASS: ctf-competition-practice page 110 shows its slide, no error element
+[row 22] PASS: ctf-competition-practice: pages 1..110 each displayed once
+[walk ctf-competition-practice] url=http://localhost:5173/s/ctf-competition-practice?p=110 error-elements=0 console-errors=0 (next-themes message seen 1, excluded 1) page-errors=0 failed-requests=0 excluded-/__agent/sessions-404=2
+[row 22] PASS: walk ctf-competition-practice: no error element, no console error
+[row 22] PASS: fhsh-isiphs-demo: the walk starts on page 1
+  fhsh-isiphs-demo page 1/8: error-elements=0 main=840x808 text-chars=46 media=3
+[row 22] PASS: fhsh-isiphs-demo page 1 shows its slide, no error element
+  fhsh-isiphs-demo page 2/8: error-elements=0 main=840x808 text-chars=67 media=3
+[row 22] PASS: fhsh-isiphs-demo page 2 shows its slide, no error element
+  fhsh-isiphs-demo page 3/8: error-elements=0 main=840x808 text-chars=41 media=3
+[row 22] PASS: fhsh-isiphs-demo page 3 shows its slide, no error element
+  fhsh-isiphs-demo page 4/8: error-elements=0 main=840x808 text-chars=25 media=3
+[row 22] PASS: fhsh-isiphs-demo page 4 shows its slide, no error element
+  fhsh-isiphs-demo page 5/8: error-elements=0 main=840x808 text-chars=73 media=3
+[row 22] PASS: fhsh-isiphs-demo page 5 shows its slide, no error element
+  fhsh-isiphs-demo page 6/8: error-elements=0 main=840x808 text-chars=3 media=3
+[row 22] PASS: fhsh-isiphs-demo page 6 shows its slide, no error element
+  fhsh-isiphs-demo page 7/8: error-elements=0 main=840x808 text-chars=65 media=3
+[row 22] PASS: fhsh-isiphs-demo page 7 shows its slide, no error element
+  fhsh-isiphs-demo page 8/8: error-elements=0 main=840x808 text-chars=26 media=3
+[row 22] PASS: fhsh-isiphs-demo page 8 shows its slide, no error element
+[row 22] PASS: fhsh-isiphs-demo: pages 1..8 each displayed once
+[walk fhsh-isiphs-demo] url=http://localhost:5173/s/fhsh-isiphs-demo?p=8 error-elements=0 console-errors=0 (next-themes message seen 1, excluded 1) page-errors=0 failed-requests=0 excluded-/__agent/sessions-404=2
+[row 22] PASS: walk fhsh-isiphs-demo: no error element, no console error
+[row 22] PASS: getting-started: the walk starts on page 1
+  getting-started page 1/13: error-elements=0 main=840x808 text-chars=137 media=0
+[row 22] PASS: getting-started page 1 shows its slide, no error element
+  getting-started page 2/13: error-elements=0 main=840x808 text-chars=213 media=4
+[row 22] PASS: getting-started page 2 shows its slide, no error element
+  getting-started page 3/13: error-elements=0 main=840x808 text-chars=239 media=0
+[row 22] PASS: getting-started page 3 shows its slide, no error element
+  getting-started page 4/13: error-elements=0 main=840x808 text-chars=365 media=0
+[row 22] PASS: getting-started page 4 shows its slide, no error element
+  getting-started page 5/13: error-elements=0 main=840x808 text-chars=304 media=0
+[row 22] PASS: getting-started page 5 shows its slide, no error element
+  getting-started page 6/13: error-elements=0 main=840x808 text-chars=383 media=0
+[row 22] PASS: getting-started page 6 shows its slide, no error element
+  getting-started page 7/13: error-elements=0 main=840x808 text-chars=348 media=10
+[row 22] PASS: getting-started page 7 shows its slide, no error element
+  getting-started page 8/13: error-elements=0 main=840x808 text-chars=288 media=0
+[row 22] PASS: getting-started page 8 shows its slide, no error element
+  getting-started page 9/13: error-elements=0 main=840x808 text-chars=421 media=0
+[row 22] PASS: getting-started page 9 shows its slide, no error element
+  getting-started page 10/13: error-elements=0 main=840x808 text-chars=361 media=0
+[row 22] PASS: getting-started page 10 shows its slide, no error element
+  getting-started page 11/13: error-elements=0 main=840x808 text-chars=409 media=0
+[row 22] PASS: getting-started page 11 shows its slide, no error element
+  getting-started page 12/13: error-elements=0 main=840x808 text-chars=166 media=3
+[row 22] PASS: getting-started page 12 shows its slide, no error element
+  getting-started page 13/13: error-elements=0 main=840x808 text-chars=191 media=0
+[row 22] PASS: getting-started page 13 shows its slide, no error element
+[row 22] PASS: getting-started: pages 1..13 each displayed once
+[walk getting-started] url=http://localhost:5173/s/getting-started?p=13 error-elements=0 console-errors=0 (next-themes message seen 1, excluded 1) page-errors=0 failed-requests=0 excluded-/__agent/sessions-404=2
+[row 22] PASS: walk getting-started: no error element, no console error
+page counts: {'ctf-competition-practice': 110, 'fhsh-isiphs-demo': 8, 'getting-started': 13}
+gallery card: {'colors': ['rgb(255, 255, 255)', 'rgb(0, 0, 0)', 'rgb(59, 130, 246)', 'rgb(107, 186, 231)', 'rgb(2, 132, 199)', 'rgb(30, 64, 175)'], 'listed': True, 'swatches': 6}
+[row 23] PASS: M22 the gallery lists the theme with at least one palette swatch
+[themes gallery] url=http://localhost:5173/themes error-elements=0 console-errors=0 (next-themes message seen 1, excluded 1) page-errors=0 failed-requests=0 excluded-/__agent/sessions-404=0
+[row 23] PASS: themes gallery: no error element, no console error
+[row 23] PASS: the theme viewer starts on page 01
+  theme viewer: {'chars': 30, 'err': 0, 'h': 612, 'pos': [1, 3], 'w': 1088}
+[row 23] PASS: viewer page [1, 3] shows its demo page, no error element
+  theme viewer: {'chars': 120, 'err': 0, 'h': 612, 'pos': [2, 3], 'w': 1088}
+[row 23] PASS: viewer page [2, 3] shows its demo page, no error element
+  theme viewer: {'chars': 26, 'err': 0, 'h': 612, 'pos': [3, 3], 'w': 1088}
+[row 23] PASS: viewer page [3, 3] shows its demo page, no error element
+[row 23] PASS: viewer pages 1..3 each displayed once
+[theme viewer] url=http://localhost:5173/themes/fhsh-isiphs-universal error-elements=0 console-errors=0 (next-themes message seen 1, excluded 1) page-errors=0 failed-requests=0 excluded-/__agent/sessions-404=0
+[row 23] PASS: theme viewer: no error element, no console error
+  entered: {'fs': True, 'p': None, 'revealed': 0, 'pending': 0, 'pos': (1, 110)}
+[row 24] PASS: present mode entered (fullscreen) on page 1
+  press 1: page -> {'fs': True, 'p': '2', 'revealed': 0, 'pending': 0, 'pos': (2, 110)}
+[row 24] PASS: page 1 -> 2: one page forward, leaving page 1 with pending 0
+  press 2: page -> {'fs': True, 'p': '3', 'revealed': 0, 'pending': 0, 'pos': (3, 110)}
+[row 24] PASS: page 2 -> 3: one page forward, leaving page 2 with pending 0
+  press 3: page -> {'fs': True, 'p': '4', 'revealed': 0, 'pending': 0, 'pos': (4, 110)}
+[row 24] PASS: page 3 -> 4: one page forward, leaving page 3 with pending 0
+  press 4: page -> {'fs': True, 'p': '5', 'revealed': 0, 'pending': 0, 'pos': (5, 110)}
+[row 24] PASS: page 4 -> 5: one page forward, leaving page 4 with pending 0
+  press 5: page -> {'fs': True, 'p': '6', 'revealed': 0, 'pending': 6, 'pos': (6, 110)}
+[row 24] PASS: page 5 -> 6: one page forward, leaving page 5 with pending 0
+  press 6: reveal -> {'fs': True, 'p': '6', 'revealed': 1, 'pending': 5, 'pos': (6, 110)}
+[row 24] PASS: press 6 on page 6 revealed steps (revealed up, pending down)
+  press 7: reveal -> {'fs': True, 'p': '6', 'revealed': 2, 'pending': 4, 'pos': (6, 110)}
+[row 24] PASS: press 7 on page 6 revealed steps (revealed up, pending down)
+  press 8: reveal -> {'fs': True, 'p': '6', 'revealed': 3, 'pending': 3, 'pos': (6, 110)}
+[row 24] PASS: press 8 on page 6 revealed steps (revealed up, pending down)
+  press 9: reveal -> {'fs': True, 'p': '6', 'revealed': 4, 'pending': 2, 'pos': (6, 110)}
+[row 24] PASS: press 9 on page 6 revealed steps (revealed up, pending down)
+  press 10: reveal -> {'fs': True, 'p': '6', 'revealed': 5, 'pending': 1, 'pos': (6, 110)}
+[row 24] PASS: press 10 on page 6 revealed steps (revealed up, pending down)
+  press 11: reveal -> {'fs': True, 'p': '6', 'revealed': 6, 'pending': 0, 'pos': (6, 110)}
+[row 24] PASS: press 11 on page 6 revealed steps (revealed up, pending down)
+  press 12: page -> {'fs': True, 'p': '7', 'revealed': 0, 'pending': 5, 'pos': (7, 110)}
+[row 24] PASS: page 6 -> 7: one page forward, leaving page 6 with pending 0
+  press 13: reveal -> {'fs': True, 'p': '7', 'revealed': 1, 'pending': 4, 'pos': (7, 110)}
+[row 24] PASS: press 13 on page 7 revealed steps (revealed up, pending down)
+  press 14: reveal -> {'fs': True, 'p': '7', 'revealed': 2, 'pending': 3, 'pos': (7, 110)}
+[row 24] PASS: press 14 on page 7 revealed steps (revealed up, pending down)
+  press 15: reveal -> {'fs': True, 'p': '7', 'revealed': 3, 'pending': 2, 'pos': (7, 110)}
+[row 24] PASS: press 15 on page 7 revealed steps (revealed up, pending down)
+  press 16: reveal -> {'fs': True, 'p': '7', 'revealed': 4, 'pending': 1, 'pos': (7, 110)}
+[row 24] PASS: press 16 on page 7 revealed steps (revealed up, pending down)
+  press 17: reveal -> {'fs': True, 'p': '7', 'revealed': 5, 'pending': 0, 'pos': (7, 110)}
+[row 24] PASS: press 17 on page 7 revealed steps (revealed up, pending down)
+  press 18: page -> {'fs': True, 'p': '8', 'revealed': 0, 'pending': 0, 'pos': (8, 110)}
+[row 24] PASS: page 7 -> 8: one page forward, leaving page 7 with pending 0
+  press 19: page -> {'fs': True, 'p': '9', 'revealed': 0, 'pending': 0, 'pos': (9, 110)}
+[row 24] PASS: page 8 -> 9: one page forward, leaving page 8 with pending 0
+  press 20: page -> {'fs': True, 'p': '10', 'revealed': 0, 'pending': 0, 'pos': (10, 110)}
+[row 24] PASS: page 9 -> 10: one page forward, leaving page 9 with pending 0
+  press 21: page -> {'fs': True, 'p': '11', 'revealed': 0, 'pending': 0, 'pos': (11, 110)}
+[row 24] PASS: page 10 -> 11: one page forward, leaving page 10 with pending 0
+  press 22: page -> {'fs': True, 'p': '12', 'revealed': 0, 'pending': 0, 'pos': (12, 110)}
+[row 24] PASS: page 11 -> 12: one page forward, leaving page 11 with pending 0
+  press 23: page -> {'fs': True, 'p': '13', 'revealed': 0, 'pending': 9, 'pos': (13, 110)}
+[row 24] PASS: page 12 -> 13: one page forward, leaving page 12 with pending 0
+  press 24: reveal -> {'fs': True, 'p': '13', 'revealed': 1, 'pending': 8, 'pos': (13, 110)}
+[row 24] PASS: press 24 on page 13 revealed steps (revealed up, pending down)
+  press 25: reveal -> {'fs': True, 'p': '13', 'revealed': 2, 'pending': 7, 'pos': (13, 110)}
+[row 24] PASS: press 25 on page 13 revealed steps (revealed up, pending down)
+  press 26: reveal -> {'fs': True, 'p': '13', 'revealed': 3, 'pending': 6, 'pos': (13, 110)}
+[row 24] PASS: press 26 on page 13 revealed steps (revealed up, pending down)
+  press 27: reveal -> {'fs': True, 'p': '13', 'revealed': 4, 'pending': 5, 'pos': (13, 110)}
+[row 24] PASS: press 27 on page 13 revealed steps (revealed up, pending down)
+  press 28: reveal -> {'fs': True, 'p': '13', 'revealed': 5, 'pending': 4, 'pos': (13, 110)}
+[row 24] PASS: press 28 on page 13 revealed steps (revealed up, pending down)
+  press 29: reveal -> {'fs': True, 'p': '13', 'revealed': 6, 'pending': 3, 'pos': (13, 110)}
+[row 24] PASS: press 29 on page 13 revealed steps (revealed up, pending down)
+  press 30: reveal -> {'fs': True, 'p': '13', 'revealed': 7, 'pending': 2, 'pos': (13, 110)}
+[row 24] PASS: press 30 on page 13 revealed steps (revealed up, pending down)
+  press 31: reveal -> {'fs': True, 'p': '13', 'revealed': 8, 'pending': 1, 'pos': (13, 110)}
+[row 24] PASS: press 31 on page 13 revealed steps (revealed up, pending down)
+  press 32: reveal -> {'fs': True, 'p': '13', 'revealed': 9, 'pending': 0, 'pos': (13, 110)}
+[row 24] PASS: press 32 on page 13 revealed steps (revealed up, pending down)
+  press 33: page -> {'fs': True, 'p': '14', 'revealed': 0, 'pending': 4, 'pos': (14, 110)}
+[row 24] PASS: page 13 -> 14: one page forward, leaving page 13 with pending 0
+  press 34: reveal -> {'fs': True, 'p': '14', 'revealed': 1, 'pending': 3, 'pos': (14, 110)}
+[row 24] PASS: press 34 on page 14 revealed steps (revealed up, pending down)
+  press 35: reveal -> {'fs': True, 'p': '14', 'revealed': 2, 'pending': 2, 'pos': (14, 110)}
+[row 24] PASS: press 35 on page 14 revealed steps (revealed up, pending down)
+  press 36: reveal -> {'fs': True, 'p': '14', 'revealed': 3, 'pending': 1, 'pos': (14, 110)}
+[row 24] PASS: press 36 on page 14 revealed steps (revealed up, pending down)
+  press 37: reveal -> {'fs': True, 'p': '14', 'revealed': 4, 'pending': 0, 'pos': (14, 110)}
+[row 24] PASS: press 37 on page 14 revealed steps (revealed up, pending down)
+  press 38: page -> {'fs': True, 'p': '15', 'revealed': 0, 'pending': 0, 'pos': (15, 110)}
+[row 24] PASS: page 14 -> 15: one page forward, leaving page 14 with pending 0
+  press 39: page -> {'fs': True, 'p': '16', 'revealed': 0, 'pending': 0, 'pos': (16, 110)}
+[row 24] PASS: page 15 -> 16: one page forward, leaving page 15 with pending 0
+  press 40: page -> {'fs': True, 'p': '17', 'revealed': 0, 'pending': 0, 'pos': (17, 110)}
+[row 24] PASS: page 16 -> 17: one page forward, leaving page 16 with pending 0
+  press 41: page -> {'fs': True, 'p': '18', 'revealed': 0, 'pending': 4, 'pos': (18, 110)}
+[row 24] PASS: page 17 -> 18: one page forward, leaving page 17 with pending 0
+  press 42: reveal -> {'fs': True, 'p': '18', 'revealed': 1, 'pending': 3, 'pos': (18, 110)}
+[row 24] PASS: press 42 on page 18 revealed steps (revealed up, pending down)
+  press 43: reveal -> {'fs': True, 'p': '18', 'revealed': 2, 'pending': 2, 'pos': (18, 110)}
+[row 24] PASS: press 43 on page 18 revealed steps (revealed up, pending down)
+  press 44: reveal -> {'fs': True, 'p': '18', 'revealed': 3, 'pending': 1, 'pos': (18, 110)}
+[row 24] PASS: press 44 on page 18 revealed steps (revealed up, pending down)
+  press 45: reveal -> {'fs': True, 'p': '18', 'revealed': 4, 'pending': 0, 'pos': (18, 110)}
+[row 24] PASS: press 45 on page 18 revealed steps (revealed up, pending down)
+  press 46: page -> {'fs': True, 'p': '19', 'revealed': 0, 'pending': 1, 'pos': (19, 110)}
+[row 24] PASS: page 18 -> 19: one page forward, leaving page 18 with pending 0
+  press 47: reveal -> {'fs': True, 'p': '19', 'revealed': 1, 'pending': 0, 'pos': (19, 110)}
+[row 24] PASS: press 47 on page 19 revealed steps (revealed up, pending down)
+  press 48: page -> {'fs': True, 'p': '20', 'revealed': 0, 'pending': 0, 'pos': (20, 110)}
+[row 24] PASS: page 19 -> 20: one page forward, leaving page 19 with pending 0
+  press 49: page -> {'fs': True, 'p': '21', 'revealed': 0, 'pending': 0, 'pos': (21, 110)}
+[row 24] PASS: page 20 -> 21: one page forward, leaving page 20 with pending 0
+  press 50: page -> {'fs': True, 'p': '22', 'revealed': 0, 'pending': 0, 'pos': (22, 110)}
+[row 24] PASS: page 21 -> 22: one page forward, leaving page 21 with pending 0
+  press 51: page -> {'fs': True, 'p': '23', 'revealed': 0, 'pending': 0, 'pos': (23, 110)}
+[row 24] PASS: page 22 -> 23: one page forward, leaving page 22 with pending 0
+  press 52: page -> {'fs': True, 'p': '24', 'revealed': 0, 'pending': 0, 'pos': (24, 110)}
+[row 24] PASS: page 23 -> 24: one page forward, leaving page 23 with pending 0
+  press 53: page -> {'fs': True, 'p': '25', 'revealed': 0, 'pending': 0, 'pos': (25, 110)}
+[row 24] PASS: page 24 -> 25: one page forward, leaving page 24 with pending 0
+  press 54: page -> {'fs': True, 'p': '26', 'revealed': 0, 'pending': 0, 'pos': (26, 110)}
+[row 24] PASS: page 25 -> 26: one page forward, leaving page 25 with pending 0
+  press 55: page -> {'fs': True, 'p': '27', 'revealed': 0, 'pending': 0, 'pos': (27, 110)}
+[row 24] PASS: page 26 -> 27: one page forward, leaving page 26 with pending 0
+  press 56: page -> {'fs': True, 'p': '28', 'revealed': 0, 'pending': 0, 'pos': (28, 110)}
+[row 24] PASS: page 27 -> 28: one page forward, leaving page 27 with pending 0
+  press 57: page -> {'fs': True, 'p': '29', 'revealed': 0, 'pending': 0, 'pos': (29, 110)}
+[row 24] PASS: page 28 -> 29: one page forward, leaving page 28 with pending 0
+  press 58: page -> {'fs': True, 'p': '30', 'revealed': 0, 'pending': 0, 'pos': (30, 110)}
+[row 24] PASS: page 29 -> 30: one page forward, leaving page 29 with pending 0
+  press 59: page -> {'fs': True, 'p': '31', 'revealed': 0, 'pending': 0, 'pos': (31, 110)}
+[row 24] PASS: page 30 -> 31: one page forward, leaving page 30 with pending 0
+  press 60: page -> {'fs': True, 'p': '32', 'revealed': 0, 'pending': 0, 'pos': (32, 110)}
+[row 24] PASS: page 31 -> 32: one page forward, leaving page 31 with pending 0
+  press 61: page -> {'fs': True, 'p': '33', 'revealed': 0, 'pending': 0, 'pos': (33, 110)}
+[row 24] PASS: page 32 -> 33: one page forward, leaving page 32 with pending 0
+  press 62: page -> {'fs': True, 'p': '34', 'revealed': 0, 'pending': 0, 'pos': (34, 110)}
+[row 24] PASS: page 33 -> 34: one page forward, leaving page 33 with pending 0
+  press 63: page -> {'fs': True, 'p': '35', 'revealed': 0, 'pending': 0, 'pos': (35, 110)}
+[row 24] PASS: page 34 -> 35: one page forward, leaving page 34 with pending 0
+  press 64: page -> {'fs': True, 'p': '36', 'revealed': 0, 'pending': 0, 'pos': (36, 110)}
+[row 24] PASS: page 35 -> 36: one page forward, leaving page 35 with pending 0
+  press 65: page -> {'fs': True, 'p': '37', 'revealed': 0, 'pending': 0, 'pos': (37, 110)}
+[row 24] PASS: page 36 -> 37: one page forward, leaving page 36 with pending 0
+  press 66: page -> {'fs': True, 'p': '38', 'revealed': 0, 'pending': 0, 'pos': (38, 110)}
+[row 24] PASS: page 37 -> 38: one page forward, leaving page 37 with pending 0
+  press 67: page -> {'fs': True, 'p': '39', 'revealed': 0, 'pending': 0, 'pos': (39, 110)}
+[row 24] PASS: page 38 -> 39: one page forward, leaving page 38 with pending 0
+  press 68: page -> {'fs': True, 'p': '40', 'revealed': 0, 'pending': 0, 'pos': (40, 110)}
+[row 24] PASS: page 39 -> 40: one page forward, leaving page 39 with pending 0
+  press 69: page -> {'fs': True, 'p': '41', 'revealed': 0, 'pending': 0, 'pos': (41, 110)}
+[row 24] PASS: page 40 -> 41: one page forward, leaving page 40 with pending 0
+  press 70: page -> {'fs': True, 'p': '42', 'revealed': 0, 'pending': 0, 'pos': (42, 110)}
+[row 24] PASS: page 41 -> 42: one page forward, leaving page 41 with pending 0
+  press 71: page -> {'fs': True, 'p': '43', 'revealed': 0, 'pending': 0, 'pos': (43, 110)}
+[row 24] PASS: page 42 -> 43: one page forward, leaving page 42 with pending 0
+  press 72: page -> {'fs': True, 'p': '44', 'revealed': 0, 'pending': 0, 'pos': (44, 110)}
+[row 24] PASS: page 43 -> 44: one page forward, leaving page 43 with pending 0
+  press 73: page -> {'fs': True, 'p': '45', 'revealed': 0, 'pending': 0, 'pos': (45, 110)}
+[row 24] PASS: page 44 -> 45: one page forward, leaving page 44 with pending 0
+  press 74: page -> {'fs': True, 'p': '46', 'revealed': 0, 'pending': 0, 'pos': (46, 110)}
+[row 24] PASS: page 45 -> 46: one page forward, leaving page 45 with pending 0
+  press 75: page -> {'fs': True, 'p': '47', 'revealed': 0, 'pending': 0, 'pos': (47, 110)}
+[row 24] PASS: page 46 -> 47: one page forward, leaving page 46 with pending 0
+  press 76: page -> {'fs': True, 'p': '48', 'revealed': 0, 'pending': 0, 'pos': (48, 110)}
+[row 24] PASS: page 47 -> 48: one page forward, leaving page 47 with pending 0
+  press 77: page -> {'fs': True, 'p': '49', 'revealed': 0, 'pending': 0, 'pos': (49, 110)}
+[row 24] PASS: page 48 -> 49: one page forward, leaving page 48 with pending 0
+  press 78: page -> {'fs': True, 'p': '50', 'revealed': 0, 'pending': 0, 'pos': (50, 110)}
+[row 24] PASS: page 49 -> 50: one page forward, leaving page 49 with pending 0
+  press 79: page -> {'fs': True, 'p': '51', 'revealed': 0, 'pending': 0, 'pos': (51, 110)}
+[row 24] PASS: page 50 -> 51: one page forward, leaving page 50 with pending 0
+  press 80: page -> {'fs': True, 'p': '52', 'revealed': 0, 'pending': 0, 'pos': (52, 110)}
+[row 24] PASS: page 51 -> 52: one page forward, leaving page 51 with pending 0
+  press 81: page -> {'fs': True, 'p': '53', 'revealed': 0, 'pending': 0, 'pos': (53, 110)}
+[row 24] PASS: page 52 -> 53: one page forward, leaving page 52 with pending 0
+  press 82: page -> {'fs': True, 'p': '54', 'revealed': 0, 'pending': 0, 'pos': (54, 110)}
+[row 24] PASS: page 53 -> 54: one page forward, leaving page 53 with pending 0
+  press 83: page -> {'fs': True, 'p': '55', 'revealed': 0, 'pending': 0, 'pos': (55, 110)}
+[row 24] PASS: page 54 -> 55: one page forward, leaving page 54 with pending 0
+  press 84: page -> {'fs': True, 'p': '56', 'revealed': 0, 'pending': 0, 'pos': (56, 110)}
+[row 24] PASS: page 55 -> 56: one page forward, leaving page 55 with pending 0
+  press 85: page -> {'fs': True, 'p': '57', 'revealed': 0, 'pending': 0, 'pos': (57, 110)}
+[row 24] PASS: page 56 -> 57: one page forward, leaving page 56 with pending 0
+  press 86: page -> {'fs': True, 'p': '58', 'revealed': 0, 'pending': 0, 'pos': (58, 110)}
+[row 24] PASS: page 57 -> 58: one page forward, leaving page 57 with pending 0
+  press 87: page -> {'fs': True, 'p': '59', 'revealed': 0, 'pending': 0, 'pos': (59, 110)}
+[row 24] PASS: page 58 -> 59: one page forward, leaving page 58 with pending 0
+  press 88: page -> {'fs': True, 'p': '60', 'revealed': 0, 'pending': 0, 'pos': (60, 110)}
+[row 24] PASS: page 59 -> 60: one page forward, leaving page 59 with pending 0
+  press 89: page -> {'fs': True, 'p': '61', 'revealed': 0, 'pending': 0, 'pos': (61, 110)}
+[row 24] PASS: page 60 -> 61: one page forward, leaving page 60 with pending 0
+  press 90: page -> {'fs': True, 'p': '62', 'revealed': 0, 'pending': 0, 'pos': (62, 110)}
+[row 24] PASS: page 61 -> 62: one page forward, leaving page 61 with pending 0
+  press 91: page -> {'fs': True, 'p': '63', 'revealed': 0, 'pending': 0, 'pos': (63, 110)}
+[row 24] PASS: page 62 -> 63: one page forward, leaving page 62 with pending 0
+  press 92: page -> {'fs': True, 'p': '64', 'revealed': 0, 'pending': 0, 'pos': (64, 110)}
+[row 24] PASS: page 63 -> 64: one page forward, leaving page 63 with pending 0
+  press 93: page -> {'fs': True, 'p': '65', 'revealed': 0, 'pending': 0, 'pos': (65, 110)}
+[row 24] PASS: page 64 -> 65: one page forward, leaving page 64 with pending 0
+  press 94: page -> {'fs': True, 'p': '66', 'revealed': 0, 'pending': 0, 'pos': (66, 110)}
+[row 24] PASS: page 65 -> 66: one page forward, leaving page 65 with pending 0
+  press 95: page -> {'fs': True, 'p': '67', 'revealed': 0, 'pending': 0, 'pos': (67, 110)}
+[row 24] PASS: page 66 -> 67: one page forward, leaving page 66 with pending 0
+  press 96: page -> {'fs': True, 'p': '68', 'revealed': 0, 'pending': 0, 'pos': (68, 110)}
+[row 24] PASS: page 67 -> 68: one page forward, leaving page 67 with pending 0
+  press 97: page -> {'fs': True, 'p': '69', 'revealed': 0, 'pending': 0, 'pos': (69, 110)}
+[row 24] PASS: page 68 -> 69: one page forward, leaving page 68 with pending 0
+  press 98: page -> {'fs': True, 'p': '70', 'revealed': 0, 'pending': 0, 'pos': (70, 110)}
+[row 24] PASS: page 69 -> 70: one page forward, leaving page 69 with pending 0
+  press 99: page -> {'fs': True, 'p': '71', 'revealed': 0, 'pending': 0, 'pos': (71, 110)}
+[row 24] PASS: page 70 -> 71: one page forward, leaving page 70 with pending 0
+  press 100: page -> {'fs': True, 'p': '72', 'revealed': 0, 'pending': 0, 'pos': (72, 110)}
+[row 24] PASS: page 71 -> 72: one page forward, leaving page 71 with pending 0
+  press 101: page -> {'fs': True, 'p': '73', 'revealed': 0, 'pending': 0, 'pos': (73, 110)}
+[row 24] PASS: page 72 -> 73: one page forward, leaving page 72 with pending 0
+  press 102: page -> {'fs': True, 'p': '74', 'revealed': 0, 'pending': 0, 'pos': (74, 110)}
+[row 24] PASS: page 73 -> 74: one page forward, leaving page 73 with pending 0
+  press 103: page -> {'fs': True, 'p': '75', 'revealed': 0, 'pending': 0, 'pos': (75, 110)}
+[row 24] PASS: page 74 -> 75: one page forward, leaving page 74 with pending 0
+  press 104: page -> {'fs': True, 'p': '76', 'revealed': 0, 'pending': 0, 'pos': (76, 110)}
+[row 24] PASS: page 75 -> 76: one page forward, leaving page 75 with pending 0
+  press 105: page -> {'fs': True, 'p': '77', 'revealed': 0, 'pending': 0, 'pos': (77, 110)}
+[row 24] PASS: page 76 -> 77: one page forward, leaving page 76 with pending 0
+  press 106: page -> {'fs': True, 'p': '78', 'revealed': 0, 'pending': 0, 'pos': (78, 110)}
+[row 24] PASS: page 77 -> 78: one page forward, leaving page 77 with pending 0
+  press 107: page -> {'fs': True, 'p': '79', 'revealed': 0, 'pending': 0, 'pos': (79, 110)}
+[row 24] PASS: page 78 -> 79: one page forward, leaving page 78 with pending 0
+  press 108: page -> {'fs': True, 'p': '80', 'revealed': 0, 'pending': 0, 'pos': (80, 110)}
+[row 24] PASS: page 79 -> 80: one page forward, leaving page 79 with pending 0
+  press 109: page -> {'fs': True, 'p': '81', 'revealed': 0, 'pending': 0, 'pos': (81, 110)}
+[row 24] PASS: page 80 -> 81: one page forward, leaving page 80 with pending 0
+  press 110: page -> {'fs': True, 'p': '82', 'revealed': 0, 'pending': 0, 'pos': (82, 110)}
+[row 24] PASS: page 81 -> 82: one page forward, leaving page 81 with pending 0
+  press 111: page -> {'fs': True, 'p': '83', 'revealed': 0, 'pending': 0, 'pos': (83, 110)}
+[row 24] PASS: page 82 -> 83: one page forward, leaving page 82 with pending 0
+  press 112: page -> {'fs': True, 'p': '84', 'revealed': 0, 'pending': 0, 'pos': (84, 110)}
+[row 24] PASS: page 83 -> 84: one page forward, leaving page 83 with pending 0
+  press 113: page -> {'fs': True, 'p': '85', 'revealed': 0, 'pending': 0, 'pos': (85, 110)}
+[row 24] PASS: page 84 -> 85: one page forward, leaving page 84 with pending 0
+  press 114: page -> {'fs': True, 'p': '86', 'revealed': 0, 'pending': 0, 'pos': (86, 110)}
+[row 24] PASS: page 85 -> 86: one page forward, leaving page 85 with pending 0
+  press 115: page -> {'fs': True, 'p': '87', 'revealed': 0, 'pending': 0, 'pos': (87, 110)}
+[row 24] PASS: page 86 -> 87: one page forward, leaving page 86 with pending 0
+  press 116: page -> {'fs': True, 'p': '88', 'revealed': 0, 'pending': 0, 'pos': (88, 110)}
+[row 24] PASS: page 87 -> 88: one page forward, leaving page 87 with pending 0
+  press 117: page -> {'fs': True, 'p': '89', 'revealed': 0, 'pending': 0, 'pos': (89, 110)}
+[row 24] PASS: page 88 -> 89: one page forward, leaving page 88 with pending 0
+  press 118: page -> {'fs': True, 'p': '90', 'revealed': 0, 'pending': 0, 'pos': (90, 110)}
+[row 24] PASS: page 89 -> 90: one page forward, leaving page 89 with pending 0
+  press 119: page -> {'fs': True, 'p': '91', 'revealed': 0, 'pending': 0, 'pos': (91, 110)}
+[row 24] PASS: page 90 -> 91: one page forward, leaving page 90 with pending 0
+  press 120: page -> {'fs': True, 'p': '92', 'revealed': 0, 'pending': 0, 'pos': (92, 110)}
+[row 24] PASS: page 91 -> 92: one page forward, leaving page 91 with pending 0
+  press 121: page -> {'fs': True, 'p': '93', 'revealed': 0, 'pending': 0, 'pos': (93, 110)}
+[row 24] PASS: page 92 -> 93: one page forward, leaving page 92 with pending 0
+  press 122: page -> {'fs': True, 'p': '94', 'revealed': 0, 'pending': 0, 'pos': (94, 110)}
+[row 24] PASS: page 93 -> 94: one page forward, leaving page 93 with pending 0
+  press 123: page -> {'fs': True, 'p': '95', 'revealed': 0, 'pending': 0, 'pos': (95, 110)}
+[row 24] PASS: page 94 -> 95: one page forward, leaving page 94 with pending 0
+  press 124: page -> {'fs': True, 'p': '96', 'revealed': 0, 'pending': 0, 'pos': (96, 110)}
+[row 24] PASS: page 95 -> 96: one page forward, leaving page 95 with pending 0
+  press 125: page -> {'fs': True, 'p': '97', 'revealed': 0, 'pending': 0, 'pos': (97, 110)}
+[row 24] PASS: page 96 -> 97: one page forward, leaving page 96 with pending 0
+  press 126: page -> {'fs': True, 'p': '98', 'revealed': 0, 'pending': 0, 'pos': (98, 110)}
+[row 24] PASS: page 97 -> 98: one page forward, leaving page 97 with pending 0
+  press 127: page -> {'fs': True, 'p': '99', 'revealed': 0, 'pending': 0, 'pos': (99, 110)}
+[row 24] PASS: page 98 -> 99: one page forward, leaving page 98 with pending 0
+  press 128: page -> {'fs': True, 'p': '100', 'revealed': 0, 'pending': 0, 'pos': (100, 110)}
+[row 24] PASS: page 99 -> 100: one page forward, leaving page 99 with pending 0
+  press 129: page -> {'fs': True, 'p': '101', 'revealed': 0, 'pending': 0, 'pos': (101, 110)}
+[row 24] PASS: page 100 -> 101: one page forward, leaving page 100 with pending 0
+  press 130: page -> {'fs': True, 'p': '102', 'revealed': 0, 'pending': 0, 'pos': (102, 110)}
+[row 24] PASS: page 101 -> 102: one page forward, leaving page 101 with pending 0
+  press 131: page -> {'fs': True, 'p': '103', 'revealed': 0, 'pending': 0, 'pos': (103, 110)}
+[row 24] PASS: page 102 -> 103: one page forward, leaving page 102 with pending 0
+  press 132: page -> {'fs': True, 'p': '104', 'revealed': 0, 'pending': 0, 'pos': (104, 110)}
+[row 24] PASS: page 103 -> 104: one page forward, leaving page 103 with pending 0
+  press 133: page -> {'fs': True, 'p': '105', 'revealed': 0, 'pending': 0, 'pos': (105, 110)}
+[row 24] PASS: page 104 -> 105: one page forward, leaving page 104 with pending 0
+  press 134: page -> {'fs': True, 'p': '106', 'revealed': 0, 'pending': 0, 'pos': (106, 110)}
+[row 24] PASS: page 105 -> 106: one page forward, leaving page 105 with pending 0
+  press 135: page -> {'fs': True, 'p': '107', 'revealed': 0, 'pending': 0, 'pos': (107, 110)}
+[row 24] PASS: page 106 -> 107: one page forward, leaving page 106 with pending 0
+  press 136: page -> {'fs': True, 'p': '108', 'revealed': 0, 'pending': 0, 'pos': (108, 110)}
+[row 24] PASS: page 107 -> 108: one page forward, leaving page 107 with pending 0
+  press 137: page -> {'fs': True, 'p': '109', 'revealed': 0, 'pending': 0, 'pos': (109, 110)}
+[row 24] PASS: page 108 -> 109: one page forward, leaving page 108 with pending 0
+  press 138: page -> {'fs': True, 'p': '110', 'revealed': 0, 'pending': 0, 'pos': (110, 110)}
+[row 24] PASS: page 109 -> 110: one page forward, leaving page 109 with pending 0
+  presses=141; pages entered with pending steps: {6: 6, 7: 5, 13: 9, 14: 4, 18: 4, 19: 1}; reveals per page: {6: 6, 7: 5, 13: 9, 14: 4, 18: 4, 19: 1}; final={'fs': True, 'p': '110', 'revealed': 0, 'pending': 0, 'pos': (110, 110)}
+[row 24] PASS: some pages had pending steps (positive control for the step checks)
+[row 24] PASS: every stepped page was revealed by at least one press before leaving
+[row 24] PASS: last page 110/110 reached (URL p=110), no [data-osd-step=pending] on it
+  after Escape: {'fs': False, 'p': '110', 'revealed': 6, 'pending': 0}
+[row 24] PASS: Escape leaves present mode
+[present mode] url=http://localhost:5173/s/ctf-competition-practice?p=110 error-elements=0 console-errors=0 (next-themes message seen 1, excluded 1) page-errors=0 failed-requests=0 excluded-/__agent/sessions-404=2
+[row 24] PASS: present mode: no error element, no console error
+  ctf-competition-practice: window.print replaced: hooked
+  command menu: ['- combobox "Commands" [expanded=true, ref=e5]: Export as PDF', '- option "Export as PDF" [selected, ref=e8]']
+[row 25] PASS: ctf-competition-practice: 'Export as PDF' is the selected command
+  ctf-competition-practice: stored print-frame count=110; page count from row 22=110
+[row 25] PASS: M30 ctf-competition-practice: print frames equal the page count
+[Export as PDF, ctf-competition-practice] url=http://localhost:5173/s/ctf-competition-practice error-elements=0 console-errors=0 (next-themes message seen 1, excluded 1) page-errors=0 failed-requests=0 excluded-/__agent/sessions-404=2
+[row 25] PASS: Export as PDF, ctf-competition-practice: no error element, no console error
+  fhsh-isiphs-demo: window.print replaced: hooked
+  command menu: ['- combobox "Commands" [expanded=true, ref=e5]: Export as PDF', '- option "Export as PDF" [selected, ref=e8]']
+[row 25] PASS: fhsh-isiphs-demo: 'Export as PDF' is the selected command
+  fhsh-isiphs-demo: stored print-frame count=8; page count from row 22=8
+[row 25] PASS: M30 fhsh-isiphs-demo: print frames equal the page count
+[Export as PDF, fhsh-isiphs-demo] url=http://localhost:5173/s/fhsh-isiphs-demo error-elements=0 console-errors=0 (next-themes message seen 1, excluded 1) page-errors=0 failed-requests=0 excluded-/__agent/sessions-404=2
+[row 25] PASS: Export as PDF, fhsh-isiphs-demo: no error element, no console error
+  getting-started: window.print replaced: hooked
+  command menu: ['- combobox "Commands" [expanded=true, ref=e5]: Export as PDF', '- option "Export as PDF" [selected, ref=e8]']
+[row 25] PASS: getting-started: 'Export as PDF' is the selected command
+  getting-started: stored print-frame count=13; page count from row 22=13
+[row 25] PASS: M30 getting-started: print frames equal the page count
+[Export as PDF, getting-started] url=http://localhost:5173/s/getting-started error-elements=0 console-errors=0 (next-themes message seen 1, excluded 1) page-errors=0 failed-requests=0 excluded-/__agent/sessions-404=2
+[row 25] PASS: Export as PDF, getting-started: no error element, no console error
+[row 26] PASS: getting-started page 1
+[row 26] PASS: before opening: a non-empty accessibility tree without the panel
+[row 26] PASS: positive control: the open panel is in the accessibility tree
+  open panel: {'buttons': ['Close agent panel'], 'found': True, 'inputs': 0, 'notice': True, 'providers': [], 'text': 'Agent\nAGENT\nConnect an agent\n\nDrive your coding agent from here instead of a terminal. Agents installed on this machine connect automatically and reuse their sign-in.\n\nThe agent panel is disabled in open-slide.config.ts.'}
+[row 26] PASS: M12 the disabled notice; no Connect button, provider card or input
+  after closing: {'h': 0, 'inDom': True, 'visible': False, 'w': 0}; tree length 7743; 'Connect an agent' in tree: False; 'Close agent panel' in tree: False
+[row 26] PASS: M12 the panel is closed afterwards
+[agent panel] url=http://localhost:5173/s/getting-started error-elements=0 console-errors=0 (next-themes message seen 1, excluded 1) page-errors=0 failed-requests=0 excluded-/__agent/sessions-404=2
+[row 26] PASS: agent panel: no error element, no console error
+--- browser t0010-dev closed
+--- stopped dev server, working checkout (browser rows) (exit 0); port 5173 refuses connections: True
+$ cd "<repo>" && git status --porcelain
+(no output)
+(exit 0)
+$ cd "<repo>" && git worktree add --detach "<tmp>/t0010-scaffold-copy" HEAD
+準備工作區（分離開頭指標 56529c0）
+HEAD 現在位於 56529c0 📝 docs: 記錄 owner 核准 T-0010 test plan 修訂 2 與 driver v4
+(exit 0)
+$ cd "<tmp>/t0010-scaffold-copy" && pnpm install --frozen-lockfile
+✓ Lockfile passes supply-chain policies (verified 10h ago)
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +122
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 122, reused 122, downloaded 0, added 122, done
+
+dependencies:
++ @open-slide/core 2.6.0
++ react 19.3.0
++ react-dom 19.3.0
+
+devDependencies:
++ @types/react 19.3.0
++ @types/react-dom 19.3.0
+
+Done in 1.3s using pnpm v11.14.0
+(exit 0)
+$ cd "<tmp>/t0010-scaffold-copy" && pnpm new:deck m24-check
+$ node scripts/new-deck.mjs m24-check
+✔ 已建立 slides/m24-check/index.tsx
+  主題 fhsh-isiphs-universal｜品牌 fhsh｜等級 0｜起手 skeleton
+
+  下一步：
+    pnpm dev
+    開 http://localhost:5173/s/m24-check
+(exit 0)
+--- start dev server, scaffold copy: $ cd "<tmp>/t0010-scaffold-copy" && pnpm dev --port 5180   [caller env: OPEN_SLIDE_MANAGED_CORE=<unset>, OSD_BASE=<unset>]
+startup output:
+$ OPEN_SLIDE_MANAGED_CORE=1 open-slide dev --port 5180
+
+   open-slide   v2.6.0  ready in 263 ms
+
+  ┃  Local    http://localhost:5180/
+  ┃  Network  use --host to expose
+port read from startup output: 5180
+--- browser t0010-scaffold: closed any earlier session of that name (exit 0: '✓ Browser closed')
+profile <tmp>/profile-t0010-scaffold: created, 0 entries before launch
+STOPPED: Stop: agent-browser --profile <tmp>/profile-t0010-scaffold open http://localhost:5180/ failed (1): ⚠ --profile ignored: daemon already running. Use 'agent-browser close' first to restart with new options.
+✗ Could not configure browser: Failed to connect: No such file or directory (os error 2)
+--- stopped dev server, scaffold copy (exit 0); port 5180 refuses connections: True
