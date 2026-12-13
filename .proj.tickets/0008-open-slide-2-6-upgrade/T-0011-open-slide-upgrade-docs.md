@@ -2,7 +2,7 @@
 id: T-0011
 title: Write the open-slide upgrade rules and ADR-0010
 epic: 0008-open-slide-2-6-upgrade
-status: processing
+status: review
 blocked_by: [T-0010]
 docs_only: true
 verbatim: true
@@ -321,3 +321,98 @@ print("wrote AGENTS.md (region from line", agents[:cut].count("\n") + 1, "), the
 Commit holding the approved checklist: `b251b59e2cdbb0ba6feba0a5df82586bbf8bb343`. Question put to the
 repository owner: "要核准 `b251b59` 的 T-0011 acceptance checklist 嗎？" The owner answered: "核准".
 No file other than this ticket changed before this approval.
+
+### 2026-12-13 — Landing and checklist results
+
+The regions were written by `apply.py` with `2026-12-13` and committed in `c7b5907` (AGENTS.md,
+`docs/README.md`, `docs/adr/0010-open-slide-upgrade-switches.md`; no other file). Every item then ran
+on `c7b59076f779a76f869f338fdcd180e9e9692289` with `git status --short` empty, in order, once each.
+The commit that adds this Comment changes only this ticket file and so counts as the same commit.
+
+| # | Result (commit `c7b5907`) | Outcome |
+|---|---|---|
+| 1 | before the region unchanged (13770 chars): True; region equals T3: True; LF and one final newline: True | equals Expected |
+| 2 | one adding commit, date `2026-12-13`; file equals T4 with that date: True; LF and one final newline: True | equals Expected |
+| 3 | anchor line 43 (`ADR-0008`); README equals B's with T5 after it: True; LF and one final newline: True | equals Expected |
+| 4 | 4 paths: `AGENTS.md`, `docs/README.md`, `docs/adr/0010-open-slide-upgrade-switches.md`, this ticket file; `PASS` | equals Expected |
+| 5 | 20 paths in `<B0>..HEAD`, all allowed; `PASS` | equals Expected |
+| 6 | `verify-project.py` exit 0; unit tests (346) exit 0; `check_style_skills.py` exit 0; `all three exit 0: True` | equals Expected |
+
+Every item has a latest outcome equal to its Expected, all from runs on one commit, so the checklist is
+this ticket's coverage report (workflow stage 5). `status` is now `review`; stage 6 is next.
+
+**`compare.py` output (items 1–3, exit 0)**
+
+````
+B 49e78fa5f8a03a65db47db3f3d963ad79b1b5ddc; HEAD c7b59076f779a76f869f338fdcd180e9e9692289
+targets from .proj.specs/0008-open-slide-2-6-upgrade/traceability.md at B: T3 3773 chars, T4 3348 chars, T5 '- [ADR-0010](adr/0010-open-slide-upgrade-switches.md)：open-slide 停用 agent panel 與 app 內更新，以 HTTP 與 throwaway worktree 驗證。\n'
+item 1 (M28, T3): AGENTS.md
+  text before the region unchanged from B (13770 chars): True
+  region from '### Updating open-slide' to the end equals T3: True
+  AGENTS.md: LF only and exactly one final newline -> True
+item 2 (M33, T4): docs/adr/0010-open-slide-upgrade-switches.md
+  commit date of the commit that adds the file: ['2026-12-13']
+  file equals T4 with {ADR_DATE} = that date: True
+  docs/adr/0010-open-slide-upgrade-switches.md: LF only and exactly one final newline -> True
+item 3 (M33, T5): docs/README.md
+  highest-numbered ADR line below 0010 at B: line 43: '- [ADR-0008](adr/0008-verifier-license-reference-contract.md)：verifier 只做檔案系統檢查，notices 的連結須符合窄文法。'
+  README equals B's with T5's line inserted directly after it, nothing else changed: True
+  docs/README.md: LF only and exactly one final newline -> True
+all verbatim regions match: True
+````
+
+**`paths.py` output (items 4–5, exit 0)**
+
+````
+HEAD c7b59076f779a76f869f338fdcd180e9e9692289
+$ git diff --name-only 49e78fa5f8a03a65db47db3f3d963ad79b1b5ddc...HEAD
+  allowed     .proj.tickets/0008-open-slide-2-6-upgrade/T-0011-open-slide-upgrade-docs.md
+  allowed     AGENTS.md
+  allowed     docs/README.md
+  allowed     docs/adr/0010-open-slide-upgrade-switches.md
+item 4 (scope): 4 paths, 0 not allowed -> PASS
+$ git diff --name-only a43482af0b264121b645748d6fb948f7b171605a HEAD
+  allowed     .agents/skills/create-theme/SKILL.md
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/grill.md
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/reports/T-0010/driver.py
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/reports/T-0010/run.log
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/reports/T-0010/run4-stopped.log
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/review/prompt.md
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/review/round-1.md
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/review/round-2.md
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/review/security-T-0010.md
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/spec.en.md
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/spec.zh-TW.md
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/traceability.md
+  allowed     .proj.tickets/0008-open-slide-2-6-upgrade/T-0010-open-slide-2-6-upgrade.md
+  allowed     .proj.tickets/0008-open-slide-2-6-upgrade/T-0011-open-slide-upgrade-docs.md
+  allowed     AGENTS.md
+  allowed     docs/README.md
+  allowed     docs/adr/0010-open-slide-upgrade-switches.md
+  allowed     open-slide.config.ts
+  allowed     package.json
+  allowed     pnpm-lock.yaml
+item 5 (M34): 20 paths, 0 not allowed -> PASS
+````
+
+**`checks.py` output (item 6, exit 0)**
+
+````
+HEAD c7b59076f779a76f869f338fdcd180e9e9692289
+git status --porcelain: ''
+$ python3 scripts/verify-project.py
+PASS: shared instructions, 45 skills across Claude/Codex trees, invocation policies, helper assets, native role configs, the glossary convention and license references
+Static/offline checks only; confirm discovery in fresh Claude Code and Codex sessions.
+(exit 0)
+$ python3 -m unittest discover -s scripts -p test_*.py
+..........................................................................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 346 tests in 9.862s
+
+OK
+(exit 0)
+$ python3 scripts/check_style_skills.py
+PASS: 5 style skills match the baseline generated from d1c8857
+(exit 0)
+all three exit 0: True
+````
