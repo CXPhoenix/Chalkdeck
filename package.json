@@ -4,14 +4,14 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "open-slide dev",
+    "dev": "OPEN_SLIDE_MANAGED_CORE=1 open-slide dev",
     "build": "open-slide build",
     "preview": "open-slide preview",
     "sync:skills": "open-slide sync:skills",
     "new:deck": "node scripts/new-deck.mjs"
   },
   "dependencies": {
-    "@open-slide/core": "^2.2.0",
+    "@open-slide/core": "^2.6.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
   },

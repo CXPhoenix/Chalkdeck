@@ -10,6 +10,14 @@ start at M34. The disposition of every round-1 and round-2 finding is in the las
 
 Revision 4 adds the stage-4 ruling (2026-12-12) and amends T4 under it; see "Stage-4 ruling".
 
+Revision 5 adds the two rulings made during T-0010 (2026-12-13) and one self-check row; see
+"Ruling during T-0010". They change the Console error definition, which the Renders definition
+and so AC6 and AC7 depend on (one exclusion added, then narrowed), and when M8 and M34 run; no
+AC, row or target text changes.
+
+Revision 6 writes the console-error exclusion into the Definitions entry itself, so that entry is
+the one rule; corrects the revision-5 self-check row; and records the third ruling during T-0010.
+
 Glossary terms used here (`GLOSSARY.md`): Repository owner, Deck, Public deck, Allowlist, Theme,
 Template work, Delivered deck.
 
@@ -80,7 +88,10 @@ switcher on each origin before its first check.
 level `error`, an uncaught page exception, or a network request that fails or answers with status
 400 or above, read from the tool's network request list. Excluded: every request to exactly
 `/__agent/sessions` that answers 404, however many, which T1 causes (M11). Any other failed request
-counts, `/__agent/sessions/<id>` included.
+counts, `/__agent/sessions/<id>` included. Also excluded (revision 6, "Ruling during T-0010"): from
+each fresh navigation, at most one console message of level `error` whose text starts with
+`Encountered a script tag while rendering React component`, React 19's development warning that the dev UI's
+`next-themes` theme script causes; a second such message in the same window counts.
 
 **Renders.** The page shows its slide, no element matches `[data-osd-slide-error], [role="alert"]`
 (upstream `app/components/slide-error.tsx:84`, `:186`, `:222-224`), and there is no console error.
@@ -185,6 +196,50 @@ ticket table below to the owner, who answered "核准".
   exemption covers; the documentation-only checklist of workflow stage 5 already runs the verifier
   and the `scripts/` tests last (M8) and has a scope item (M34). E2 changes T4, so M33 compares the
   ADR with T4 as amended. No other row, AC or target text changes.
+
+## Ruling during T-0010 (2026-12-13): the next-themes console message
+
+T-0010's row 21 (M36) found one console message of level `error` on the dev home page:
+`Encountered a script tag while rendering React component. Scripts inside React components are never
+executed when rendering on the client. …`. Its source: upstream `app/main.tsx:1`, `:10` wraps the
+dev UI in `next-themes`'s `ThemeProvider`, and `next-themes@0.4.6` renders its theme script with
+React's `createElement("script", { dangerouslySetInnerHTML … })`, which React 19 reports in
+development builds. It appears on every dev UI page and does not depend on either switch or on any
+deck. B0's lockfile has the same `next-themes@0.4.6` with React 19.3.0, so 2.2.0 likely logged it
+too; that was not observed.
+
+The parent put three options to the repository owner: A, exclude that one message from the console
+error rule; B, judge it a failure and stop T-0010; C, first compare 2.2.0's source. The owner
+answered "採用 A".
+
+**Console error, amended.** The definition above stands, with one more exclusion: a console message
+of level `error` whose text starts with `Encountered a script tag while rendering React component`.
+Any other console error still counts. No other definition, row, AC or target text changes.
+
+**Second ruling (T-0010 stage 6, 2026-12-13): the exclusion narrowed.** Both stage-6 reviewers
+found the exclusion above wider than the owner's question ("this one next-themes console error"):
+React prints the same text for any component that renders a `<script>`. The parent proposed a
+remediation plan of five points for T-0010 and the owner answered "照方案進行". The two points that
+bear on this file:
+
+- **Console error, as narrowed.** From each fresh navigation, at most **one** console message of
+  level `error` whose text starts with
+  `Encountered a script tag while rendering React component` is excluded. A second such message in the same
+  observation window counts as a console error, as does every other console error. This replaces
+  the amended definition above; since revision 6 the Definitions entry carries it.
+- **Final HEAD for M8 and M34 in a code ticket of this epic.** M8 and M34 run on a commit `C` after
+  every other record is committed; a later commit that changes only the ticket file counts as `C`,
+  as workflow stage 5 already allows for a documentation-only checklist.
+
+**Third ruling (T-0010 stage 6, round 2, 2026-12-13).** The second stage-6 review found the
+remediation's records weaker than the rules: approvals without the commit that holds what was
+approved, changed checks never written into the test plan table, a recorded driver source that
+differed from the one run, and driver checks that could pass a failing case. The parent proposed
+plan A: write the amended rows into the ticket's test plan table and the driver into this epic's
+`reports/T-0010/`, commit them, have the repository owner approve that commit, then run rows 10–34
+once with it and run M8 and M34 last. The owner answered "採用方案 A". This file's part: the
+Definitions entry for Console error carries the exclusion (above), and the self-check row is
+corrected.
 
 ## Target texts
 
@@ -420,6 +475,7 @@ row that runs only in a scratch copy, with its group; "G" marks a row behind the
 | S1 wording in every text that describes the panel | the Agent switch definition, M12, T1, T3, T4 and the spec say the panel shows a disabled notice and no way to connect; none says "only" |
 | New guarantees vs existing rules | T3 changes one word of B0's license paragraph and says so; T2 leaves `build` without the switch (M19); "Do not touch `package.json`, `open-slide.config.ts`" is a slide-authoring rule and this is template work; the test-gate override is narrowed to the red step and the coverage table and keeps every approval rule (spec, R3); T4 is numbered 0010 because 0009 is held, and T5 is placed by number |
 | Every row names its surface | file, Git, CLI, HTTP, or browser, in the Surface column |
+| Console-error exclusions vs the rule (revision 6, corrected under the round-3 ruling) | two exclusions. (1) Requests to exactly `/__agent/sessions` answering 404, any number; T1 causes them, so this one exists because of the agent switch and covers only that path and status. (2) At most one console error per fresh navigation starting with React 19's development text for a `<script>` rendered by a component; that it does not depend on either switch is read from the source, not measured, and the same text from another component would also be excluded once per navigation (listed for the owner's ruling as a known limitation in T-0010). Neither covers a page exception, a failed request to another path, or any other console error. The HTTP switch rows (M10, M11, M14–M16) do not use this rule; the browser switch row M12 does, and its run used both exclusions |
 
 ## Disposition of round-1 findings
 
