@@ -3127,3 +3127,12 @@ shows its result; in run 5 none of them changed an outcome.
 | K15 | Status stayed `review` while stage 5 re-ran rows under plan A | — | rounds 2–3 (B16) |
 | K16 | The `dev` script needs a POSIX shell; the spec records this (Implementation Decisions) | — | rounds 1–3 (S4) |
 | K17 | Rows 1–9 ran as one Python script equivalent to the approved commands (corrected earlier) | 1–9 | round 2 (4-12) |
+
+### 2026-12-13 — Known limitations K1–K17: ruling
+
+Commit holding the table: `8110713`. Question put to the repository owner through the question tool,
+naming K1, K2, K3, K12, K13 and K14 and pointing to the full table: "T-0010 的已知限制 K1–K17（完整表在
+票檔 commit 8110713 的「Known limitations」）：run 5 中沒有任何一項改變結果。要怎麼裁決？", with the
+options "全部接受", "接受，但 K1 要補" and "逐項再討論". The owner answered: "全部接受". K1–K17 are
+accepted as known limitations of T-0010's evidence; the driver does not change. Rows 35–36 run next on
+the commit that adds this record.
