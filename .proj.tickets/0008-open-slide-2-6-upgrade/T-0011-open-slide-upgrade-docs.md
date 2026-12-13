@@ -122,12 +122,12 @@ commit, then commits; no region is typed by hand.
 
 | # | Acceptance criterion | How it is checked | Expected | Result |
 |---|---|---|---|---|
-| 1 | AC8 (M28): `AGENTS.md` matches T3 for the replaced region and nothing else changes | `compare.py`, item 1 | text before the region unchanged from B: True; region from `### Updating open-slide` to the end equals T3: True; LF only and one final newline: True | |
-| 2 | AC8 (M33): the ADR equals T4 with `{ADR_DATE}` equal to `git log --diff-filter=A --format=%cs -- <file>` | `compare.py`, item 2 | exactly one adding commit; file equals T4 with that date: True; LF and one final newline: True | |
-| 3 | AC8 (M33): `docs/README.md` gains T5's line only, directly after the highest-numbered ADR line below 0010 as at B | `compare.py`, item 3 | anchor is the `ADR-0008` line (line 43); README equals B's with T5 inserted after it: True; LF and one final newline: True | |
-| 4 | Scope: `git diff <B>...HEAD --name-only` lists only the Deliverable files, this ticket file, and the epic's review and report files | `paths.py`, item 4 | `AGENTS.md`, `docs/README.md`, `docs/adr/0010-open-slide-upgrade-switches.md`, this ticket file; `PASS` | |
-| 5 | AC9 (M34): every path in `git diff --name-only <B0> HEAD` is an allowed path | `paths.py`, item 5 | every path allowed; `PASS` | |
-| 6 | AC2 (M8), and the last item: `verify-project.py`, the `scripts/` unit tests and `check_style_skills.py` exit 0 (no skill's files change, so no skill tests) | `checks.py` | each `(exit 0)`; `all three exit 0: True` | |
+| 1 | AC8 (M28): `AGENTS.md` matches T3 for the replaced region and nothing else changes | `compare.py`, item 1 | text before the region unchanged from B: True; region from `### Updating open-slide` to the end equals T3: True; LF only and one final newline: True | `c7b5907`, `compare.py` exit 0 (output under "Landing and checklist results"): before the region unchanged (13770 chars) True; region equals T3 True; LF and one final newline True — equals Expected |
+| 2 | AC8 (M33): the ADR equals T4 with `{ADR_DATE}` equal to `git log --diff-filter=A --format=%cs -- <file>` | `compare.py`, item 2 | exactly one adding commit; file equals T4 with that date: True; LF and one final newline: True | `c7b5907`, `compare.py` exit 0: one adding commit, `2026-12-13`; equals T4 with that date True; LF and one final newline True — equals Expected |
+| 3 | AC8 (M33): `docs/README.md` gains T5's line only, directly after the highest-numbered ADR line below 0010 as at B | `compare.py`, item 3 | anchor is the `ADR-0008` line (line 43); README equals B's with T5 inserted after it: True; LF and one final newline: True | `c7b5907`, `compare.py` exit 0: anchor line 43 (`ADR-0008`); README equals B's with T5 after it True; LF and one final newline True — equals Expected |
+| 4 | Scope: `git diff <B>...HEAD --name-only` lists only the Deliverable files, this ticket file, and the epic's review and report files | `paths.py`, item 4 | `AGENTS.md`, `docs/README.md`, `docs/adr/0010-open-slide-upgrade-switches.md`, this ticket file; `PASS` | `c7b5907`, `paths.py` exit 0: 4 paths (the three Deliverable files and this ticket file), `PASS` — equals Expected |
+| 5 | AC9 (M34): every path in `git diff --name-only <B0> HEAD` is an allowed path | `paths.py`, item 5 | every path allowed; `PASS` | `c7b5907`, `paths.py` exit 0: 20 paths, all allowed, `PASS` — equals Expected |
+| 6 | AC2 (M8), and the last item: `verify-project.py`, the `scripts/` unit tests and `check_style_skills.py` exit 0 (no skill's files change, so no skill tests) | `checks.py` | each `(exit 0)`; `all three exit 0: True` | `c7b5907`, `checks.py` exit 0: each `(exit 0)`, `all three exit 0: True` — equals Expected |
 
 `compare.py` was checked three ways before this draft, in a scratch worktree detached at B that was
 removed afterwards and never pushed: at B (nothing landed) it printed `False` for every item and
@@ -416,3 +416,103 @@ PASS: 5 style skills match the baseline generated from d1c8857
 (exit 0)
 all three exit 0: True
 ````
+
+### 2026-12-13 — Stage 6 and ruling A
+
+Stage 6 ran `/code-review` on B `49e78fa` … HEAD `31626d2` with two independent `harness-reviewer`
+passes. The Spec axis confirmed that `compare.py` compares the right regions at the right places
+(T3, T4 and T5 located once each in `traceability.md` at B; T3's inner three-backtick fences cannot
+close its four-backtick block; any other change to `docs/README.md` is caught; the mutation's offset
+155 recomputed by hand). Neither axis found a high-severity issue. The parent verified the two points
+the reviewers could not: `b251b59` set `status: processing`, and since `b251b59` the only lines
+removed from this file are that status line and the checklist heading's "(draft, …)" — no row changed.
+
+The parent put option A to the repository owner: correct the records, fill the Result column, write
+down two obligations, list the remaining low findings as known limitations, and run no further review
+round; and asked the owner to rule on the pre-approval scratch check. The question was: "要採用 A，並接
+受核准前在 scratch worktree 做腳本對照這件事嗎？" The owner answered: "採用 A 並接受".
+
+**Correction to the approval record.** It says "No file other than this ticket changed before this
+approval." On this branch that holds. Before the approval, however, the parent ran `apply.py` and
+committed its result in a scratch worktree detached at B (never pushed, removed afterwards) to check
+`compare.py` three ways, as the checklist Comment states. Workflow stage 5 asks for approval before
+any file other than the ticket file changes and does not limit that to the ticket branch; the owner
+accepted this deviation in the answer above. The three runs, as displayed in the session:
+
+1. Negative control, run in this ticket's worktree at B (`49e78fa`, nothing landed), full output:
+
+```
+B 49e78fa5f8a03a65db47db3f3d963ad79b1b5ddc; HEAD 49e78fa5f8a03a65db47db3f3d963ad79b1b5ddc
+targets from .proj.specs/0008-open-slide-2-6-upgrade/traceability.md at B: T3 3773 chars, T4 3348 chars, T5 '- [ADR-0010](adr/0010-open-slide-upgrade-switches.md)：open-slide 停用 agent panel 與 app 內更新，以 HTTP 與 throwaway worktree 驗證。\n'
+item 1 (M28, T3): AGENTS.md
+  text before the region unchanged from B (13770 chars): False
+  region from '### Updating open-slide' to the end equals T3: False (first difference at offset 0)
+item 2 (M33, T4): docs/adr/0010-open-slide-upgrade-switches.md
+  commit date of the commit that adds the file: []
+  file equals T4 with {ADR_DATE} = that date: False
+item 3 (M33, T5): docs/README.md
+  highest-numbered ADR line below 0010 at B: line 43: '- [ADR-0008](adr/0008-verifier-license-reference-contract.md)：verifier 只做檔案系統檢查，notices 的連結須符合窄文法。'
+  README equals B's with T5's line inserted directly after it, nothing else changed: False
+all verbatim regions match: False
+(exit 1)
+```
+
+2. Positive control, in the scratch worktree after `apply.py 2026-12-13` and a commit; the session
+   displayed the last nine lines (`| tail -9`), so item 1's lines were not shown for this run:
+
+```
+item 2 (M33, T4): docs/adr/0010-open-slide-upgrade-switches.md
+  commit date of the commit that adds the file: ['2026-12-13']
+  file equals T4 with {ADR_DATE} = that date: True
+  docs/adr/0010-open-slide-upgrade-switches.md: LF only and exactly one final newline -> True
+item 3 (M33, T5): docs/README.md
+  highest-numbered ADR line below 0010 at B: line 43: '- [ADR-0008](adr/0008-verifier-license-reference-contract.md)：verifier 只做檔案系統檢查，notices 的連結須符合窄文法。'
+  README equals B's with T5's line inserted directly after it, nothing else changed: True
+  docs/README.md: LF only and exactly one final newline -> True
+all verbatim regions match: True
+(exit 0)
+```
+
+3. Mutation, in a fresh scratch worktree: `apply.py`, a commit, then "Two settings keep it that way" to
+   "this way" in `AGENTS.md` and a commit; the session displayed the lines matching `region|all`:
+
+```
+  text before the region unchanged from B (13770 chars): True
+  region from '### Updating open-slide' to the end equals T3: False (first difference at offset 155)
+all verbatim regions match: False
+(exit 1)
+```
+
+An earlier mutation attempt matched no text (that phrase is split across two lines in T3), so nothing
+was committed and that scratch worktree was removed.
+
+**Other corrections.**
+
+- The checklist's Result column is now filled (recording a Result is not a change to a row).
+- "How it is checked" names the scripts recorded in this ticket; each ran as `python3 -I <script>` from
+  the repository root, from a copy outside the repository whose content is the source shown here.
+- `paths.py` prints `git diff --name-only <B0> HEAD` but runs `<B0>..HEAD`; for `git diff` the two are
+  the same comparison.
+- This ticket's Context now cites spec revision 6; revisions 5 and 6 changed no target text (T3–T5).
+
+**Obligations.**
+
+1. If a stage-7 report or any other file outside this ticket file is committed after `31626d2`, items
+   4–6 run again on the new HEAD and are recorded, as T-0010 did for its rows 35–36.
+2. Stage 9 lands with a merge commit, so that the commit adding the ADR keeps the date `2026-12-13`
+   that item 2 checks; after landing, item 2's command is run once on `main` and recorded.
+
+**Known limitations, accepted by the owner in the answer above.**
+
+| # | Limitation | Source |
+|---|---|---|
+| L1 | `apply.py` and `compare.py` share the same extraction code, so an extraction bug would agree with itself; the extraction was checked by hand by the Spec reviewer | Standards S1, Spec E-2 |
+| L2 | The mutation control covers item 1 only; items 2 and 3 were checked negatively only with nothing landed | Spec MP-2 |
+| L3 | No hash ties the script copies that ran to the sources recorded here | Spec E-1 |
+| L4 | Only item 6's output shows the clean tree; items 1–5 read committed objects | Standards #4, Spec E-6 |
+| L5 | `ok &= a and b and form(...)` skips the newline line when an earlier check fails; a failing run would print an incomplete Result | Standards S2 |
+| L6 | `git diff --name-only` reports a rename by its new path only (as M34 defines) | Spec E-5 |
+| L7 | B0 = B for the three files is stated from a command's empty output, not recorded output | Spec E-3 |
+| L8 | Script style: hard-coded SHAs, slice indexes, tracebacks instead of clean `False` on a missing object | Standards S4, S5 |
+| L9 | The zh-TW section's 「落地」 may read as a mainland usage | Standards #7 |
+
