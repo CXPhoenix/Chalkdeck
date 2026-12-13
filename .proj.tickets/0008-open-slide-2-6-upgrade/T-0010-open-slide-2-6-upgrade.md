@@ -93,7 +93,12 @@ expected result) is written into this file at stage 5 and approved before any ot
 
 這張票沒有 red step，也沒有 coverage report table（R3），但 test plan table 仍要你明確核准後才開始。`AGENTS.md` 段落、ADR-0010 和索引行在 T-0011。正文以英文為準。
 
-做完之後的補充（2026-12-13）：瀏覽器檢查時，每次全新導覽最多排除一則 next-themes 的 console error（第二則照樣算失敗），這是你核准的裁決。stage 6 的 review 發現紀錄證據不足，因此第 10–11、21–34 列用一支有紀錄的 driver 重跑；M8、M34 最後在只剩票檔會再變動的 commit 上跑。
+做完之後的補充（2026-12-13）：
+
+- 瀏覽器檢查時，每次全新導覽最多排除一則 React 開發模式的 `<script>` 警告（來自 next-themes），第二則照樣算失敗。這是你核准的裁決。
+- stage 6 審了三輪。依方案 A，修訂後的判定先寫成 test plan table 修訂 2（`e0b9c32`）並經你核准，driver v5（`279e393`）也經你核准；run 5 用 v5 一次跑完第 10–34 列，347 項全部通過，log 在 `.proj.specs/0008-open-slide-2-6-upgrade/reports/T-0010/`。
+- 第 35–36 列（允許路徑、verifier 與測試）最後在只剩票檔會再變動的 commit 上跑。
+- 第 3 輪後只修紀錄：票裡的投影片文字、講者資料與本機 worktree 清單已遮蔽；證據強度上剩下的缺口列成已知限制，由你逐項裁決。
 
 ## Comments
 
@@ -837,9 +842,9 @@ step 4: "03/03 err=0 h=章節分隔 Section ISIP.hs · 等級 2（橘框）"
 
 ````
 before: http://localhost:5173/s/ctf-competition-practice
-entered: "{\"u\":\"http://localhost:5173/s/ctf-competition-practice\",\"fs\":true,\"pending\":0,\"steps\":0,\"t\":\"資安競賽實務 從攻擊走向防禦攻擊 01 / 110 00:01\"}"
-presses=142; final state: "{\"u\":\"http://localhost:5173/s/ctf-competition-practice?p=110\",\"fs\":true,\"pending\":0,\"steps\":0,\"t\":\"謝謝聆聽 Q & A Last slide · Press Esc to exit 110 / 110 00:42\"}"
-after Escape: "{\"u\":\"http://localhost:5173/s/ctf-competition-practice?p=110\",\"fs\":false,\"pending\":0,\"steps\":6,\"t\":\"Slides Assets 資安競賽實務 — ISIP.hs 種子師資研習 Agent A Design D Format Present PAGES 110 96 3/4 counter 不是 0，是 1 ⚠ initial_counter = 1 （不是 RFC 8439 預設的 0） solver 端用 ciph\"}"
+entered: "{\"u\":\"http://localhost:5173/s/ctf-competition-practice\",\"fs\":true,\"pending\":0,\"steps\":0,\"t\":<redacted>}"
+presses=142; final state: "{\"u\":\"http://localhost:5173/s/ctf-competition-practice?p=110\",\"fs\":true,\"pending\":0,\"steps\":0,\"t\":<redacted>}"
+after Escape: "{\"u\":\"http://localhost:5173/s/ctf-competition-practice?p=110\",\"fs\":false,\"pending\":0,\"steps\":6,\"t\":<redacted>}"
 [row24-present] url=http://localhost:5173/s/ctf-competition-practice?p=110 error-elements=0 console-errors=0 page-errors=0 failed-requests=0 excluded-agent-sessions-404=2 excluded-next-themes=1
 [row24-present] RENDERS/NO-CONSOLE-ERROR
 ````
@@ -936,8 +941,8 @@ grep 'Getting started with open-slide':
 /s/ctf-competition-practice headings: "資安競賽實務 — ISIP.hs 種子師資研習 | 資安競賽實務 | 從攻擊走向防禦攻擊"
 [row30/s/ctf-competition-practice] url=http://localhost:4173/s/ctf-competition-practice error-elements=0 console-errors=0 page-errors=0 failed-requests=0 excluded-agent-sessions-404=0 excluded-next-themes=0
 [row30/s/ctf-competition-practice] RENDERS/NO-CONSOLE-ERROR
-before: "{\"u\":\"http://localhost:4173/s/ctf-competition-practice/embed\",\"t\":\"資安競賽實務 從攻擊走向防禦攻擊 01 / 110\"}"
-after ArrowRight: "{\"u\":\"http://localhost:4173/s/ctf-competition-practice/embed\",\"t\":\"自我介紹 陳 晉 北區資安教學資源師培中心副主任 高中職資安推廣中心講師 復興高中資訊科技代理教師 國防管理學院資管系 CTF 教練 2 / 110 02 / 110\"}"
+before: "{\"u\":\"http://localhost:4173/s/ctf-competition-practice/embed\",\"t\":<redacted>}"
+after ArrowRight: "{\"u\":\"http://localhost:4173/s/ctf-competition-practice/embed\",\"t\":<redacted>}"
 [row30-embed] url=http://localhost:4173/s/ctf-competition-practice/embed error-elements=0 console-errors=0 page-errors=0 failed-requests=0 excluded-agent-sessions-404=0 excluded-next-themes=0
 [row30-embed] RENDERS/NO-CONSOLE-ERROR
 ````
@@ -979,18 +984,9 @@ diff exit 0
 status done
 --- row 34 (M37)
 0
-~/dev/chalkdeck                                                                                   520e75b [chore/adopt-harness-agile]
+[redacted 2026-12-13 (stage-6 round-3 ruling A): 1 `git worktree list` lines naming other local worktrees and branches; none was a T-0010 scratch copy]
 <tmp> 521d7d0 [tickets/T-0002/vendor-style-skills] prunable
-~/dev/chalkdeck/.claude/worktrees/stoic-bell-0e3ae9                                               bea9696 [tickets/T-0009/docs-only-ticket-process]
-~/dev/chalkdeck/.claude/worktrees/wonderful-tereshkova-c32119                                     a43482a [claude/wonderful-tereshkova-c32119]
-~/dev/chalkdeck/.worktrees/epic-0005                                                              717cdbc [specs/0005-license-reference-check]
-~/dev/chalkdeck/.worktrees/epic-0005-closeout                                                     1fceb55 [specs/0005-license-reference-check-closeout]
-~/dev/chalkdeck/.worktrees/epic-0006                                                              1471ad9 [specs/0006-docs-only-ticket-process]
-~/dev/chalkdeck/.worktrees/epic-0006-closeout                                                     1bce2ad [specs/0006-docs-only-ticket-process-closeout]
-~/dev/chalkdeck/.worktrees/epic-0008                                                              6a689e7 [specs/0008-open-slide-2-6-upgrade]
-~/dev/chalkdeck/.worktrees/T-0007                                                                 99b62fd [tickets/T-0007/provenance-license-references]
-~/dev/chalkdeck/.worktrees/T-0008                                                                 e28a662 [tickets/T-0008/notices-grammar-and-deck-track]
-~/dev/chalkdeck/.worktrees/T-0010                                                                 4fd2130 [tickets/T-0010/open-slide-2-6-upgrade]
+[redacted 2026-12-13 (stage-6 round-3 ruling A): 10 `git worktree list` lines naming other local worktrees and branches; none was a T-0010 scratch copy]
 --- row 35 (M34)
 allowed .agents/skills/create-theme/SKILL.md
 allowed .proj.specs/0008-open-slide-2-6-upgrade/grill.md
@@ -1796,271 +1792,271 @@ deck links: ["/s/ctf-competition-practice","/s/fhsh-isiphs-demo","/s/getting-sta
 [row 21] PASS: M36 home lists the three decks
 [home] url=http://localhost:5173/ error-elements=0 console-errors=0 (next-themes seen 1, excluded 1) page-errors=0 failed-requests=0 excluded-/__agent/sessions-404=0
 [row 21] PASS: home: renders, no console error
-  ctf-competition-practice page 1/110: error-elements=0 slide=840x808 media=3 text='資安競賽實務 從攻擊走向防禦攻擊'
+  ctf-competition-practice page 1/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 1 shows its slide with no error element
-  ctf-competition-practice page 2/110: error-elements=0 slide=840x808 media=3 text='自我介紹 陳 晉 北區資安教學資源師培中心副主任 高中職資安推廣中心講師 復興高中資訊科技代理教師 國防管理學院資管系 '
+  ctf-competition-practice page 2/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 2 shows its slide with no error element
-  ctf-competition-practice page 3/110: error-elements=0 slide=840x808 media=3 text='OUTLINE CTF 從解題到出題 解題實戰與出題故事分享 另一種 CTF：Blue team cyber range'
+  ctf-competition-practice page 3/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 3 shows its slide with no error element
-  ctf-competition-practice page 4/110: error-elements=0 slide=840x808 media=3 text='今天的主軸 學攻擊， 是為了更好的學會防禦！'
+  ctf-competition-practice page 4/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 4 shows its slide with no error element
-  ctf-competition-practice page 5/110: error-elements=0 slide=840x808 media=3 text='CTF 出題心得 從打 CTF，到出 CTF'
+  ctf-competition-practice page 5/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 5 shows its slide with no error element
-  ctf-competition-practice page 6/110: error-elements=0 slide=840x808 media=3 text='CTF 是什麼？ Capture The Flag：找出藏起來的 flag，換分數 🧩 Jeopardy ⚔️ Att'
+  ctf-competition-practice page 6/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 6 shows its slide with no error element
-  ctf-competition-practice page 7/110: error-elements=0 slide=840x808 media=3 text='CTF 題目分類 OSINT Web REV Blue Team Pwn Crypto Misc 今天介紹的類型： OS'
+  ctf-competition-practice page 7/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 7 shows its slide with no error element
-  ctf-competition-practice page 8/110: error-elements=0 slide=840x808 media=3 text='對老師們而言，打 CTF 不是重點， 出題才是！'
+  ctf-competition-practice page 8/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 8 shows its slide with no error element
-  ctf-competition-practice page 9/110: error-elements=0 slide=840x808 media=4 text='出題的生命週期 ① 出題 定考點・做靶機 ② 驗題 確認可解・無非預期解 ③ 部署 用 Docker 架靶機 ④ 解題 '
+  ctf-competition-practice page 9/110: error-elements=0 slide=840x808 media=4 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 9 shows its slide with no error element
-  ctf-competition-practice page 10/110: error-elements=0 slide=840x808 media=3 text='但我知道大家忙，所以... 今天要先分享如何 用 AI 出題目！'
+  ctf-competition-practice page 10/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 10 shows its slide with no error element
-  ctf-competition-practice page 11/110: error-elements=0 slide=840x808 media=3 text='BTW 今天這四題，都是用 AI 出的。'
+  ctf-competition-practice page 11/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 11 shows its slide with no error element
-  ctf-competition-practice page 12/110: error-elements=0 slide=840x808 media=3 text='AI 出題要了解的三件事 🤖 AI agent 會自己讀檔、跑指令、做決定的 AI：不只是聊天框。 📦 skill '
+  ctf-competition-practice page 12/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 12 shows its slide with no error element
-  ctf-competition-practice page 13/110: error-elements=0 slide=840x808 media=3 text='AI 出題路徑 Brief 接題 → Design 設計考點 → Implement 做靶機 → V&V 驗題 → Pu'
+  ctf-competition-practice page 13/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 13 shows its slide with no error element
-  ctf-competition-practice page 14/110: error-elements=0 slide=840x808 media=3 text='出完題，怎麼確認它可解？ ① 可解？ solve.py 每題一支、不寫死 flag；跑得過＝可解 → ② 不靠答案？ 獨'
+  ctf-competition-practice page 14/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 14 shows its slide with no error element
-  ctf-competition-practice page 15/110: error-elements=0 slide=840x808 media=4 text='先拆字：Adversarial（對抗的） Adversarial＝兩方相互對立、彼此較勁 「two sides who '
+  ctf-competition-practice page 15/110: error-elements=0 slide=840x808 media=4 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 15 shows its slide with no error element
-  ctf-competition-practice page 16/110: error-elements=0 slide=840x808 media=4 text='為什麼需要讓 LLM 做對抗式審查？ AI 出題、又自己審 → 看不見自己的盲點 ❌ 同一個 AI 自己審自己 A A '
+  ctf-competition-practice page 16/110: error-elements=0 slide=840x808 media=4 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 16 shows its slide with no error element
-  ctf-competition-practice page 17/110: error-elements=0 slide=840x808 media=4 text='出題審題：派 AI 攻破自己的題 ① 交付題目 ③ 攻不破 ② 有漏洞 → 折回去修 出題者 ＋ AI 做出題目・寫預期'
+  ctf-competition-practice page 17/110: error-elements=0 slide=840x808 media=4 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 17 shows its slide with no error element
-  ctf-competition-practice page 18/110: error-elements=0 slide=840x808 media=3 text='用 Sub Agent 扮演『壞玩家』們 前面那個「對抗者 AI 分身」，其實就是這 4 個壞玩家分身： 🃏 scou'
+  ctf-competition-practice page 18/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 18 shows its slide with no error element
-  ctf-competition-practice page 19/110: error-elements=0 slide=840x808 media=3 text='一定要記得 AI 不是取代出題者， 出完題一定要檢查啊...'
+  ctf-competition-practice page 19/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 19 shows its slide with no error element
-  ctf-competition-practice page 20/110: error-elements=0 slide=840x808 media=4 text='和驗題組的 DC 對話 20 / 110'
+  ctf-competition-practice page 20/110: error-elements=0 slide=840x808 media=4 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 20 shows its slide with no error element
-  ctf-competition-practice page 21/110: error-elements=0 slide=840x808 media=3 text='把出題技能帶回去 📦 webchall-master Web／OSINT／瀏覽器端 WASM 逆向。本場 Supply'
+  ctf-competition-practice page 21/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 21 shows its slide with no error element
-  ctf-competition-practice page 22/110: error-elements=0 slide=840x808 media=3 text='Part 2 解題實戰'
+  ctf-competition-practice page 22/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 22 shows its slide with no error element
-  ctf-competition-practice page 23/110: error-elements=0 slide=840x808 media=3 text='四道題目 ① OSINT SupplyTrace 沒有漏洞可打，只有線索要「串」 ② Web Homerun 以為藏起來'
+  ctf-competition-practice page 23/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 23 shows its slide with no error element
-  ctf-competition-practice page 24/110: error-elements=0 slide=840x808 media=3 text='① OSINT SupplyTrace · 線索串接'
+  ctf-competition-practice page 24/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 24 shows its slide with no error element
-  ctf-competition-practice page 25/110: error-elements=0 slide=840x808 media=3 text='情境：SupplyTrace 一個推動 SDG 12（責任消費與生產）的開放資料站 社群流傳一張截圖：有人「對接了非公開'
+  ctf-competition-practice page 25/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 25 shows its slide with no error element
-  ctf-competition-practice page 26/110: error-elements=0 slide=840x808 media=3 text='這題在考什麼 沒有漏洞可打， 只有線索要「串」。'
+  ctf-competition-practice page 26/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 26 shows its slide with no error element
-  ctf-competition-practice page 27/110: error-elements=0 slide=840x808 media=3 text='考點 沒有傳統程式漏洞（無 SQLi／SSRF／SSTI） pivoting（線索接力）：把分散各處的線索接起來 cro'
+  ctf-competition-practice page 27/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 27 shows its slide with no error element
-  ctf-competition-practice page 28/110: error-elements=0 slide=840x808 media=3 text='為什麼把它放第一題 門檻低、不用寫 code——瀏覽器 ＋ curl ＋ git 就能走完 貼近生活：可以延伸談數位足跡'
+  ctf-competition-practice page 28/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 28 shows its slide with no error element
-  ctf-competition-practice page 29/110: error-elements=0 slide=840x808 media=3 text='1/11 訪首頁，讀「給夥伴」的暗示 http://localhost:8088/ 首頁 §Partners 寫著「給對'
+  ctf-competition-practice page 29/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 29 shows its slide with no error element
-  ctf-competition-practice page 30/110: error-elements=0 slide=840x808 media=3 text='2/11 直接敲 /.git/（注意尾斜線） $ curl -s http://localhost:8088/.git/'
+  ctf-competition-practice page 30/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 30 shows its slide with no error element
-  ctf-competition-practice page 31/110: error-elements=0 slide=840x808 media=3 text='3/11 git clone 整包歷史 $ git clone http://localhost:8088/.git s'
+  ctf-competition-practice page 31/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 31 shows its slide with no error element
-  ctf-competition-practice page 32/110: error-elements=0 slide=840x808 media=3 text='3/11 為什麼整個 repo 能被拉回？ .git 目錄被當成「靜態檔」對外 serve，沒有任何存取控制 版控歷史＝'
+  ctf-competition-practice page 32/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 32 shows its slide with no error element
-  ctf-competition-practice page 33/110: error-elements=0 slide=840x808 media=3 text='4/11 看有哪些 branch $ git branch -a * main remotes/origin/inter'
+  ctf-competition-practice page 33/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 33 shows its slide with no error element
-  ctf-competition-practice page 34/110: error-elements=0 slide=840x808 media=3 text='5/11 先讀 main 的 CONTRIBUTING.md $ git checkout main CONTRIBUT'
+  ctf-competition-practice page 34/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 34 shows its slide with no error element
-  ctf-competition-practice page 35/110: error-elements=0 slide=840x808 media=3 text='6/11 切到 internal branch，檔案變多了 $ git checkout internal/api-ha'
+  ctf-competition-practice page 35/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 35 shows its slide with no error element
-  ctf-competition-practice page 36/110: error-elements=0 slide=840x808 media=3 text='7/11 從 CLAUDE.md 撈出 Postman 連結 CLAUDE.md 裡寫著一個 Postman 公開 wo'
+  ctf-competition-practice page 36/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 36 shows its slide with no error element
-  ctf-competition-practice page 37/110: error-elements=0 slide=840x808 media=3 text='7/11 教育意義最濃的一段 CLAUDE.md 還有一段「為什麼我們把 token 留在範例裡」的辯護 AI 時代的新'
+  ctf-competition-practice page 37/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 37 shows its slide with no error element
-  ctf-competition-practice page 38/110: error-elements=0 slide=840x808 media=3 text='8/11 打開 Postman 公開 workspace 免登入就能看 → 裡面有 production 與 inter'
+  ctf-competition-practice page 38/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 38 shows its slide with no error element
   ctf-competition-practice page 39/110: error-elements=0 slide=840x808 media=3 text="9/11 找 'Redeem (treasury)' 範例請求 internal-development collect"
 [row 22] PASS: ctf-competition-practice page 39 shows its slide with no error element
-  ctf-competition-practice page 40/110: error-elements=0 slide=840x808 media=3 text='10/11 token 不在你以為的地方 Headers 分頁看起來空空的——Postman 把明文 Bearer 自動'
+  ctf-competition-practice page 40/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 40 shows its slide with no error element
-  ctf-competition-practice page 41/110: error-elements=0 slide=840x808 media=3 text='10/11 token 藏在「說明文字」裡 範例請求的 description 有一段 cURL snippet → 3'
+  ctf-competition-practice page 41/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 41 shows its slide with no error element
-  ctf-competition-practice page 42/110: error-elements=0 slide=840x808 media=3 text='10/11 為什麼會這樣漏？ 「複製貼上殘留」型洩漏——示範請求裡寫死了真 token，忘了改掉 flag 的文字直接點'
+  ctf-competition-practice page 42/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 42 shows its slide with no error element
-  ctf-competition-practice page 43/110: error-elements=0 slide=840x808 media=3 text='11/11 帶著 token ＋ nonce 打後台 $ curl -X POST \\ http://localhost'
+  ctf-competition-practice page 43/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 43 shows its slide with no error element
-  ctf-competition-practice page 44/110: error-elements=0 slide=840x808 media=3 text='11/11 後端怎麼驗？對了才給 flag nonce 用 hmac.compare_digest 比對，錯 → 404'
+  ctf-competition-practice page 44/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 44 shows its slide with no error element
-  ctf-competition-practice page 45/110: error-elements=0 slide=840x808 media=3 text='如何帶學生解這題 全班一起看首頁找線索 → 引導發現 /.git/ 一起 git clone ＋ git branch '
+  ctf-competition-practice page 45/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 45 shows its slide with no error element
-  ctf-competition-practice page 46/110: error-elements=0 slide=840x808 media=3 text='這題的重點概念 真實的資料外洩， 常常不是高超駭客技術， 而是「複製貼上忘了改回去」。'
+  ctf-competition-practice page 46/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 46 shows its slide with no error element
-  ctf-competition-practice page 47/110: error-elements=0 slide=840x808 media=3 text='② Web Homerun · 主動攻擊'
+  ctf-competition-practice page 47/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 47 shows its slide with no error element
-  ctf-competition-practice page 48/110: error-elements=0 slide=840x808 media=3 text='情境：Homerun 一個「買一雙送一雙」的公益送鞋活動站 站方深信：「沒有公開連結，就等於沒人找得到」 ← 這個假設，'
+  ctf-competition-practice page 48/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 48 shows its slide with no error element
-  ctf-competition-practice page 49/110: error-elements=0 slide=840x808 media=3 text='這題在打什麼 以為藏起來， 就安全了。'
+  ctf-competition-practice page 49/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 49 shows its slide with no error element
-  ctf-competition-practice page 50/110: error-elements=0 slide=840x808 media=3 text='一條三段式攻擊鏈 ① OpenAPI schema 洩漏（資訊洩漏 · CWE-200） ② 自助提權（授權失效 · C'
+  ctf-competition-practice page 50/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 50 shows its slide with no error element
-  ctf-competition-practice page 51/110: error-elements=0 slide=840x808 media=3 text='1/9 開首頁，聽公益送鞋的故事 http://localhost:8082/ 先把「正常使用者看到的網站」走過一遍 偵'
+  ctf-competition-practice page 51/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 51 shows its slide with no error element
-  ctf-competition-practice page 52/110: error-elements=0 slide=840x808 media=3 text='2/9 註冊、登入一個一般會員 註冊與登入要先 GET 表單頁拿 CSRF token，再帶 token POST 連「'
+  ctf-competition-practice page 52/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 52 shows its slide with no error element
-  ctf-competition-practice page 53/110: error-elements=0 slide=840x808 media=3 text='3/9 以會員身分留言，確認自己很弱 用 member 身分留言成功 → 確認目前是「一般會員」權限 先確立「我現在能做'
+  ctf-competition-practice page 53/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 53 shows its slide with no error element
-  ctf-competition-practice page 54/110: error-elements=0 slide=840x808 media=3 text='4/9 啊哈點 ①：要一份 API 地圖 $ curl -s http://localhost:8082/api/ope'
+  ctf-competition-practice page 54/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 54 shows its slide with no error element
-  ctf-competition-practice page 55/110: error-elements=0 slide=840x808 media=3 text='4/9 為什麼這份地圖會外洩？ FastAPI／Swagger 預設就會開 /openapi.json 與 docs 沒'
+  ctf-competition-practice page 55/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 55 shows its slide with no error element
-  ctf-competition-practice page 56/110: error-elements=0 slide=840x808 media=3 text='4/9 地圖上有一個不該給你的端點 POST /api/admin/promote/{user_id} schema 裡'
+  ctf-competition-practice page 56/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 56 shows its slide with no error element
-  ctf-competition-practice page 57/110: error-elements=0 slide=840x808 media=3 text='5/9 自助提權：把自己升成 admin $ curl -X POST \\ http://localhost:8082/'
+  ctf-competition-practice page 57/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 57 shows its slide with no error element
-  ctf-competition-practice page 58/110: error-elements=0 slide=840x808 media=3 text='5/9 為什麼一般會員打得動後台？ 這個端點漏掉了 require_admin 的權限檢查 於是任何登入的會員，都能呼叫'
+  ctf-competition-practice page 58/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 58 shows its slide with no error element
-  ctf-competition-practice page 59/110: error-elements=0 slide=840x808 media=3 text='5/9 role 從 member 變 admin 的瞬間 { "id": <my_id>, "role": "admi'
+  ctf-competition-practice page 59/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 59 shows its slide with no error element
-  ctf-competition-practice page 60/110: error-elements=0 slide=840x808 media=3 text='6/9 驗證提權真的有用 升權前：/sales 對非 admin 是擋的（403） 升權後：同一個 /sales 通了 '
+  ctf-competition-practice page 60/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 60 shows its slide with no error element
-  ctf-competition-practice page 61/110: error-elements=0 slide=840x808 media=3 text='7/9 啊哈點 ②：在網址上動手腳 GET /sales../meetings/2026-Q1-africa-expan'
+  ctf-competition-practice page 61/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 61 shows its slide with no error element
-  ctf-competition-practice page 62/110: error-elements=0 slide=840x808 media=3 text='7/9 一個尾斜線的差別 location /sales ← 無尾斜線 alias /srv/internal/sale'
+  ctf-competition-practice page 62/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 62 shows its slide with no error element
-  ctf-competition-practice page 63/110: error-elements=0 slide=840x808 media=3 text='8/9 遍歷落地頁，把內部目錄看光 遍歷到內部目錄根，落地頁列出裡面所有檔案 清單裡指出 flag.txt 的位置 注意'
+  ctf-competition-practice page 63/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 63 shows its slide with no error element
-  ctf-competition-practice page 64/110: error-elements=0 slide=840x808 media=3 text='9/9 讀出那一格 flag.txt GET /sales../flag.txt 同一招遍歷，這次直接讀內部目錄根下的 '
+  ctf-competition-practice page 64/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 64 shows its slide with no error element
-  ctf-competition-practice page 65/110: error-elements=0 slide=840x808 media=3 text='如何帶學生解這題 開站講送鞋故事 → 點出兩個錯誤的安全假設 打開 openapi.json，讓學生看「地圖被攤開」 當'
+  ctf-competition-practice page 65/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 65 shows its slide with no error element
-  ctf-competition-practice page 66/110: error-elements=0 slide=840x808 media=3 text='這題的重點概念 藏起來， 不等於安全。'
+  ctf-competition-practice page 66/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 66 shows its slide with no error element
-  ctf-competition-practice page 67/110: error-elements=0 slide=840x808 media=3 text='現場 demo 的小提醒 register／login 各有獨立的 5 次 / 5 分鐘 限流桶 連跑幾次 solve.'
+  ctf-competition-practice page 67/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 67 shows its slide with no error element
-  ctf-competition-practice page 68/110: error-elements=0 slide=840x808 media=3 text='③ REV／WASM Solivan Verify · 動態分析'
+  ctf-competition-practice page 68/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 68 shows its slide with no error element
-  ctf-competition-practice page 69/110: error-elements=0 slide=840x808 media=3 text='情境：Solivan Verify 一張 SDG 主題的 2D 像素 RPG 地圖，要跑三項永續驗證 系統「全程靜默」：'
+  ctf-competition-practice page 69/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 69 shows its slide with no error element
-  ctf-competition-practice page 70/110: error-elements=0 slide=840x808 media=3 text='這題在玩什麼 走不進去的牆， 用記憶體把它「推開」。'
+  ctf-competition-practice page 70/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 70 shows its slide with no error element
-  ctf-competition-practice page 71/110: error-elements=0 slide=840x808 media=3 text='WASM 為什麼有趣 WebAssembly＝編譯後的二進位，strings／wasm2wat 只看到框架痕跡 但它活在'
+  ctf-competition-practice page 71/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 71 shows its slide with no error element
-  ctf-competition-practice page 72/110: error-elements=0 slide=840x808 media=3 text='這題在考什麼 client-side trust 的反例：封閉區只靠「前端碰撞檢查」把關（CWE-693） 位置加密用 '
+  ctf-competition-practice page 72/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 72 shows its slide with no error element
-  ctf-competition-practice page 73/110: error-elements=0 slide=840x808 media=3 text='1/9 先把三項 SDG 驗證答對 地圖上跑 SDG 6／7／13 三題問答，答對 3 題 題庫共 150 題、5 張隨'
+  ctf-competition-practice page 73/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 73 shows its slide with no error element
-  ctf-competition-practice page 74/110: error-elements=0 slide=840x808 media=3 text='2/9 最後一關：走不進那塊金色的地 最後一筆簽核非得在封閉區內完成 但方向鍵怎麼走，都停在牆外一格 通行證一核發只有 '
+  ctf-competition-practice page 74/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 74 shows its slide with no error element
-  ctf-competition-practice page 75/110: error-elements=0 slide=840x808 media=3 text='3/9 為什麼走不進去？ 封閉區是 1×1 單格，碰撞檢查刻意寫成 off-by-one（邊界差一格） 於是你永遠卡在牆'
+  ctf-competition-practice page 75/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 75 shows its slide with no error element
-  ctf-competition-practice page 76/110: error-elements=0 slide=840x808 media=3 text='4/9 靜態分析：什麼都撈不到 $ strings wasm_game_bg.wasm | grep -i flag ('
+  ctf-competition-practice page 76/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 76 shows its slide with no error element
-  ctf-competition-practice page 77/110: error-elements=0 slide=840x808 media=3 text='5/9 F12 開 console，把 WASM 攤開 > Object.keys(window.__GAME_WASM'
+  ctf-competition-practice page 77/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 77 shows its slide with no error element
-  ctf-competition-practice page 78/110: error-elements=0 slide=840x808 media=3 text='6/9 它一直在偷偷印自己的座標 [pos] x=12 y=34 // 每個 frame 印出當前座標 console '
+  ctf-competition-practice page 78/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 78 shows its slide with no error element
-  ctf-competition-practice page 79/110: error-elements=0 slide=840x808 media=3 text='7/9 掃描記憶體，收斂到座標的位址 > const mem = new Int32Array(window.__GAM'
+  ctf-competition-practice page 79/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 79 shows its slide with no error element
-  ctf-competition-practice page 80/110: error-elements=0 slide=840x808 media=3 text='8/9 改一個數字，角色瞬移進去 > mem[player_x_offset] = <封閉區 x> > mem[play'
+  ctf-competition-practice page 80/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 80 shows its slide with no error element
-  ctf-competition-practice page 81/110: error-elements=0 slide=840x808 media=3 text='9/9 按 E，換出 flag 在封閉區按 E → 前端 flag-terminal.js 算出 proof（sha25'
+  ctf-competition-practice page 81/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 81 shows its slide with no error element
-  ctf-competition-practice page 82/110: error-elements=0 slide=840x808 media=3 text='這題的重點概念 跑在使用者瀏覽器裡的驗證， 永遠不能信任。'
+  ctf-competition-practice page 82/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 82 shows its slide with no error element
-  ctf-competition-practice page 83/110: error-elements=0 slide=840x808 media=3 text='如何帶學生解這題 視覺化、遊戲化：不是枯燥的 ELF，是會動的 SDG 像素 RPG 即時回饋：改一個數字，角色就瞬移—'
+  ctf-competition-practice page 83/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 83 shows its slide with no error element
-  ctf-competition-practice page 84/110: error-elements=0 slide=840x808 media=3 text='現場 demo 的小提醒 JWT 只活 120 秒——先把 offset 找好、或一鍵 script 到位 舊頁面快取會'
+  ctf-competition-practice page 84/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 84 shows its slide with no error element
-  ctf-competition-practice page 85/110: error-elements=0 slide=840x808 media=3 text='④ Blue Team Eternal Relay · 數位鑑識'
+  ctf-competition-practice page 85/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 85 shows its slide with no error element
-  ctf-competition-practice page 86/110: error-elements=0 slide=840x808 media=3 text='情境：Eternal Relay 某夜內部監測在 SPAN 港側錄到三段可疑訊號 三段來自三台不同主機，卻都指向同一個內'
+  ctf-competition-practice page 86/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 86 shows its slide with no error element
-  ctf-competition-practice page 87/110: error-elements=0 slide=840x808 media=3 text='你不是攻擊者，是鑑識分析師 不是發動攻擊——是「事後鑑識」，重建攻擊者做了什麼 素材＝三份 PCAP（側錄流量）＋ 一份'
+  ctf-competition-practice page 87/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 87 shows its slide with no error element
-  ctf-competition-practice page 88/110: error-elements=0 slide=840x808 media=3 text='要同時動用三條技能線 PE 靜態結構 看 section table、抓 .rdata、認 C++ name mangl'
+  ctf-competition-practice page 88/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 88 shows its slide with no error element
-  ctf-competition-practice page 89/110: error-elements=0 slide=840x808 media=3 text='1/4 先 triage 那份執行檔 $ strings relay.exe | grep -E "relay|cryp'
+  ctf-competition-practice page 89/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 89 shows its slide with no error element
-  ctf-competition-practice page 90/110: error-elements=0 slide=840x808 media=3 text='1/4 符號表沒被 strip——線索全露了 relay::crypto::K derive_nonce chacha2'
+  ctf-competition-practice page 90/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 90 shows its slide with no error element
-  ctf-competition-practice page 91/110: error-elements=0 slide=840x808 media=3 text='1/4 別被假 IOC 帶著走 PE 裡還有一排 SMB banner：NEGOTIATE／NTLM relay／TRE'
+  ctf-competition-practice page 91/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 91 shows its slide with no error element
-  ctf-competition-practice page 92/110: error-elements=0 slide=840x808 media=3 text='2/4 把三份 PCAP 切成 frame magic 0xC2C2 切 frame： [2B magic][1B in'
+  ctf-competition-practice page 92/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 92 shows its slide with no error element
-  ctf-competition-practice page 93/110: error-elements=0 slide=840x808 media=3 text='2/4 檔名順序，不是重組順序 host_a.pcap MAC 02:aa:.. chunk_index = 2 hos'
+  ctf-competition-practice page 93/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 93 shows its slide with no error element
-  ctf-competition-practice page 94/110: error-elements=0 slide=840x808 media=3 text='3/4 nonce 是從 source MAC 長出來的 12B nonce = 00 00 00 00 │ <6B s'
+  ctf-competition-practice page 94/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 94 shows its slide with no error element
-  ctf-competition-practice page 95/110: error-elements=0 slide=840x808 media=3 text='3/4 用「已知開頭」把金鑰逼出來 chunk_index==0 的明文 必以 "ISIP" 起首 ← crib（已知明'
+  ctf-competition-practice page 95/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 95 shows its slide with no error element
-  ctf-competition-practice page 96/110: error-elements=0 slide=840x808 media=3 text='3/4 counter 不是 0，是 1 ⚠ initial_counter = 1 （不是 RFC 8439 預設的 '
+  ctf-competition-practice page 96/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 96 shows its slide with no error element
-  ctf-competition-practice page 97/110: error-elements=0 slide=840x808 media=3 text='4/4 解密、依序拼回，flag 現形 B(0) → C(1) → A(2) 依 chunk_index 排序 → 串接'
+  ctf-competition-practice page 97/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 97 shows its slide with no error element
-  ctf-competition-practice page 98/110: error-elements=0 slide=840x808 media=3 text='從這裡，走向藍隊靶場 這題零基礎設施：離線 PCAP ＋ PE，研習場地直接能跑 但它涵蓋的技能——network fo'
+  ctf-competition-practice page 98/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 98 shows its slide with no error element
-  ctf-competition-practice page 99/110: error-elements=0 slide=840x808 media=3 text='Part 3 藍隊靶場 · CyberRange'
+  ctf-competition-practice page 99/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 99 shows its slide with no error element
-  ctf-competition-practice page 100/110: error-elements=0 slide=840x808 media=3 text='HITCON CyberRange 2026 主視覺 · 來源：KKTIX 官方活動頁 100 / 110'
+  ctf-competition-practice page 100/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 100 shows its slide with no error element
-  ctf-competition-practice page 101/110: error-elements=0 slide=840x808 media=3 text='CTF 與 CyberRange 的差別 傳統 CTF 個別解題、搶 flag 個人 · 攻擊視角 單一題目附件 評分＝'
+  ctf-competition-practice page 101/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 101 shows its slide with no error element
-  ctf-competition-practice page 102/110: error-elements=0 slide=840x808 media=3 text='這條線，直接連到你的學生 CyberRange 有「學生場」， 與 ISIP 合辦。 「解完這題我學會超多 wiresh'
+  ctf-competition-practice page 102/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 102 shows its slide with no error element
-  ctf-competition-practice page 103/110: error-elements=0 slide=840x808 media=3 text='而這場研習，正是 ISIP 體系 學生在貼近實戰的環境學：修補漏洞、強化防禦、團隊應變、分析複雜日誌 本研習主辦正是 I'
+  ctf-competition-practice page 103/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 103 shows its slide with no error element
-  ctf-competition-practice page 104/110: error-elements=0 slide=840x808 media=3 text='一條真實的成長路徑 高中玩 CTF（攻擊）：2025 HITCON CTF 銅牌隊 ICEDTEA 就是高中起家 進階藍'
+  ctf-competition-practice page 104/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 104 shows its slide with no error element
-  ctf-competition-practice page 105/110: error-elements=0 slide=840x808 media=3 text='Part 4 總結'
+  ctf-competition-practice page 105/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 105 shows its slide with no error element
-  ctf-competition-practice page 106/110: error-elements=0 slide=840x808 media=3 text='今天我們走過 四題：OSINT → Web → REV → Blue 一條 AI 出題流水線（對抗式自我審查，把出題變工'
+  ctf-competition-practice page 106/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 106 shows its slide with no error element
-  ctf-competition-practice page 107/110: error-elements=0 slide=840x808 media=3 text='會攻擊，不是終點 CTF 教的是「攻擊者怎麼想」 但 Eternal Relay 已經示範：要還原攻擊，你得先懂攻擊 讀'
+  ctf-competition-practice page 107/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 107 shows its slide with no error element
-  ctf-competition-practice page 108/110: error-elements=0 slide=840x808 media=3 text='所以，回到最初那句 學攻擊， 是為了更好的 學會防禦！'
+  ctf-competition-practice page 108/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 108 shows its slide with no error element
-  ctf-competition-practice page 109/110: error-elements=0 slide=840x808 media=3 text='帶回課堂的兩件事 用 AI skill 起一題：webchall-master／bluechall-master（已附下'
+  ctf-competition-practice page 109/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 109 shows its slide with no error element
-  ctf-competition-practice page 110/110: error-elements=0 slide=840x808 media=3 text='謝謝聆聽 Q & A'
+  ctf-competition-practice page 110/110: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: ctf-competition-practice page 110 shows its slide with no error element
 [row 22] PASS: ctf-competition-practice: pages displayed in order 1..110 (110 pages)
 [walk ctf-competition-practice] url=http://localhost:5173/s/ctf-competition-practice?p=110 error-elements=0 console-errors=0 (next-themes seen 1, excluded 1) page-errors=0 failed-requests=0 excluded-/__agent/sessions-404=2
 [row 22] PASS: walk ctf-competition-practice: renders, no console error
-  fhsh-isiphs-demo page 1/8: error-elements=0 slide=840x808 media=3 text='Real Title with All slides This is a subtitle for slides'
+  fhsh-isiphs-demo page 1/8: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: fhsh-isiphs-demo page 1 shows its slide with no error element
-  fhsh-isiphs-demo page 2/8: error-elements=0 slide=840x808 media=3 text='ToC Section Title here... 自訂 Section 圖片測試 Hello World 使用 Edu'
+  fhsh-isiphs-demo page 2/8: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: fhsh-isiphs-demo page 2 shows its slide with no error element
-  fhsh-isiphs-demo page 3/8: error-elements=0 slide=840x808 media=3 text='Section Title here... Section Subtitle here...'
+  fhsh-isiphs-demo page 3/8: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: fhsh-isiphs-demo page 3 shows its slide with no error element
-  fhsh-isiphs-demo page 4/8: error-elements=0 slide=840x808 media=3 text='自訂 Section 圖片測試 使用 isip.hs 的圖片'
+  fhsh-isiphs-demo page 4/8: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: fhsh-isiphs-demo page 4 shows its slide with no error element
-  fhsh-isiphs-demo page 5/8: error-elements=0 slide=840x808 media=3 text='Hello World h3 標題 Presentation slides for developers — Hyper'
+  fhsh-isiphs-demo page 5/8: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: fhsh-isiphs-demo page 5 shows its slide with no error element
-  fhsh-isiphs-demo page 6/8: error-elements=0 slide=840x808 media=3 text='6 / 8'
+  fhsh-isiphs-demo page 6/8: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: fhsh-isiphs-demo page 6 shows its slide with no error element
-  fhsh-isiphs-demo page 7/8: error-elements=0 slide=840x808 media=3 text='使用 Edukai 顯示繁體中文 這是 h3 這是一般內文，使用 edukai 楷體呈現繁體中文。 這是第一層 這是第二'
+  fhsh-isiphs-demo page 7/8: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: fhsh-isiphs-demo page 7 shows its slide with no error element
-  fhsh-isiphs-demo page 8/8: error-elements=0 slide=840x808 media=3 text='換圖示範 Cover logo 與 slogon 都可逐頁替換'
+  fhsh-isiphs-demo page 8/8: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: fhsh-isiphs-demo page 8 shows its slide with no error element
 [row 22] PASS: fhsh-isiphs-demo: pages displayed in order 1..8 (8 pages)
 [walk fhsh-isiphs-demo] url=http://localhost:5173/s/fhsh-isiphs-demo?p=8 error-elements=0 console-errors=0 (next-themes seen 1, excluded 1) page-errors=0 failed-requests=0 excluded-/__agent/sessions-404=2
 [row 22] PASS: walk fhsh-isiphs-demo: renders, no console error
-  getting-started page 1/13: error-elements=0 slide=840x808 media=0 text='OPEN-SLIDE · GETTING STARTED v1 Author slides with your agen'
+  getting-started page 1/13: error-elements=0 slide=840x808 media=0 text=<redacted>
 [row 22] PASS: getting-started page 1 shows its slide with no error element
-  getting-started page 2/13: error-elements=0 slide=840x808 media=4 text='WHY OPEN-SLIDE · 01 Bring your favorite agent. open-slide sp'
+  getting-started page 2/13: error-elements=0 slide=840x808 media=4 text=<redacted>
 [row 22] PASS: getting-started page 2 shows its slide with no error element
-  getting-started page 3/13: error-elements=0 slide=840x808 media=0 text='WHY OPEN-SLIDE · 02 No templates. No opinions. Zero layouts.'
+  getting-started page 3/13: error-elements=0 slide=840x808 media=0 text=<redacted>
 [row 22] PASS: getting-started page 3 shows its slide with no error element
-  getting-started page 4/13: error-elements=0 slide=840x808 media=0 text='01 / INITIALIZE One command to scaffold. Installs deps, init'
+  getting-started page 4/13: error-elements=0 slide=840x808 media=0 text=<redacted>
 [row 22] PASS: getting-started page 4 shows its slide with no error element
-  getting-started page 5/13: error-elements=0 slide=840x808 media=0 text='02 / PROMPT THE AGENT Ask. Watch slides appear. claude · ~/m'
+  getting-started page 5/13: error-elements=0 slide=840x808 media=0 text=<redacted>
 [row 22] PASS: getting-started page 5 shows its slide with no error element
-  getting-started page 6/13: error-elements=0 slide=840x808 media=0 text='03 / EDIT VISUALLY Click. Tweak. Save. Pick any element. Cha'
+  getting-started page 6/13: error-elements=0 slide=840x808 media=0 text=<redacted>
 [row 22] PASS: getting-started page 6 shows its slide with no error element
-  getting-started page 7/13: error-elements=0 slide=840x808 media=10 text='04 / MANAGE ASSETS Drop images. Pull in logos. Drag files in'
+  getting-started page 7/13: error-elements=0 slide=840x808 media=10 text=<redacted>
 [row 22] PASS: getting-started page 7 shows its slide with no error element
   getting-started page 8/13: error-elements=0 slide=840x808 media=0 text="05 / INSPECT & COMMENT Point at what's wrong. Toggle inspect"
 [row 22] PASS: getting-started page 8 shows its slide with no error element
-  getting-started page 9/13: error-elements=0 slide=840x808 media=0 text='06 / APPLY COMMENTS Agent reads markers. Edits apply live. c'
+  getting-started page 9/13: error-elements=0 slide=840x808 media=0 text=<redacted>
 [row 22] PASS: getting-started page 9 shows its slide with no error element
-  getting-started page 10/13: error-elements=0 slide=840x808 media=0 text='THEMES · /CREATE-THEME Pin your look once, reuse it everywhe'
+  getting-started page 10/13: error-elements=0 slide=840x808 media=0 text=<redacted>
 [row 22] PASS: getting-started page 10 shows its slide with no error element
-  getting-started page 11/13: error-elements=0 slide=840x808 media=0 text='WHY OPEN-SLIDE · 03 Your slides are yours. Forever. Every sl'
+  getting-started page 11/13: error-elements=0 slide=840x808 media=0 text=<redacted>
 [row 22] PASS: getting-started page 11 shows its slide with no error element
-  getting-started page 12/13: error-elements=0 slide=840x808 media=3 text='WHY OPEN-SLIDE · 04 Ship it anywhere. open-slide builds to p'
+  getting-started page 12/13: error-elements=0 slide=840x808 media=3 text=<redacted>
 [row 22] PASS: getting-started page 12 shows its slide with no error element
   getting-started page 13/13: error-elements=0 slide=840x808 media=0 text="RECAP That's the whole loop. 01 init npx @open-slide/cli ini"
 [row 22] PASS: getting-started page 13 shows its slide with no error element
@@ -2072,11 +2068,11 @@ gallery card: {'colors': ['rgb(255, 255, 255)', 'rgb(0, 0, 0)', 'rgb(59, 130, 24
 [row 23] PASS: M22 gallery lists the theme with >=1 palette swatch
 [themes gallery] url=http://localhost:5173/themes error-elements=0 console-errors=0 (next-themes seen 1, excluded 1) page-errors=0 failed-requests=0 excluded-/__agent/sessions-404=0
 [row 23] PASS: themes gallery: renders, no console error
-  viewer: {'err': 0, 'h': 612, 'pos': '01/03', 'text': 'FHSH AiSP × ISIP.hs Universal Theme', 'w': 1088}
+  viewer: {'err': 0, 'h': 612, 'pos': '01/03', 'text': <redacted>, 'w': 1088}
 [row 23] PASS: viewer page 01/03 shows its demo page
-  viewer: {'err': 0, 'h': 612, 'pos': '02/03', 'text': '內容版型 Default（藍 · 等級 1） 字體 edukai 楷體 · Noto Sans TC 第一層項目 ❖ 使', 'w': 1088}
+  viewer: {'err': 0, 'h': 612, 'pos': '02/03', 'text': <redacted>, 'w': 1088}
 [row 23] PASS: viewer page 02/03 shows its demo page
-  viewer: {'err': 0, 'h': 612, 'pos': '03/03', 'text': '章節分隔 Section ISIP.hs · 等級 2（橘框）', 'w': 1088}
+  viewer: {'err': 0, 'h': 612, 'pos': '03/03', 'text': <redacted>, 'w': 1088}
 [row 23] PASS: viewer page 03/03 shows its demo page
 [row 23] PASS: viewer walked 01..03
 [theme viewer] url=http://localhost:5173/themes/fhsh-isiphs-universal error-elements=0 console-errors=0 (next-themes seen 1, excluded 1) page-errors=0 failed-requests=0 excluded-/__agent/sessions-404=0
@@ -2250,7 +2246,7 @@ gallery card: {'colors': ['rgb(255, 255, 255)', 'rgb(0, 0, 0)', 'rgb(59, 130, 24
 [row 25] PASS: export pdf getting-started: renders, no console error
   page: (1, 13)
 [row 26] PASS: on page 1
-  panel: {'buttons': ['Close agent panel'], 'found': True, 'inputs': 0, 'notice': True, 'providers': [], 'text': 'Agent\nAGENT\nConnect an agent\n\nDrive your coding agent from here instead of a terminal. Agents installed on this machine connect automatically and reuse their sign-in.\n\nThe agent panel is disabled in open-slide.config.ts.'}
+  panel: {'buttons': ['Close agent panel'], 'found': True, 'inputs': 0, 'notice': True, 'providers': [], 'text': <redacted>}
 [row 26] PASS: M12 notice present; no Connect, provider card or input
   after close: {'h': 0, 'inDom': True, 'visible': False, 'w': 0} | 'Connect an agent' in accessibility tree: False | 'Close agent panel' in accessibility tree: False
 [row 26] PASS: panel closed afterwards (close button not visible; panel absent from the accessibility tree)
@@ -2300,7 +2296,7 @@ $ OPEN_SLIDE_MANAGED_CORE=1 open-slide dev --port 5180
 port read from startup output: 5180
 --- browser session t0010-scaffold: fresh profile <tmp>/profile-t0010-scaffold (empty), origin http://localhost:5180
 viewport=1440x900 html lang=en
-  m24-check: (1, 5) {'h': 808, 'main': True, 'media': 3, 'text': 'M24 Check 副標題', 'w': 840}
+  m24-check: (1, 5) {'h': 808, 'main': True, 'media': 3, 'text': <redacted>, 'w': 840}
 [row 27] PASS: M24 page 1 shows its slide
 [m24-check page 1] url=http://localhost:5180/s/m24-check error-elements=0 console-errors=0 (next-themes seen 1, excluded 1) page-errors=0 failed-requests=0 excluded-/__agent/sessions-404=2
 [row 27] PASS: m24-check page 1: renders, no console error
@@ -2309,7 +2305,7 @@ viewport=1440x900 html lang=en
 [row 28] PASS: M32 [data-osd-slide-error] appears
   restored; sha256 after 5b9c38618dfe0646ef5dd92ddab936433bab725422f5655c3f1abe18ecfd027f; identical=True
 [row 28] PASS: file restored byte-identical
-  after reload: (1, 5) {'h': 808, 'main': True, 'media': 3, 'text': 'M24 Check 副標題', 'w': 840}
+  after reload: (1, 5) {'h': 808, 'main': True, 'media': 3, 'text': <redacted>, 'w': 840}
 [row 28] PASS: page renders after the fix and reload
 [m24-check after fix] url=http://localhost:5180/s/m24-check error-elements=0 console-errors=0 (next-themes seen 1, excluded 1) page-errors=0 failed-requests=0 excluded-/__agent/sessions-404=2
 [row 28] PASS: m24-check after fix: renders, no console error
@@ -2440,7 +2436,7 @@ viewport=1440x900 html lang=en
 [public /] url=http://localhost:4173/ error-elements=0 console-errors=0 (next-themes seen 0, excluded 0) page-errors=0 failed-requests=0 excluded-/__agent/sessions-404=0
 [row 30] PASS: public /: renders, no console error
   /s/ctf-competition-practice: 資安競賽實務 — ISIP.hs 種子師資研習 | 資安競賽實務 | 從攻擊走向防禦攻擊
-  slide: {'h': 844, 'main': True, 'media': 3, 'text': '資安競賽實務 從攻擊走向防禦攻擊', 'w': 1160}
+  slide: {'h': 844, 'main': True, 'media': 3, 'text': <redacted>, 'w': 1160}
 [public /s/ctf-competition-practice] url=http://localhost:4173/s/ctf-competition-practice error-elements=0 console-errors=0 (next-themes seen 0, excluded 0) page-errors=0 failed-requests=0 excluded-/__agent/sessions-404=0
 [row 30] PASS: public /s/ctf-competition-practice: renders, no console error
   embed position before=01 / 110 after ArrowRight=2 / 110
@@ -2468,17 +2464,7 @@ $ (cd <repo>) git status --porcelain -- slides/  -> exit 0
 (no output)
 [row 33] PASS: M29 slides/ unchanged and clean
 $ (cd <repo>) git worktree list  -> exit 0
-~/dev/chalkdeck                                                                                   520e75b [chore/adopt-harness-agile]
-<other-tmp>/wt-T-0002 521d7d0 [tickets/T-0002/vendor-style-skills] prunable
-~/dev/chalkdeck/.claude/worktrees/stoic-bell-0e3ae9                                               bea9696 [tickets/T-0009/docs-only-ticket-process]
-~/dev/chalkdeck/.claude/worktrees/wonderful-tereshkova-c32119                                     a43482a [claude/wonderful-tereshkova-c32119]
-~/dev/chalkdeck/.worktrees/epic-0005                                                              717cdbc [specs/0005-license-reference-check]
-~/dev/chalkdeck/.worktrees/epic-0005-closeout                                                     1fceb55 [specs/0005-license-reference-check-closeout]
-~/dev/chalkdeck/.worktrees/epic-0006                                                              1471ad9 [specs/0006-docs-only-ticket-process]
-~/dev/chalkdeck/.worktrees/epic-0006-closeout                                                     1bce2ad [specs/0006-docs-only-ticket-process-closeout]
-~/dev/chalkdeck/.worktrees/epic-0008                                                              6a689e7 [specs/0008-open-slide-2-6-upgrade]
-~/dev/chalkdeck/.worktrees/T-0007                                                                 99b62fd [tickets/T-0007/provenance-license-references]
-~/dev/chalkdeck/.worktrees/T-0008                                                                 e28a662 [tickets/T-0008/notices-grammar-and-deck-track]
+[redacted 2026-12-13 (stage-6 round-3 ruling A): 11 `git worktree list` lines naming other local worktrees and branches; none was a T-0010 scratch copy]
 <repo>                                                                 ea61cf2 [tickets/T-0010/open-slide-2-6-upgrade]
 [row 34] PASS: M37 no t0010 scratch copy in git worktree list
 driver finished in 310 s; all rows passed
@@ -3040,3 +3026,104 @@ OK
 (exit 0)
 row 36 (M8) and row 35: PASS
 ````
+
+### 2026-12-13 — Stage 6 round 3 and ruling A (records only)
+
+The third stage-6 review (both axes, same prompt as round 2, on `72f7ca4..adff3d3`) found no defect
+in the change and confirmed the approval order (table revision 2 and driver v4 committed in
+`e0b9c32`, approved in `56529c0`, run 4 on `56529c0`; driver v5 committed in `279e393`, approved in
+`636587f`, run 5 on `636587f`). It found record contradictions and remaining evidence gaps. The parent
+judged that the measured outcome has been the same in runs 1, 3 and 5 and that each round raised the
+level of detail asked for, and put three options to the repository owner: A, correct the records,
+remove personal and local-environment details from this ticket, list the remaining evidence gaps as
+known limitations for the owner to rule on item by item, and re-run rows 35–36 on the new HEAD; B, a
+driver v6 and a fourth review; C, stop. The question was: "要採用 A 嗎？" The owner answered: "採用 A".
+
+**Table revision 2, amendment 1 (the driver pin).** The table's Harness paragraph pins the driver's
+sha256 to v4 (`88047342…6280`). Driver v5, approved by the owner at `279e393`, replaced that file;
+the v5 approval Comment said the table was unchanged, which was wrong for this pin. Under ruling A
+the pin reads: the committed `reports/T-0010/driver.py` at `279e393` and later, sha256
+`e8f7c36956df0a175cf99edc02db22223a3fa9b1179b46c2770e25c9e9919757`, together with v5's three
+additional stop conditions recorded in "Run 4 (driver v4) stopped; driver v5". Run 5 printed that
+value. No Check or Expected changes.
+
+**Surface of each row** (hard rule 4; the column revision 2 left out):
+
+| Rows | Surface |
+|---|---|
+| 1–9 | file and Git (row 9 also reads `node_modules`) |
+| 10, 11, 14–18 | HTTP against the dev server (curl) |
+| 12, 13, 19, 20 | CLI (`pnpm`, `node`; row 19 also reads `dist/index.html`) |
+| 21–26 | browser against the dev server in the working checkout |
+| 27, 28 | CLI and browser in the scaffold copy (row 28 also edits a file there) |
+| 29 | CLI and files of the public build |
+| 30–32 | browser against `pnpm preview` of the public build |
+| 33–35 | Git |
+| 36 | CLI (`verify-project.py`, unit tests) |
+
+**Corrections** (earlier text kept as written):
+
+- Table revision 2 said the log "prints no slide text". It prints no slide content, but row 29's
+  `grep` commands print the three deck titles, the private ones included, as the check requires.
+- It said the driver "prints every shell command exactly as run". The commands run through `run()`
+  and `http()` are; `git worktree list --porcelain` is printed as a count by design, and the
+  `git show`, `git rev-parse`, `pgrep` and agent-browser calls are not printed as commands.
+- The first rows 35–36 Comment (commit `72f7ca4`) said zsh has no `PIPESTATUS`; zsh has
+  `$pipestatus` instead. Commit `279e393`'s subject says 「競態」, meaning a race condition.
+- The run-4 cause was reproduced with two probe sessions that judged no row. Commands and output:
+
+```
+$ agent-browser --profile <tmp>/pp/a open about:blank   (session probe2)
+$ agent-browser session list            ->  Active sessions: default, → probe2
+$ agent-browser close                   ->  ✓ Browser closed
+$ agent-browser session list            ->  Active sessions: default, → probe2
+$ agent-browser --profile <tmp>/pp/b open about:blank
+  ⚠ --profile ignored: daemon already running. Use 'agent-browser close' first to restart with new options.
+  ✓ about:blank   (exit 0)
+$ (poll) agent-browser session list     ->  probe2 gone after about 1 s
+$ AGENT_BROWSER_SESSION=probe3 agent-browser close   (never opened)  ->  ✓ Browser closed
+$ (poll) agent-browser session list     ->  probe3 listed, then gone after about 0.5 s
+```
+
+  The player-counter probe before table revision 2 read, on the dev server: embed `["01/110"]`, then
+  `["02/110"]` after the right arrow; present mode `["01/110","1/110"]`, then `["02/110","2/110"]`
+  and `?p=2`. It judged no row.
+- Run 4's leftover scaffold copy was removed with `git worktree remove --force <tmp>/t0010-scaffold-copy`;
+  `git worktree list --porcelain | grep -c run4/` then printed `0`.
+
+**Redaction.** Under ruling A, slide text (per-page text from run 3, viewer and embed text, including
+a speaker's name and biography from the public deck) and three `git worktree list` blocks naming
+other local worktrees and branches were replaced in this file by `<redacted>` markers. The earlier
+text remains in this branch's local commits; whether to rewrite them before pushing is the owner's
+decision.
+
+**Transitive dependencies, B0 → HEAD** (from `pnpm-lock.yaml`, `packages:`): 439 → 169 entries.
+Added: `@rolldown/binding-wasm32-wasi@1.4.0`, `napi-windows-process-start-time@0.1.0` (a native
+binding), `shipstyles@1.0.0`. Removed 236 names, among them `shadcn`, `@modelcontextprotocol/sdk`,
+`express`, `hono`, `@hono/node-server`, `@dotenvx/dotenvx`, `ts-morph`, the `@babel/*` set,
+`systeminformation` and `undici`. Changed 30, among them `vite` 8.3.4→8.4.2, `rolldown` and its
+bindings 1.2.14→1.4.0, `@base-ui/react` 1.6.0→1.9.0, `emoji-picker-react` 4.19.1→5.1.4 (a major
+version), `postcss` 8.5.30→8.5.34. AC1 governs direct dependencies only; this summary is for stage 7.
+
+**Known limitations, for the owner's ruling item by item.** Each is a gap in how strongly a check
+shows its result; in run 5 none of them changed an outcome.
+
+| # | Limitation | Rows | Source |
+|---|---|---|---|
+| K1 | The public embed's check reads the player counters (1→2 of 110) but does not assert that slide content is drawn | 30 (M25) | round 3, Spec Missing 1 |
+| K2 | "Shows its slide" measures `<main>`, which also holds editor chrome; no negative control shows a blank slide failing | 22, 27, 28, 30 | round 3, Spec Evidence 1 |
+| K3 | A request recorded with status 0 would count as succeeded; page exceptions and `[role=alert]` have no positive control | 21–32 | round 3, Spec Evidence 2 |
+| K4 | Row 12 checks `v22.` rather than 22.13 or later (measured v22.22.3) | 12 (M4) | round 3, Spec Evidence 3 |
+| K5 | The fresh profile is shown by printed counts (0 entries before, 16–19 after) and by closing the session first, not asserted; first-load localStorage shows `open-slide:last-seen-version`, written by the app | 21–32 | round 3, Spec Evidence 4 |
+| K6 | v5's wait for the session to leave `session list` does not check that command's exit code | 21–32 | round 3, Standards N8 |
+| K7 | The theme viewer's position is the first `NN/NN` in the page text; its loop has no bound (a stuck viewer would hang, not pass) | 23 (M22) | round 3, Spec Evidence 5 |
+| K8 | Step counts cover the whole document; after Escape the editor showed `revealed: 6`, not explained | 24 (M23) | round 3, Spec Evidence 6 |
+| K9 | The `Connect` button check is an exact match; labelled variants are caught only by the provider-name check | 26 (M12) | round 3, Spec Evidence 7 |
+| K10 | `pnpm build` in the base and public copies, which replaces `dist/` there, runs without the cwd guard | 19, 29 | round 3, Spec Evidence 9 |
+| K11 | The control run is `exec env -u …`, one word more than the definition's text | 15, 18 | round 3, Spec Evidence 10 |
+| K12 | The next-themes exclusion matches by prefix, so the same React text from another component would be excluded once per navigation; that it does not depend on either switch is read from source, not measured | 21–32 | rounds 2–3 (B17, 4-11) |
+| K13 | Driver v4 and v5 were written and committed before their approval, as plan A set out; workflow stage 5 asks for approval before the affected test is written | 10–34 | round 3, Standards N12 |
+| K14 | Revision 6's wording in `spec.en.md` and `traceability.md` (Definitions entry, self-check row) was not approved as committed text; the owner approved the rulings it records | — | round 3, Standards N11, Spec Missing 4 |
+| K15 | Status stayed `review` while stage 5 re-ran rows under plan A | — | rounds 2–3 (B16) |
+| K16 | The `dev` script needs a POSIX shell; the spec records this (Implementation Decisions) | — | rounds 1–3 (S4) |
+| K17 | Rows 1–9 ran as one Python script equivalent to the approved commands (corrected earlier) | 1–9 | round 2 (4-12) |
