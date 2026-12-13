@@ -2923,3 +2923,120 @@ launch, launch with the new profile (no `--profile ignored`), language menu `["E
 `1440x900`. The next-themes message was seen once in 13 observation windows and not in 5; never
 twice. These results replace every earlier result of rows 10–34; rows 1–9 stand as recorded; rows
 35–36 run next on the commit that adds this record.
+
+### 2026-12-13 — Rows 35–36 on the final HEAD (`9326f88`)
+
+Run on `9326f88`, with `git status --porcelain` empty, after every other record was committed. Under
+the final-HEAD rule (`traceability.md`, "Ruling during T-0010") the commit that adds this Comment
+changes only this ticket file and counts as `9326f88`. The script below ran as
+`python3 -I <script>` from the repository root; its source is recorded unmodified, and it lives
+outside the repository so that this commit changes only the ticket file.
+
+| # | Matrix | Measured | Result |
+|---|---|---|---|
+| 35 | M34 | `<B0>..HEAD`: 16 paths, all epic allowed paths; `<B>..HEAD`: 11 paths, all within this ticket's Deliverable | pass |
+| 36 | M8 | `verify-project.py` PASS, exit 0; `scripts/` unit tests OK, exit 0 | pass |
+
+Every row of the approved test plan (rows 1–9 as first recorded; rows 10–34 from run 5 with the
+approved driver v5 under the approved table revision 2; rows 35–36 here) now has a latest result
+equal to its Expected. This table set replaces the coverage report table (R3).
+
+**Script**
+
+````python
+# Rows 35 (M34) and 36 (M8) of T-0010, on the final HEAD. Run from the repository root: python3 -I <this file>
+import subprocess
+
+B0 = "a43482af0b264121b645748d6fb948f7b171605a"
+B = "fde3940bc6fd734a6a914df9e072c6788bb272c4"
+SKILLS = ("apply-comments", "create-slide", "create-theme", "current-slide", "slide-authoring")
+SPEC_DIR = ".proj.specs/0008-open-slide-2-6-upgrade/"
+TICKET_DIR = ".proj.tickets/0008-open-slide-2-6-upgrade/"
+TICKET = TICKET_DIR + "T-0010-open-slide-2-6-upgrade.md"
+# traceability.md "Allowed paths" (the epic)
+EPIC_FILES = {"package.json", "pnpm-lock.yaml", "open-slide.config.ts", "AGENTS.md", "docs/README.md",
+              "docs/adr/0010-open-slide-upgrade-switches.md"}
+EPIC_PREFIXES = tuple(f".agents/skills/{n}/" for n in SKILLS) + (TICKET_DIR, SPEC_DIR)
+# this ticket's Deliverable (test plan revision 2, row 35)
+TICKET_FILES = {"package.json", "pnpm-lock.yaml", "open-slide.config.ts", TICKET}
+TICKET_PREFIXES = tuple(f".agents/skills/{n}/" for n in SKILLS) + (SPEC_DIR,)
+
+
+def git(*a):
+    return subprocess.run(["git", *a], capture_output=True, text=True, check=True).stdout
+
+
+def judge(label, paths, files, prefixes):
+    bad = [p for p in paths if not (p in files or p.startswith(prefixes))]
+    for p in paths:
+        print(("  allowed     " if p not in bad else "  NOT ALLOWED ") + p)
+    print(f"{label}: {len(paths)} paths, {len(bad)} not allowed -> {'PASS' if not bad else 'FAIL'}")
+    return not bad
+
+
+print("HEAD", git("rev-parse", "HEAD").strip())
+status = git("status", "--porcelain")
+print("git status --porcelain:", repr(status))
+ok = status == ""
+names = lambda base: [p for p in git("diff", "--name-only", base, "HEAD").split("\n") if p]
+print("$ git diff --name-only <B0> HEAD")
+ok &= judge("row 35 (M34) epic allowed paths, B0..HEAD", names(B0), EPIC_FILES, EPIC_PREFIXES)
+print("$ git diff --name-only <B> HEAD")
+ok &= judge("row 35 this ticket's Deliverable, B..HEAD", names(B), TICKET_FILES, TICKET_PREFIXES)
+for cmd in (["python3", "scripts/verify-project.py"],
+            ["python3", "-m", "unittest", "discover", "-s", "scripts", "-p", "test_*.py"]):
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    print(f"$ {' '.join(cmd)}\n{(r.stdout + r.stderr).rstrip()}\n(exit {r.returncode})")
+    ok &= r.returncode == 0
+print("row 36 (M8) and row 35:", "PASS" if ok else "FAIL")
+````
+
+**Output (complete)**
+
+````
+HEAD 9326f88557fef2c3d3b93aac8117bf118246e86e
+git status --porcelain: ''
+$ git diff --name-only <B0> HEAD
+  allowed     .agents/skills/create-theme/SKILL.md
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/grill.md
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/reports/T-0010/driver.py
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/reports/T-0010/run.log
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/reports/T-0010/run4-stopped.log
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/review/prompt.md
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/review/round-1.md
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/review/round-2.md
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/spec.en.md
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/spec.zh-TW.md
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/traceability.md
+  allowed     .proj.tickets/0008-open-slide-2-6-upgrade/T-0010-open-slide-2-6-upgrade.md
+  allowed     .proj.tickets/0008-open-slide-2-6-upgrade/T-0011-open-slide-upgrade-docs.md
+  allowed     open-slide.config.ts
+  allowed     package.json
+  allowed     pnpm-lock.yaml
+row 35 (M34) epic allowed paths, B0..HEAD: 16 paths, 0 not allowed -> PASS
+$ git diff --name-only <B> HEAD
+  allowed     .agents/skills/create-theme/SKILL.md
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/reports/T-0010/driver.py
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/reports/T-0010/run.log
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/reports/T-0010/run4-stopped.log
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/spec.en.md
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/spec.zh-TW.md
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/traceability.md
+  allowed     .proj.tickets/0008-open-slide-2-6-upgrade/T-0010-open-slide-2-6-upgrade.md
+  allowed     open-slide.config.ts
+  allowed     package.json
+  allowed     pnpm-lock.yaml
+row 35 this ticket's Deliverable, B..HEAD: 11 paths, 0 not allowed -> PASS
+$ python3 scripts/verify-project.py
+PASS: shared instructions, 45 skills across Claude/Codex trees, invocation policies, helper assets, native role configs, the glossary convention and license references
+Static/offline checks only; confirm discovery in fresh Claude Code and Codex sessions.
+(exit 0)
+$ python3 -m unittest discover -s scripts -p test_*.py
+..........................................................................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 346 tests in 9.811s
+
+OK
+(exit 0)
+row 36 (M8) and row 35: PASS
+````
