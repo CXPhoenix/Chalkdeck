@@ -52,3 +52,14 @@
 - 沒有實際重現 port 衝突或 X-Forwarded-Host 繞過；沒有依賴掃描；Windows 與 `--host` 對外暴露在 spec 範圍外。
 - 「不要用 open-slide 桌面 app 開這個 repo」這句沒有驗證桌面 app 的實際行為；它是較保守的警告。
 - 這份報告只涵蓋 T-0011 的 diff。SEC-08 與 T-0010 的 SEC-02 要在 epic 0008 close-out 的 chain analysis 一併評估。
+
+## Owner 分類（2026-12-13）
+
+提問：「要採用 A，讓 T-0011 照現行 spec 落地，並把 SEC-01、SEC-04 轉成之後的 spec 修訂嗎？」選項：A，照現行 spec 落地並轉後續；B，現在就修 spec、重新落地。Owner 回答：「採用 A」。
+
+- T-0011 照現行 spec 文字落地；SEC-01、SEC-04 不阻擋。
+- 後續的 spec 修訂（不在 T-0011 內進行，由 owner 決定時程），建議一併處理：
+  1. SEC-01：T3 的重新檢查寫明 port 從 copy 內 dev server 的啟動輸出讀取，送 POST 前確認回應的是 copy 的 server，每次 control run 結束都要停掉。
+  2. SEC-04：T3 與 `traceability.md` 的 Restart 定義改為較精確的說法：app 內 restart 沿用啟動時的環境（`package.json` 的 dev script），但會重新讀取 `open-slide.config.ts` 與已安裝的 core；`r` 鍵沿用舊 config；結論仍是完整重啟。建議先實測。
+  3. 可一併考慮：SEC-02 的移除前確認（`git worktree list --porcelain`）、SEC-06 的 `--frozen-lockfile`、SEC-05 的非預設 `--port`，以及 T-0010 SEC-02 的警語。
+- SEC-07、SEC-08 與 T-0010 的 SEC-02 在 epic 0008 close-out 的 chain analysis 一併評估。

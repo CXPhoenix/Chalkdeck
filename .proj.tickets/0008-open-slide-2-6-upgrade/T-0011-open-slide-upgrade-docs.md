@@ -528,3 +528,12 @@ the copy's startup output or that each control run is stopped, so a request coul
 dev server) and SEC-04 ("its in-app restart keeps the old ones" holds for the dev script's
 environment, not for `open-slide.config.ts`). Fixing either needs a spec change; they are put to the
 repository owner for triage. Items 4–6 run again after the triage is recorded (obligation 1).
+
+### 2026-12-13 — Stage 7 triage
+
+Question put to the repository owner: "要採用 A，讓 T-0011 照現行 spec 落地，並把 SEC-01、SEC-04 轉成
+之後的 spec 修訂嗎？", with option A (land as the spec stands, follow up) and option B (amend the spec
+and re-land now). The owner answered: "採用 A". T-0011 lands with the spec's text; SEC-01 and SEC-04
+do not block it. The proposed later spec amendment, and what goes to epic 0008's close-out chain
+analysis, are listed in the report's "Owner 分類". No formal finding exists, so stage 7 has nothing
+to fix in this ticket. Items 4–6 run next on the commit that adds this record (obligation 1).
