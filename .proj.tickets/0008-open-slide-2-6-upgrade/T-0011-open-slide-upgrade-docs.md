@@ -516,3 +516,15 @@ was committed and that scratch worktree was removed.
 | L8 | Script style: hard-coded SHAs, slice indexes, tracebacks instead of clean `False` on a missing object | Standards S4, S5 |
 | L9 | The zh-TW section's 「落地」 may read as a mainland usage | Standards #7 |
 
+
+### 2026-12-13 — Stage 7 security review
+
+Report: [`review/security-T-0011.md`](../../.proj.specs/0008-open-slide-2-6-upgrade/review/security-T-0011.md),
+on B `49e78fa` … HEAD `5ef3835`, run with the project skill: one candidate `harness-reviewer` (10
+candidates) and two independent false-positive reviewers. Result: 0 formal findings. Two candidates
+were confirmed as real but low-severity defects in T3's verbatim text, both inherited from
+`traceability.md`: SEC-01 (the re-check names `localhost:<port>` without saying the port comes from
+the copy's startup output or that each control run is stopped, so a request could reach another
+dev server) and SEC-04 ("its in-app restart keeps the old ones" holds for the dev script's
+environment, not for `open-slide.config.ts`). Fixing either needs a spec change; they are put to the
+repository owner for triage. Items 4–6 run again after the triage is recorded (obligation 1).
