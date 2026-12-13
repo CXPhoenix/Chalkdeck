@@ -3287,3 +3287,30 @@ OK
 (exit 0)
 row 36 (M8) and row 35: PASS
 ````
+
+### 2026-12-13 — Stage 8: end-to-end, by surface
+
+Question put to the repository owner: "要讓 stage 8 引用 run 5 的證據，在票檔補上依 surface 分類的
+end-to-end 紀錄嗎？" The owner answered: "引用 run 5". Stage 8 therefore re-runs nothing: run 5
+(`reports/T-0010/run.log`, sha256 `e873d05c…8225`, approved driver v5 on `636587f`) already exercised
+the behaviour on the surfaces that run it. Line numbers below are `run.log`'s.
+
+| Surface | What runs it | Rows (matrix) | ACs | Evidence in `run.log` |
+|---|---|---|---|---|
+| HTTP, dev server in the working checkout | `pnpm dev` on `:5173`, curl from the same machine, no `Origin` | 10 (M10), 11 (M18) | AC3, AC4 | start 8, 30; results 28, 99 |
+| CLI, switch copy | `pnpm install --frozen-lockfile`, `sync:skills --dry-run` on Node 22.22.3 / pnpm 11.14.0 | 12 (M4), 13 (M5) | AC1, AC2 | 126, 137 |
+| HTTP, switch copy | `pnpm dev` and the guarded control runs, curl | 14 (M11), 15/18 (M15), 16 (M14), 17 (M16) | AC3, AC4 | starts 138, 170, 191, 228; results 157–247 |
+| CLI and built files, base copy | `OSD_BASE=/x/ pnpm build`, then `pnpm build`; `dist/index.html` | 19 (M19) | AC5 | 328–382 |
+| CLI, working checkout | `pnpm build` | 20 (M20) | AC5 | 438 |
+| — | switch gate | rows 10, 14–18 before any browser row | — | 439 |
+| Browser (Chromium, agent-browser), dev UI in the working checkout | fresh profile, 1440×900, English | 21 (M36), 22 (M21), 23 (M22), 24 (M23), 25 (M30), 26 (M12) | AC3, AC6 | session 449–455; results 457–1064 |
+| CLI and browser, scaffold copy dev UI on `:5180` | `pnpm new:deck`, an edited deck file, its own fresh profile | 27 (M24), 28 (M32) | AC6 | session 1111–1117; results 1119–1130 |
+| CLI and built files, public copy | B0's filter under `bash -eo pipefail` with the guard, `OSD_BASE=/ pnpm build`, `grep` over `dist/` | 29 (M27) | AC7 | 1240–1252 |
+| Browser, public build under `pnpm preview` | its own fresh profile | 30 (M25), 31 (M26), 32 (M31) | AC7 | session 1262–1268; results 1270–1292 |
+| Git, working checkout | `git diff`, `git status`, `git worktree list` | 33 (M29), 34 (M37) | AC9 | 1304, 1306 |
+
+Not covered by run 5 and covered elsewhere: rows 1–9 (file and Git; first run, recorded above) and
+rows 35–36 (Git and CLI on the final HEAD `621d63e`). Not verified on any surface, by scope: the PDF
+file that the operating system's print dialog writes (M30 stops at the print call), PPTX and HTML
+export, Windows, and the open-slide desktop app. Known limitations K1–K17 (accepted) bound how
+strongly some browser rows show their result.
