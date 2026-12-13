@@ -2829,3 +2829,11 @@ Its output is written to `reports/T-0010/run.log` with local paths replaced by `
 Rows 35–36 as approved, with one addition to row 35: `git diff --name-only <B> HEAD` lists only this
 ticket's Deliverable files (`package.json`, `pnpm-lock.yaml`, `open-slide.config.ts`, files under the
 five managed skills, this ticket file, and files under `.proj.specs/0008-open-slide-2-6-upgrade/`).
+
+### 2026-12-13 — Test plan table, revision 2: approval
+
+Commit holding the approved table and driver: `e0b9c32e5bf72205477f4b30cde6551448723897` (driver
+sha256 `88047342cabffe827712d27475575e5e6dd310ff979273ff1363a1702d3f6280`). Question put to the
+repository owner: "要核准 `e0b9c32` 的 test plan table 修訂 2 和 driver v4 嗎？" The owner answered:
+"核准". Nothing ran with the driver before this approval; a probe of the player counter selectors on
+the dev server judged no row.
