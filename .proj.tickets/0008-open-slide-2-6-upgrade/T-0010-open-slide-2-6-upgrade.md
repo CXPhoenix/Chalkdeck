@@ -2862,3 +2862,10 @@ Driver v5 (`reports/T-0010/driver.py`, sha256
 
 No Check or Expected of the test plan table, revision 2, changes. If approved, rows 10–34 run again
 from the start with v5, so that every result comes from one run.
+
+### 2026-12-13 — Driver v5: approval
+
+Commit holding the approved driver: `279e393ff2a6414a5eb3117ae27d3f0aab96b959` (driver sha256
+`e8f7c36956df0a175cf99edc02db22223a3fa9b1179b46c2770e25c9e9919757`). Question put to the
+repository owner: "要核准 `279e393` 的 driver v5 嗎？" The owner answered: "核准". The test plan
+table, revision 2, approved at `e0b9c32`, is unchanged.
