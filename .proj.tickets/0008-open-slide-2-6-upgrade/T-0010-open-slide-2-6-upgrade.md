@@ -3213,3 +3213,13 @@ upstream issue, SEC-02 (cross-port localhost requests may pass the dev server's 
 `X-Forwarded-Host`; medium, confidence 0.8), on whose exploitability the two batches disagree; it is
 put to the repository owner for triage. Rows 35–36 run again after the triage is recorded, because
 this report adds a file outside the ticket.
+
+### 2026-12-13 — Stage 7 triage
+
+Question put to the repository owner: "SEC-02 要採用「記錄並轉成後續事項、不阻擋 T-0010」嗎？", with
+the options to record it as a follow-up, to test it first, or to treat it as blocking. The owner
+answered: "記錄並轉後續". SEC-02 does not block T-0010. The follow-ups (an upstream report, which is
+an external publication and needs the owner's go-ahead; SEC-02 in epic 0008's close-out chain
+analysis; whether to add a warning to AGENTS.md or ADR-0010, which needs a spec change; an optional
+curl test in a scratch copy) are listed in the report's "Owner 分類". No finding is confirmed, so
+stage 7 has nothing to fix. Rows 35–36 run next on the commit that adds this record.

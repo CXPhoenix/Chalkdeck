@@ -79,3 +79,14 @@
 - 沒有做依賴掃描（無 `npm audit` 或連網），遞移依賴只做程式碼與 lockfile 推理。
 - visual editor、asset manager、`/__restart-server` 本身，以及 `--host` 對外暴露，是 spec 明列的 out of scope；SEC-02 提到它們，只是因為它們是跨埠請求的目標。
 - 這份報告只涵蓋 T-0010 的 diff，不代表整個專案安全。跨票的 chain analysis 在 epic close-out 進行；SEC-02 與 T-0011 的文字、ADR-0010 應一併納入。
+
+## Owner 分類（2026-12-13）
+
+提問：「SEC-02 要採用『記錄並轉成後續事項、不阻擋 T-0010』嗎？」選項包括：記錄並轉成後續事項、先實測再決定、視為阻擋。Owner 回答：「記錄並轉後續」。
+
+- SEC-02 不阻擋 T-0010，以既有的上游問題記錄。
+- 後續事項（都不在 T-0010 內進行）：
+  1. 向上游回報「本機 dev 情境不應信任 `X-Forwarded-*`」。屬對外發布，執行前另外徵得 owner 同意。
+  2. 在 epic 0008 close-out 的 chain analysis 一併評估 SEC-02，連同 T-0011 的文字與 ADR-0010。
+  3. 是否在 AGENTS.md 或 ADR-0010 加上「dev server 開著時，不要在 localhost 其他埠預覽不受信任的內容」：需要 spec 變更（T-0011 是逐字文字），由 owner 另行決定。
+  4. 若要把可利用性從推論變成實測，在 scratch copy 以 curl 偽造 `Origin` 與 `X-Forwarded-Host` 測一個寫入 route。
