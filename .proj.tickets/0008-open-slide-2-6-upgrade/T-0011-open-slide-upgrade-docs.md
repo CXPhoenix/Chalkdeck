@@ -122,12 +122,12 @@ commit, then commits; no region is typed by hand.
 
 | # | Acceptance criterion | How it is checked | Expected | Result |
 |---|---|---|---|---|
-| 1 | AC8 (M28): `AGENTS.md` matches T3 for the replaced region and nothing else changes | `compare.py`, item 1 | text before the region unchanged from B: True; region from `### Updating open-slide` to the end equals T3: True; LF only and one final newline: True | `c7b5907`, `compare.py` exit 0 (output under "Landing and checklist results"): before the region unchanged (13770 chars) True; region equals T3 True; LF and one final newline True — equals Expected |
-| 2 | AC8 (M33): the ADR equals T4 with `{ADR_DATE}` equal to `git log --diff-filter=A --format=%cs -- <file>` | `compare.py`, item 2 | exactly one adding commit; file equals T4 with that date: True; LF and one final newline: True | `c7b5907`, `compare.py` exit 0: one adding commit, `2026-12-13`; equals T4 with that date True; LF and one final newline True — equals Expected |
-| 3 | AC8 (M33): `docs/README.md` gains T5's line only, directly after the highest-numbered ADR line below 0010 as at B | `compare.py`, item 3 | anchor is the `ADR-0008` line (line 43); README equals B's with T5 inserted after it: True; LF and one final newline: True | `c7b5907`, `compare.py` exit 0: anchor line 43 (`ADR-0008`); README equals B's with T5 after it True; LF and one final newline True — equals Expected |
-| 4 | Scope: `git diff <B>...HEAD --name-only` lists only the Deliverable files, this ticket file, and the epic's review and report files | `paths.py`, item 4 | `AGENTS.md`, `docs/README.md`, `docs/adr/0010-open-slide-upgrade-switches.md`, this ticket file; `PASS` | `c7b5907`, `paths.py` exit 0: 4 paths (the three Deliverable files and this ticket file), `PASS` — equals Expected |
-| 5 | AC9 (M34): every path in `git diff --name-only <B0> HEAD` is an allowed path | `paths.py`, item 5 | every path allowed; `PASS` | `c7b5907`, `paths.py` exit 0: 20 paths, all allowed, `PASS` — equals Expected |
-| 6 | AC2 (M8), and the last item: `verify-project.py`, the `scripts/` unit tests and `check_style_skills.py` exit 0 (no skill's files change, so no skill tests) | `checks.py` | each `(exit 0)`; `all three exit 0: True` | `c7b5907`, `checks.py` exit 0: each `(exit 0)`, `all three exit 0: True` — equals Expected |
+| 1 | AC8 (M28): `AGENTS.md` matches T3 for the replaced region and nothing else changes | `compare.py`, item 1 | text before the region unchanged from B: True; region from `### Updating open-slide` to the end equals T3: True; LF only and one final newline: True | `c7b5907`, `compare.py` exit 0 (output under "Landing and checklist results"): before the region unchanged (13770 chars) True; region equals T3 True; LF and one final newline True — equals Expected; rerun `154e219` (`compare.py` exit 0): True, True, True — equals Expected |
+| 2 | AC8 (M33): the ADR equals T4 with `{ADR_DATE}` equal to `git log --diff-filter=A --format=%cs -- <file>` | `compare.py`, item 2 | exactly one adding commit; file equals T4 with that date: True; LF and one final newline: True | `c7b5907`, `compare.py` exit 0: one adding commit, `2026-12-13`; equals T4 with that date True; LF and one final newline True — equals Expected; rerun `154e219`: one adding commit `2026-12-13`; True; True — equals Expected |
+| 3 | AC8 (M33): `docs/README.md` gains T5's line only, directly after the highest-numbered ADR line below 0010 as at B | `compare.py`, item 3 | anchor is the `ADR-0008` line (line 43); README equals B's with T5 inserted after it: True; LF and one final newline: True | `c7b5907`, `compare.py` exit 0: anchor line 43 (`ADR-0008`); README equals B's with T5 after it True; LF and one final newline True — equals Expected; rerun `154e219`: anchor line 43; True; True — equals Expected |
+| 4 | Scope: `git diff <B>...HEAD --name-only` lists only the Deliverable files, this ticket file, and the epic's review and report files | `paths.py`, item 4 | `AGENTS.md`, `docs/README.md`, `docs/adr/0010-open-slide-upgrade-switches.md`, this ticket file; `PASS` (old Expected, kept). **Revised 2026-12-13, owner-approved:** the three Deliverable files, this ticket file, and this ticket's security review report `review/security-T-0011.md` under the epic; `PASS` | `c7b5907`, `paths.py` exit 0: 4 paths (the three Deliverable files and this ticket file), `PASS` — equals Expected; rerun `154e219` (`paths.py` exit 0): 5 paths, the four above plus `.proj.specs/0008-open-slide-2-6-upgrade/review/security-T-0011.md`; `PASS` — differs from the old Expected, equals the revised Expected |
+| 5 | AC9 (M34): every path in `git diff --name-only <B0> HEAD` is an allowed path | `paths.py`, item 5 | every path allowed; `PASS` | `c7b5907`, `paths.py` exit 0: 20 paths, all allowed, `PASS` — equals Expected; rerun `154e219`: 21 paths, all allowed, `PASS` — equals Expected |
+| 6 | AC2 (M8), and the last item: `verify-project.py`, the `scripts/` unit tests and `check_style_skills.py` exit 0 (no skill's files change, so no skill tests) | `checks.py` | each `(exit 0)`; `all three exit 0: True` | `c7b5907`, `checks.py` exit 0: each `(exit 0)`, `all three exit 0: True` — equals Expected; rerun `154e219` (`checks.py` exit 0): each `(exit 0)`, `all three exit 0: True` — equals Expected |
 
 `compare.py` was checked three ways before this draft, in a scratch worktree detached at B that was
 removed afterwards and never pushed: at B (nothing landed) it printed `False` for every item and
@@ -537,3 +537,98 @@ and re-land now). The owner answered: "採用 A". T-0011 lands with the spec's t
 do not block it. The proposed later spec amendment, and what goes to epic 0008's close-out chain
 analysis, are listed in the report's "Owner 分類". No formal finding exists, so stage 7 has nothing
 to fix in this ticket. Items 4–6 run next on the commit that adds this record (obligation 1).
+
+### 2026-12-13 — Items rerun on `154e219`; item 4's Expected revised
+
+Stage 7 committed `review/security-T-0011.md` (`6e769d6`) and its triage (`154e219`), files outside
+this ticket file, so every item ran again on `154e21964897fe18da8a7320ffbd0b3e51fd7229` with
+`git status --porcelain` empty (obligation 1 named items 4–6; the documentation-only rule asks for
+every item, so items 1–3 ran too). Items 1–3, 5 and 6 equal their Expected. Item 4 listed five paths,
+the approved four plus the security report: the item's criterion allows the epic's review files, but
+its Expected named four files, so the outcome differed from the Expected as written.
+
+Question put to the repository owner: "要核准把第 4 項的 Expected 改成包含 `review/security-T-0011.md`
+嗎？", proposing the Expected "the three Deliverable files, this ticket file, and the epic `review/`
+report of this ticket's security review; `PASS`". The owner answered: "核准修改". The table keeps
+the old Expected beside the revised one (the item had run before the change). Each item's Result
+now holds both runs; the latest outcome of every item equals its Expected, all from runs on
+`154e219`. The commit that adds this Comment changes only this ticket file and counts as `154e219`.
+
+**`compare.py` output (items 1–3, exit 0)**
+
+````
+B 49e78fa5f8a03a65db47db3f3d963ad79b1b5ddc; HEAD 154e21964897fe18da8a7320ffbd0b3e51fd7229
+targets from .proj.specs/0008-open-slide-2-6-upgrade/traceability.md at B: T3 3773 chars, T4 3348 chars, T5 '- [ADR-0010](adr/0010-open-slide-upgrade-switches.md)：open-slide 停用 agent panel 與 app 內更新，以 HTTP 與 throwaway worktree 驗證。\n'
+item 1 (M28, T3): AGENTS.md
+  text before the region unchanged from B (13770 chars): True
+  region from '### Updating open-slide' to the end equals T3: True
+  AGENTS.md: LF only and exactly one final newline -> True
+item 2 (M33, T4): docs/adr/0010-open-slide-upgrade-switches.md
+  commit date of the commit that adds the file: ['2026-12-13']
+  file equals T4 with {ADR_DATE} = that date: True
+  docs/adr/0010-open-slide-upgrade-switches.md: LF only and exactly one final newline -> True
+item 3 (M33, T5): docs/README.md
+  highest-numbered ADR line below 0010 at B: line 43: '- [ADR-0008](adr/0008-verifier-license-reference-contract.md)：verifier 只做檔案系統檢查，notices 的連結須符合窄文法。'
+  README equals B's with T5's line inserted directly after it, nothing else changed: True
+  docs/README.md: LF only and exactly one final newline -> True
+all verbatim regions match: True
+````
+
+**`paths.py` output (items 4–5, exit 0)**
+
+````
+HEAD 154e21964897fe18da8a7320ffbd0b3e51fd7229
+$ git diff --name-only 49e78fa5f8a03a65db47db3f3d963ad79b1b5ddc...HEAD
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/review/security-T-0011.md
+  allowed     .proj.tickets/0008-open-slide-2-6-upgrade/T-0011-open-slide-upgrade-docs.md
+  allowed     AGENTS.md
+  allowed     docs/README.md
+  allowed     docs/adr/0010-open-slide-upgrade-switches.md
+item 4 (scope): 5 paths, 0 not allowed -> PASS
+$ git diff --name-only a43482af0b264121b645748d6fb948f7b171605a HEAD
+  allowed     .agents/skills/create-theme/SKILL.md
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/grill.md
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/reports/T-0010/driver.py
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/reports/T-0010/run.log
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/reports/T-0010/run4-stopped.log
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/review/prompt.md
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/review/round-1.md
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/review/round-2.md
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/review/security-T-0010.md
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/review/security-T-0011.md
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/spec.en.md
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/spec.zh-TW.md
+  allowed     .proj.specs/0008-open-slide-2-6-upgrade/traceability.md
+  allowed     .proj.tickets/0008-open-slide-2-6-upgrade/T-0010-open-slide-2-6-upgrade.md
+  allowed     .proj.tickets/0008-open-slide-2-6-upgrade/T-0011-open-slide-upgrade-docs.md
+  allowed     AGENTS.md
+  allowed     docs/README.md
+  allowed     docs/adr/0010-open-slide-upgrade-switches.md
+  allowed     open-slide.config.ts
+  allowed     package.json
+  allowed     pnpm-lock.yaml
+item 5 (M34): 21 paths, 0 not allowed -> PASS
+````
+
+**`checks.py` output (item 6, exit 0)**
+
+````
+HEAD 154e21964897fe18da8a7320ffbd0b3e51fd7229
+git status --porcelain: ''
+$ python3 scripts/verify-project.py
+PASS: shared instructions, 45 skills across Claude/Codex trees, invocation policies, helper assets, native role configs, the glossary convention and license references
+Static/offline checks only; confirm discovery in fresh Claude Code and Codex sessions.
+(exit 0)
+$ python3 -m unittest discover -s scripts -p test_*.py
+..........................................................................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 346 tests in 11.165s
+
+OK
+(exit 0)
+$ python3 scripts/check_style_skills.py
+PASS: 5 style skills match the baseline generated from d1c8857
+(exit 0)
+all three exit 0: True
+````
+
