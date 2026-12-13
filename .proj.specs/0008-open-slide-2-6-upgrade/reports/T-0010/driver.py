@@ -1,4 +1,4 @@
-# T-0010 recorded driver, version 4: runs rows 10–34 of the test plan as amended in revision 2 of the
+# T-0010 recorded driver, version 5: runs rows 10–34 of the test plan as amended in revision 2 of the
 # table (ticket Comment "Test plan table, revision 2"). Rows 1–9 stand as recorded; rows 35–36 run
 # afterwards on the final HEAD.
 #
@@ -27,7 +27,7 @@ TITLES = {"ctf-competition-practice": "資安競賽實務 — ISIP.hs 種子師�
 PRIVATE = ("fhsh-isiphs-demo", "getting-started")
 DECKS = ["ctf-competition-practice", "fhsh-isiphs-demo", "getting-started"]
 MANAGED_SKILLS = ("apply-comments", "create-slide", "create-theme", "current-slide", "slide-authoring")
-SERVERS, BROWSERS = [], []
+SERVERS, BROWSERS, COPIES = [], [], []
 
 
 # ---------- output and control ----------
@@ -67,6 +67,18 @@ def run(shell_cmd, env=None, check=True):
     if check and r.returncode:
         raise Stop(f"command failed: {shell_cmd}")
     return r
+
+
+def add_copy(name):
+    path = os.path.join(TMP, name)
+    run(f'cd "{REPO}" && git worktree add --detach "{path}" HEAD')
+    COPIES.append(path)
+    return path
+
+
+def remove_copy(path):
+    run(f'cd "{REPO}" && git worktree remove --force "{path}"')
+    COPIES.remove(path)
 
 
 def in_copy(tmp, cmd, guarded=False):
@@ -152,11 +164,24 @@ class Browser:
         closed = subprocess.run([AB, "close"], env=self.env, capture_output=True, text=True)
         out(f"--- browser {name}: closed any earlier session of that name (exit {closed.returncode}: "
             f"{(closed.stdout + closed.stderr).strip()[:120]!r})")
+        for _ in range(150):
+            listed = subprocess.run([AB, "session", "list"], capture_output=True, text=True).stdout
+            if not re.search(rf"(^|\s){re.escape(name)}(\s|$)", listed):
+                break
+            time.sleep(0.1)
+        else:
+            raise Stop(f"session {name} still listed 15 s after closing it")
+        out(f"session {name} absent from 'agent-browser session list' before launch")
         self.profile = os.path.join(TMP, f"profile-{name}")
         os.makedirs(self.profile)
         out(f"profile <tmp>/profile-{name}: created, {len(os.listdir(self.profile))} entries before launch")
-        self.ab("--profile", self.profile, "open", origin + "/")
         BROWSERS.append(self)
+        r = subprocess.run([AB, "--profile", self.profile, "open", origin + "/"], env=self.env,
+                           capture_output=True, text=True)
+        said = (r.stdout + r.stderr).strip()
+        out(f"launch with the new profile: exit {r.returncode}: {said[:200]!r}")
+        if r.returncode or "--profile ignored" in said:
+            raise Stop(f"browser {name} did not start with the new profile")
         self.ab("set", "viewport", "1440", "900")
         self.ab("wait", "--load", "networkidle")
         out(f"profile entries after launch: {len(os.listdir(self.profile))} (the browser writes into this directory)")
@@ -308,8 +333,7 @@ def rows_10_11():
 
 
 def rows_12_18():
-    sw = os.path.join(TMP, "t0010-switch-copy")
-    run(f'cd "{REPO}" && git worktree add --detach "{sw}" HEAD')
+    sw = add_copy("t0010-switch-copy")
     r = run(in_copy(sw, "node -v && pnpm -v && pnpm install --frozen-lockfile"))
     expect(12, "v22." in r.stdout and "\n11." in r.stdout and "Ignored build scripts" not in r.stdout,
            "M4 Node 22.x, pnpm 11, frozen install exit 0, no 'Ignored build scripts'")
@@ -343,12 +367,11 @@ def rows_12_18():
     expect(17, r.stdout == "", "M16 the switch copy is unchanged")
     s.stop()
     control_run(18, "2 (after M16)")
-    run(f'cd "{REPO}" && git worktree remove --force "{sw}"')
+    remove_copy(sw)
 
 
 def row_19():
-    bc = os.path.join(TMP, "t0010-base-copy")
-    run(f'cd "{REPO}" && git worktree add --detach "{bc}" HEAD')
+    bc = add_copy("t0010-base-copy")
     run(in_copy(bc, "pnpm install --frozen-lockfile"))
     for base, want_x in (("/x/", True), (None, False)):
         cmd = ("OSD_BASE=/x/ " if base else "") + "pnpm build"
@@ -359,7 +382,7 @@ def row_19():
         out(f"root-relative src/href in dist/index.html ({'OSD_BASE=/x/' if base else 'OSD_BASE unset'}): {rooted}")
         ok = bool(rooted) and (all(v.startswith("/x/") for v in rooted) if want_x else not any(v.startswith("/x/") for v in rooted))
         expect(19, ok, f"M19 attributes {'all start with /x/' if want_x else 'none start with /x/'}")
-    run(f'cd "{REPO}" && git worktree remove --force "{bc}"')
+    remove_copy(bc)
 
 
 def row_20():
@@ -529,8 +552,7 @@ def rows_21_26():
 
 
 def rows_27_28():
-    sc = os.path.join(TMP, "t0010-scaffold-copy")
-    run(f'cd "{REPO}" && git worktree add --detach "{sc}" HEAD')
+    sc = add_copy("t0010-scaffold-copy")
     run(in_copy(sc, "pnpm install --frozen-lockfile"))
     run(in_copy(sc, "pnpm new:deck m24-check"))
     s = Server(in_copy(sc, "pnpm dev --port 5180"), node_env(), "dev server, scaffold copy")
@@ -570,12 +592,11 @@ def rows_27_28():
     b.close()
     s.stop()
     run(in_copy(sc, "git status --porcelain"))
-    run(f'cd "{REPO}" && git worktree remove --force "{sc}"')
+    remove_copy(sc)
 
 
 def rows_29_32():
-    pc = os.path.join(TMP, "t0010-public-copy")
-    run(f'cd "{REPO}" && git worktree add --detach "{pc}" HEAD')
+    pc = add_copy("t0010-public-copy")
     run(in_copy(pc, "pnpm install --frozen-lockfile"))
     wf = subprocess.run(["git", "show", f"{B0}:.github/workflows/deploy-pages.yml"], cwd=REPO,
                         capture_output=True, text=True, check=True).stdout
@@ -650,7 +671,7 @@ def rows_29_32():
     b.judge(32, "public /themes/fhsh-isiphs-universal")
     b.close()
     s.stop()
-    run(f'cd "{REPO}" && git worktree remove --force "{pc}"')
+    remove_copy(pc)
 
 
 def rows_33_34():
@@ -697,4 +718,9 @@ if __name__ == "__main__":
             s.stop()
         for b in list(BROWSERS):
             b.close()
+        for c in list(COPIES):
+            try:
+                remove_copy(c)
+            except BaseException as err:
+                out(f"could not remove scratch copy {c}: {err}")
         sys.exit(1)

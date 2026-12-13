@@ -2837,3 +2837,28 @@ sha256 `88047342cabffe827712d27475575e5e6dd310ff979273ff1363a1702d3f6280`). Ques
 repository owner: "要核准 `e0b9c32` 的 test plan table 修訂 2 和 driver v4 嗎？" The owner answered:
 "核准". Nothing ran with the driver before this approval; a probe of the player counter selectors on
 the dev server judged no row.
+
+### 2026-12-13 — Run 4 (driver v4) stopped; driver v5 (awaiting approval)
+
+Run 4 ran the approved driver v4 (sha256 `88047342…6280`) on `56529c0`. Rows 10–26 passed (switch
+gate met; on the dev origin the harness showed the earlier session closed, 16 profile entries
+written after launch, language menu `["English"]`, viewport `1440x900`). It stopped before row 27:
+launching the scaffold origin's session printed `⚠ --profile ignored: daemon already running`, then
+failed to connect. The driver stopped as designed, but left the scaffold copy in place; the parent
+removed it (`git worktree remove --force`), and `git worktree list` holds no run-4 copy. Run 4's log
+is kept with the evidence; no row is judged from it.
+
+Cause, reproduced with a probe session that judged no row: right after `agent-browser close`, the
+session stays in `agent-browser session list` for about 0.5–1 s (also when the closed session had
+never been opened), and a launch with `--profile` inside that window is not given the new profile.
+
+Driver v5 (`reports/T-0010/driver.py`, sha256
+`e8f7c36956df0a175cf99edc02db22223a3fa9b1179b46c2770e25c9e9919757`) changes only the harness:
+
+1. after closing a session, it waits until the name is absent from `agent-browser session list`
+   (at most 15 s, else it stops) before launching;
+2. a launch whose output contains `--profile ignored`, or that exits non-zero, is a stop;
+3. on a stop it removes every scratch copy it created.
+
+No Check or Expected of the test plan table, revision 2, changes. If approved, rows 10–34 run again
+from the start with v5, so that every result comes from one run.
