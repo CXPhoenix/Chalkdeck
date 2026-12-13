@@ -111,7 +111,7 @@ PASS: 5 style skills match the baseline generated from d1c8857
 all three exit 0: True
 ````
 
-### 2026-12-13 — Acceptance checklist (draft, awaiting the repository owner's approval)
+### 2026-12-13 — Acceptance checklist
 
 Every item runs on a committed tree (`git status --short` lists nothing but this file), in order; there
 is no red. No item is marked `(stage 8)`: the regions are prose, and their landed text is the surface.
@@ -315,3 +315,9 @@ lines.insert(anchor + 1, t5.rstrip("\n"))
 open("docs/README.md", "w", encoding="utf-8", newline="\n").write("\n".join(lines))
 print("wrote AGENTS.md (region from line", agents[:cut].count("\n") + 1, "), the ADR, and docs/README.md (after line", anchor + 1, ")")
 ````
+
+### 2026-12-13 — Acceptance checklist approval
+
+Commit holding the approved checklist: `b251b59e2cdbb0ba6feba0a5df82586bbf8bb343`. Question put to the
+repository owner: "要核准 `b251b59` 的 T-0011 acceptance checklist 嗎？" The owner answered: "核准".
+No file other than this ticket changed before this approval.
