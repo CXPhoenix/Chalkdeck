@@ -195,17 +195,58 @@ You are authoring **slides** in this repo. Every slide is arbitrary React code t
 - **Resolving "this page" / "this element"** — when the user references the current slide or selection without naming it, consult the `current-slide` skill. It reads the dev server's `node_modules/.open-slide/current.json` to find which slide, page, and inspector-picked element they mean.
 - **Any other slide edit** — read the `slide-authoring` skill before writing. It is the technical reference for everything inside `slides/<id>/`: file contract, the 1920×1080 canvas, type scale, palette, layout, assets, self-review checklist, and anti-patterns. `create-slide` and `apply-comments` both defer to it for the *how*.
 
-### Updating open-slide skills
+### Updating open-slide
+
+`@open-slide/core` is upgraded only as template work: an epic through the pipeline, never from the
+dev UI. Two settings keep it that way, and both stay until an epic removes them:
+
+- The `dev` script sets `OPEN_SLIDE_MANAGED_CORE=1`, so the dev UI neither checks npm for a newer
+  version nor installs one. Its one-click update would run `pnpm add @open-slide/core@latest`,
+  which can cross a major version, then `open-slide sync:skills`, and restart the dev server,
+  rewriting `package.json`, the lockfile and the managed skills outside review. Start the dev
+  server with `pnpm dev`: `pnpm exec open-slide dev` and `npx open-slide dev` do not set the
+  variable. Do not export the variable in a shell either: `pnpm build` and `pnpm preview` would
+  then ignore the `base` in `open-slide.config.ts`. Do not open this repository in the open-slide
+  desktop app, which runs its own copy of open-slide instead of the version pinned here.
+- `open-slide.config.ts` sets `agent: { enabled: false }`. The in-app agent panel would let a local
+  Claude Code or Codex change any file in the repository from the dev UI, without the review
+  either delivery track requires, and open-slide offers no setting that holds its permission mode
+  at Supervised. Deck pages still offer the panel; opened, it shows a notice that it is disabled
+  and no way to connect an agent or send a message.
+
+After pulling a commit that changes `package.json` or `open-slide.config.ts`, stop every running
+`pnpm dev` and start it again: open-slide reads both only when the process starts, and its in-app
+restart keeps the old ones.
 
 The open-slide skills live in `.agents/skills/` with `.claude/skills/` symlinks, both written by
-`@open-slide/core`. Do not edit them in place, and do not convert the symlinks into copies. To pull
-the latest versions:
+`@open-slide/core`. Do not edit them in place, and do not convert the symlinks into copies. Inside
+an upgrade epic, install the version the spec names and pull its skills; do not use `pnpm up`,
+which takes the newest version the range allows:
 
 ```
-pnpm up @open-slide/core
+pnpm add @open-slide/core@<version>
 pnpm sync:skills
 ```
 
 `pnpm dev` will also detect drift on startup and offer to sync. `pnpm sync:skills --dry-run` (via `pnpm exec open-slide sync:skills --dry-run`) previews changes without writing.
 
-After `pnpm up`, `pnpm sync:skills`, or a sync accepted when `pnpm dev` starts, check that `node_modules/@open-slide/core/LICENSE` still has the license and copyright line the open-slide entry in `THIRD_PARTY_NOTICES.md` names, and that the skills listed there are still the ones open-slide writes.
+After `pnpm add`, `pnpm sync:skills`, or a sync accepted when `pnpm dev` starts, check that `node_modules/@open-slide/core/LICENSE` still has the license and copyright line the open-slide entry in `THIRD_PARTY_NOTICES.md` names, and that the skills listed there are still the ones open-slide writes.
+
+Every upgrade epic also checks that the new version still honours both settings. Make a throwaway
+copy with `git worktree add --detach <tmp> HEAD` after committing, run `pnpm install` in it, run
+every command there as one invocation that starts with `cd <tmp> &&`, and remove the copy with
+`git worktree remove --force <tmp>` afterwards; never run these checks in a working checkout. Send
+each request with `curl` from the same machine to `http://localhost:<port>` without an `Origin`
+header, and open no browser against the copy:
+
+- Under `pnpm dev`: `GET /__update-check` answers `latest: null`; `POST /__update-package` answers
+  409; `GET /__agent/status` answers `enabled: false`; `GET /__agent/sessions` and
+  `POST /__agent/install` answer 404.
+- Before and after those requests, with `pnpm dev` stopped,
+  `env -u OPEN_SLIDE_MANAGED_CORE pnpm exec open-slide dev` answers `GET /__update-check` with a
+  version. Without both of those answers, `latest: null` proves nothing and the check has not
+  passed.
+
+If `OPEN_SLIDE_MANAGED_CORE` stops working, the rule in the first paragraph still binds: record it
+in the epic and tell the repository owner. If `agent: { enabled: false }` stops working, do not
+land the upgrade until the repository owner decides.
