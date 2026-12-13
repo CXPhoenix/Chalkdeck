@@ -3202,3 +3202,14 @@ OK
 (exit 0)
 row 36 (M8) and row 35: PASS
 ````
+
+### 2026-12-13 — Stage 7 security review
+
+Report: [`review/security-T-0010.md`](../../.proj.specs/0008-open-slide-2-6-upgrade/review/security-T-0010.md),
+on B `fde3940` … HEAD `675ae44`, run with the project skill (not the built-in command): one
+candidate `harness-reviewer` (11 candidates, no confidence threshold) and two independent
+false-positive reviewers. Result: 0 confirmed findings introduced by this diff. One pre-existing
+upstream issue, SEC-02 (cross-port localhost requests may pass the dev server's write guard through
+`X-Forwarded-Host`; medium, confidence 0.8), on whose exploitability the two batches disagree; it is
+put to the repository owner for triage. Rows 35–36 run again after the triage is recorded, because
+this report adds a file outside the ticket.
