@@ -632,3 +632,16 @@ PASS: 5 style skills match the baseline generated from d1c8857
 all three exit 0: True
 ````
 
+
+### 2026-12-13 — Stage 8: end-to-end
+
+Question put to the repository owner: "要補上 stage 8 的說明，然後 push 並開 T-0011 的 PR 嗎？" The
+owner answered: "補說明並開 PR". The behaviour this ticket delivers is text that people and agents read:
+the `AGENTS.md` section, ADR-0010 and the index line. The surface is those files as committed, and
+checklist items 1–3 (run on `154e219`) compared them character for character with T3–T5. The
+checklist marks no item `(stage 8)`, so stage 8 re-runs nothing. Not verified, by scope: how a
+Markdown renderer (for example GitHub's file view) displays the files, and whether a given agent
+follows the section; neither is an acceptance criterion of this ticket.
+
+Still to do at stage 9 (obligation 2): land with a merge commit, then run item 2's command once on
+`main` and record that the ADR's adding commit still has the date `2026-12-13`.
